@@ -51,6 +51,12 @@
       "logo": "https://img.faz-o-eli.online/24h.png"
     },
     {
+      "id": "a-fazenda-1",
+      "nome": "A Fazenda 1",
+      "categoria": "Variedades",
+      "logo": "https://img.faz-o-eli.online/afazenda2.png"
+    },
+    {
       "id": "a-fazenda-18-1",
       "nome": "A Fazenda 18 1",
       "categoria": "PPV",
@@ -78,6 +84,30 @@
       "id": "a-fazenda-18-5",
       "nome": "A Fazenda 18 5",
       "categoria": "PPV",
+      "logo": "https://img.faz-o-eli.online/afazenda2.png"
+    },
+    {
+      "id": "a-fazenda-2",
+      "nome": "A Fazenda 2",
+      "categoria": "Variedades",
+      "logo": "https://img.faz-o-eli.online/afazenda2.png"
+    },
+    {
+      "id": "a-fazenda-3",
+      "nome": "A Fazenda 3",
+      "categoria": "Variedades",
+      "logo": "https://img.faz-o-eli.online/afazenda2.png"
+    },
+    {
+      "id": "a-fazenda-4",
+      "nome": "A Fazenda 4",
+      "categoria": "Variedades",
+      "logo": "https://img.faz-o-eli.online/afazenda2.png"
+    },
+    {
+      "id": "a-fazenda-5",
+      "nome": "A Fazenda 5",
+      "categoria": "Variedades",
       "logo": "https://img.faz-o-eli.online/afazenda2.png"
     },
     {
@@ -676,7 +706,7 @@
       "id": "globo",
       "nome": "Globo",
       "categoria": "TV Aberta",
-      "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
+      "logo": "https://mondrian.claro.com.br/channels/inverse/globo.png"
     },
     {
       "id": "globo-am",
@@ -2207,8 +2237,8 @@
     {
       "id": "tv-camara",
       "nome": "TV Câmara",
-      "categoria": "Notícias",
-      "logo": "https://moobitv.com.br/uploads/421e43b833609899033a0b898811838f.webp"
+      "categoria": "TV Aberta",
+      "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/tv-camara-br.png"
     },
     {
       "id": "tv-carioca",
@@ -2342,5 +2372,5 @@
       "logo": "https://img.faz-o-eli.online/xsports.png"
     }
   ],
-  "updatedAt": "2026-11-27T15:11:31.812Z"
+  "updatedAt": "2026-11-28T14:16:55.326Z"
 }
