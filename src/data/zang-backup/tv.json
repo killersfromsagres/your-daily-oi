@@ -413,6 +413,12 @@
       "logo": "https://vipcanais.net/images/cazetv.png"
     },
     {
+      "id": "cazetv-5",
+      "nome": "CazeTV 5",
+      "categoria": "Esportes",
+      "logo": "https://vipcanais.net/images/cazetv.png"
+    },
+    {
       "id": "cbtv-play",
       "nome": "CBTV Play",
       "categoria": "TV Aberta",
@@ -2372,5 +2378,5 @@
       "logo": "https://img.faz-o-eli.online/xsports.png"
     }
   ],
-  "updatedAt": "2026-11-28T14:16:55.326Z"
+  "updatedAt": "2026-11-29T14:19:58.405Z"
 }
