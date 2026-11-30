@@ -87,6 +87,11 @@
       "logo": "https://img.faz-o-eli.online/afazenda2.png"
     },
     {
+      "id": "a-fazenda-18-mosaico",
+      "nome": "A Fazenda 18 Mosaico",
+      "categoria": "PPV"
+    },
+    {
       "id": "a-fazenda-2",
       "nome": "A Fazenda 2",
       "categoria": "Variedades",
@@ -142,7 +147,7 @@
     {
       "id": "agro",
       "nome": "Agro+",
-      "categoria": "TV Aberta"
+      "categoria": "Variedades"
     },
     {
       "id": "amazon-prime-video-01",
@@ -167,6 +172,11 @@
       "nome": "Amazon Prime Video 04",
       "categoria": "Esportes",
       "logo": "https://pub.itheone.org/epg-logos/2026-10-20-v2/amazon-prime-video-4.png"
+    },
+    {
+      "id": "amazon-prime-video-05",
+      "nome": "Amazon Prime Video 05",
+      "categoria": "Esportes"
     },
     {
       "id": "amc",
@@ -259,16 +269,66 @@
       "logo": "https://mondrian.claro.com.br/channels/inverse/band.png"
     },
     {
+      "id": "band-amazonas",
+      "nome": "Band Amazonas",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-bahia",
+      "nome": "Band Bahia",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-ceara",
+      "nome": "Band Ceará",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-es",
+      "nome": "Band ES",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-mg",
+      "nome": "Band MG",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "band-news",
       "nome": "Band News",
       "categoria": "Notícias",
       "logo": "https://img.faz-o-eli.online/bandnews.png"
     },
     {
+      "id": "band-para",
+      "nome": "Band Pará",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-parana",
+      "nome": "Band Paraná",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-piaui",
+      "nome": "Band Piauí",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "band-rj",
       "nome": "Band RJ",
       "categoria": "TV Aberta",
       "logo": "https://img.faz-o-eli.online/band.png"
+    },
+    {
+      "id": "band-rn",
+      "nome": "Band RN",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "band-rs",
+      "nome": "Band RS",
+      "categoria": "TV Aberta"
     },
     {
       "id": "band-sp",
@@ -289,6 +349,11 @@
       "logo": "https://img.faz-o-eli.online/bandsports.png"
     },
     {
+      "id": "band-tocantins-gurupi",
+      "nome": "Band Tocantins Gurupi",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "bis",
       "nome": "BIS",
       "categoria": "Variedades"
@@ -300,10 +365,37 @@
       "logo": "https://i.imgur.com/FO4QTRf.jpeg"
     },
     {
+      "id": "bm-e-c-news",
+      "nome": "BM&C News",
+      "categoria": "Notícias"
+    },
+    {
+      "id": "boa-vontade-tv",
+      "nome": "Boa Vontade TV",
+      "categoria": "TV Aberta",
+      "logo": "https://yt3.googleusercontent.com/JPz6qI3H0oUQInegkvou_rEmxRgpEPC_5oLjjbngfGZZqgdJWnNn3NOwwDSck6wk41TVQG1p_-U=s900-c-k-c0x00ffffff-no-rj"
+    },
+    {
+      "id": "boas-novas",
+      "nome": "Boas Novas",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "boomerang",
+      "nome": "Boomerang",
+      "categoria": "Infantil",
+      "logo": "https://logospng.org/wp-content/uploads/boomerang.png"
+    },
+    {
       "id": "canal-agro",
       "nome": "Canal Agro",
       "categoria": "Variedades",
       "logo": "https://mondrian.claro.com.br/channels/inverse/agromais.png"
+    },
+    {
+      "id": "canal-brasil",
+      "nome": "Canal Brasil",
+      "categoria": "Filmes e Séries"
     },
     {
       "id": "canal-do-boi",
@@ -336,6 +428,12 @@
       "logo": "https://pub.itheone.org/epg-logos/2026-10-20-v2/canal-goat.png"
     },
     {
+      "id": "canal-goat-2",
+      "nome": "Canal GOAT 2",
+      "categoria": "Esportes",
+      "logo": "https://canalgoat.com.br/wp-content/uploads/2024/10/Canal-Goat-Logo-Yellow.png"
+    },
+    {
       "id": "canal-gov",
       "nome": "Canal Gov",
       "categoria": "TV Aberta",
@@ -346,6 +444,12 @@
       "nome": "Canal OFF",
       "categoria": "Esportes",
       "logo": "https://img.faz-o-eli.online/off.png"
+    },
+    {
+      "id": "canal-parlamento",
+      "nome": "Canal Parlamento",
+      "categoria": "Notícias",
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_mX9YgSBWovCigqw1-lOk5DvKh4n6C_5lp8y1mDFZOpmQ=s900-c-k-c0x00ffffff-no-rj"
     },
     {
       "id": "canal-rural",
@@ -460,6 +564,11 @@
       "logo": "https://mondrian.claro.com.br/channels/inverse/cnn-brasil-money.png"
     },
     {
+      "id": "cnn-international",
+      "nome": "CNN International",
+      "categoria": "Notícias"
+    },
+    {
       "id": "cnt",
       "nome": "CNT",
       "categoria": "TV Aberta",
@@ -505,6 +614,12 @@
       "id": "dazn-jogo-1",
       "nome": "DAZN (Jogo 1)",
       "categoria": "Esportes"
+    },
+    {
+      "id": "dazn-2",
+      "nome": "DAZN 2",
+      "categoria": "Esportes",
+      "logo": "https://www.logospng.org/wp-content/uploads/dazn.png"
     },
     {
       "id": "discovery-channel",
@@ -563,7 +678,8 @@
     {
       "id": "disney-01",
       "nome": "Disney+ 01",
-      "categoria": "Esportes"
+      "categoria": "Esportes",
+      "logo": "https://1.embedcanaisdetv.com/images/disneyplus.png"
     },
     {
       "id": "disney-02",
@@ -668,6 +784,11 @@
       "logo": "https://yt3.googleusercontent.com/mzF9dxkU1hpd_zUYk626Cz_GzyzMUjFjhbVauEiKazpyuOtOx8gRhiiLWpsdeVaD2TTFOBE=s900-c-k-c0x00ffffff-no-rj"
     },
     {
+      "id": "f-sports",
+      "nome": "F-Sports",
+      "categoria": "Esportes"
+    },
+    {
       "id": "fashion-tv",
       "nome": "Fashion TV",
       "categoria": "Variedades"
@@ -758,13 +879,13 @@
     },
     {
       "id": "globo-eptv-central-sao-carlos",
-      "nome": "Globo EPTV Central Sao Carlos",
+      "nome": "Globo EPTV Central São Carlos",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
       "id": "globo-eptv-ribeirao-preto",
-      "nome": "Globo EPTV Ribeirao Preto",
+      "nome": "Globo EPTV Ribeirão Preto",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -805,6 +926,11 @@
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
+      "id": "globo-inter-tv-costa-branca-rn",
+      "nome": "Globo Inter TV Costa Branca RN",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-inter-tv-dos-vales",
       "nome": "Globo Inter TV dos Vales",
       "categoria": "TV Aberta",
@@ -842,7 +968,7 @@
     },
     {
       "id": "globo-nsc-tv-chapeco",
-      "nome": "Globo NSC TV Chapeco",
+      "nome": "Globo NSC TV Chapecó",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -883,6 +1009,17 @@
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
+      "id": "globo-pi",
+      "nome": "Globo PI",
+      "categoria": "TV Aberta",
+      "logo": "https://img.faz-o-eli.online/globosp.png"
+    },
+    {
+      "id": "globo-rbs-tv-bage",
+      "nome": "Globo RBS TV Bagé",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-rbs-tv-caxias-do-sul",
       "nome": "Globo RBS TV Caxias do Sul",
       "categoria": "TV Aberta",
@@ -893,6 +1030,11 @@
       "nome": "Globo RBS TV Cruz Alta",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
+    },
+    {
+      "id": "globo-rbs-tv-erechim",
+      "nome": "Globo RBS TV Erechim",
+      "categoria": "TV Aberta"
     },
     {
       "id": "globo-rbs-tv-passo-fundo",
@@ -907,10 +1049,25 @@
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
+      "id": "globo-rbs-tv-rio-grande",
+      "nome": "Globo RBS TV Rio Grande",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-rbs-tv-santa-maria",
       "nome": "Globo RBS TV Santa Maria",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
+    },
+    {
+      "id": "globo-rbs-tv-santa-rosa",
+      "nome": "Globo RBS TV Santa Rosa",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "globo-rbs-tv-uruguaiana",
+      "nome": "Globo RBS TV Uruguaiana",
+      "categoria": "TV Aberta"
     },
     {
       "id": "globo-rede-amazonica-rio-branco",
@@ -997,6 +1154,11 @@
       "logo": "https://img.faz-o-eli.online/globosp.png"
     },
     {
+      "id": "globo-tocantins-gurupi",
+      "nome": "Globo Tocantins Gurupi",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-tv-anhanguera-palmas",
       "nome": "Globo TV Anhanguera Palmas",
       "categoria": "TV Aberta",
@@ -1010,9 +1172,14 @@
     },
     {
       "id": "globo-tv-centro-america-cuiaba",
-      "nome": "Globo TV Centro America Cuiabá",
+      "nome": "Globo TV Centro América Cuiabá",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
+    },
+    {
+      "id": "globo-tv-centro-america-sinop-mt",
+      "nome": "Globo TV Centro América Sinop MT",
+      "categoria": "TV Aberta"
     },
     {
       "id": "globo-tv-clube-teresina",
@@ -1022,7 +1189,7 @@
     },
     {
       "id": "globo-tv-diario-mogi-das-cruzes",
-      "nome": "Globo TV Diario Mogi das Cruzes",
+      "nome": "Globo TV Diário Mogi das Cruzes",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -1045,6 +1212,11 @@
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
+      "id": "globo-tv-gazeta-noroeste-es",
+      "nome": "Globo TV Gazeta Noroeste ES",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-tv-integracao-juiz-de-fora",
       "nome": "Globo TV Integracao Juiz de Fora",
       "categoria": "TV Aberta",
@@ -1052,13 +1224,13 @@
     },
     {
       "id": "globo-tv-integracao-uberaba",
-      "nome": "Globo TV Integracao Uberaba",
+      "nome": "Globo TV Integração Uberaba",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
       "id": "globo-tv-integracao-uberlandia",
-      "nome": "Globo TV Integracao Uberlandia",
+      "nome": "Globo TV Integração Uberlândia",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -1075,6 +1247,11 @@
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
+      "id": "globo-tv-mirante-imperatriz-ma",
+      "nome": "Globo TV Mirante Imperatriz MA",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "globo-tv-mirante-sao-luis",
       "nome": "Globo TV Mirante São Luís",
       "categoria": "TV Aberta",
@@ -1085,6 +1262,11 @@
       "nome": "Globo TV Morena MS",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
+    },
+    {
+      "id": "globo-tv-oeste-barreiras-ba",
+      "nome": "Globo TV Oeste Barreiras BA",
+      "categoria": "TV Aberta"
     },
     {
       "id": "globo-tv-rio-sul",
@@ -1106,7 +1288,7 @@
     },
     {
       "id": "globo-tv-subae",
-      "nome": "Globo TV Subae",
+      "nome": "Globo TV Subaé",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -1402,10 +1584,30 @@
       "logo": "https://1.embedcanaisdetv.com/images/max.png"
     },
     {
+      "id": "max-07",
+      "nome": "MAX 07",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "max-08",
+      "nome": "MAX 08",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "max-10",
+      "nome": "MAX 10",
+      "categoria": "Esportes"
+    },
+    {
       "id": "megapix",
       "nome": "Megapix",
       "categoria": "Filmes e Séries",
       "logo": "https://img.faz-o-eli.online/megapix.png"
+    },
+    {
+      "id": "modo-viagem",
+      "nome": "Modo Viagem",
+      "categoria": "Documentários"
     },
     {
       "id": "moviesphere-brazil",
@@ -1424,6 +1626,12 @@
       "nome": "Multishow",
       "categoria": "Variedades",
       "logo": "https://img.faz-o-eli.online/multishow.png"
+    },
+    {
+      "id": "mundo-bita",
+      "nome": "Mundo Bita",
+      "categoria": "Infantil",
+      "logo": "https://i.pinimg.com/736x/da/73/d7/da73d7bab9860a74a22cc95aa3ddfcdb.jpg"
     },
     {
       "id": "mytime-movie-network",
@@ -1448,6 +1656,36 @@
       "nome": "N SPORTS (RK)",
       "categoria": "Esportes",
       "logo": "https://mondrian.claro.com.br/channels/inverse/nsports.png"
+    },
+    {
+      "id": "nba-league-pass-01",
+      "nome": "NBA League Pass 01",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "nba-league-pass-02",
+      "nome": "NBA League Pass 02",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "nba-league-pass-03",
+      "nome": "NBA League Pass 03",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "nba-league-pass-04",
+      "nome": "NBA League Pass 04",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "nba-league-pass-05",
+      "nome": "NBA League Pass 05",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "nba-league-pass-06",
+      "nome": "NBA League Pass 06",
+      "categoria": "Esportes"
     },
     {
       "id": "nbx-tv-kids",
@@ -1528,6 +1766,31 @@
       "logo": "https://vipcanais.net/images/paramountplus.png"
     },
     {
+      "id": "paramount-05",
+      "nome": "Paramount+ 05",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "paramount-06",
+      "nome": "Paramount+ 06",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "paramount-07",
+      "nome": "Paramount+ 07",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "paramount-08",
+      "nome": "Paramount+ 08",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "paramount-09",
+      "nome": "Paramount+ 09",
+      "categoria": "Esportes"
+    },
+    {
       "id": "playtv",
       "nome": "PlayTV",
       "categoria": "TV Aberta",
@@ -1580,6 +1843,12 @@
       "nome": "Premiere Clubes",
       "categoria": "Esportes",
       "logo": "https://img.faz-o-eli.online/premiere.png"
+    },
+    {
+      "id": "premiere-mosaico",
+      "nome": "Premiere Mosaico",
+      "categoria": "Esportes",
+      "logo": "https://i.imgur.com/piva0fq.png"
     },
     {
       "id": "pt-a-bola",
@@ -1685,7 +1954,7 @@
     },
     {
       "id": "record-cabralia",
-      "nome": "Record Cabralia",
+      "nome": "Record Cabrália",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/43ce22a9cc0d656860390cbd95359716.webp"
     },
@@ -1750,6 +2019,11 @@
       "logo": "https://moobitv.com.br/uploads/43ce22a9cc0d656860390cbd95359716.webp"
     },
     {
+      "id": "record-maringa",
+      "nome": "Record Maringá",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "record-mg",
       "nome": "Record MG",
       "categoria": "TV Aberta",
@@ -1760,6 +2034,11 @@
       "nome": "Record News",
       "categoria": "Notícias",
       "logo": "https://mondrian.claro.com.br/channels/inverse/recordnews.png"
+    },
+    {
+      "id": "record-pajucara",
+      "nome": "Record Pajuçara",
+      "categoria": "TV Aberta"
     },
     {
       "id": "record-paranaiba-de-uberlandia",
@@ -1834,6 +2113,11 @@
       "logo": "https://moobitv.com.br/uploads/43ce22a9cc0d656860390cbd95359716.webp"
     },
     {
+      "id": "record-tv-tropical-rn",
+      "nome": "Record TV Tropical RN",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "rede-brasil",
       "nome": "Rede Brasil",
       "categoria": "TV Aberta",
@@ -1852,9 +2136,15 @@
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/rede-gospel-br.png"
     },
     {
+      "id": "rede-minas",
+      "nome": "Rede Minas",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "rede-super",
       "nome": "Rede Super",
-      "categoria": "Filmes e Séries"
+      "categoria": "TV Aberta",
+      "logo": "https://yt3.googleusercontent.com/AruTEMr7Zkr5ucDTYI5IhhKMKcK3mXymoWy-QV8sC3SWnsDeTFhZ2pb4h08g-TxkLJRe9fHt=s900-c-k-c0x00ffffff-no-rj"
     },
     {
       "id": "rede-tv",
@@ -1893,6 +2183,11 @@
       "logo": "https://i.imgur.com/pyOjdZs.png"
     },
     {
+      "id": "rf-tv",
+      "nome": "RF TV",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "rit",
       "nome": "RIT",
       "categoria": "Variedades",
@@ -1903,6 +2198,26 @@
       "nome": "Runtime",
       "categoria": "Filmes e Séries",
       "logo": "https://images.pluto.tv/channels/62c5d32e2c48f9000715b6e9/colorLogoPNG.png"
+    },
+    {
+      "id": "runtime-2",
+      "nome": "Runtime 2",
+      "categoria": "Filmes e Séries"
+    },
+    {
+      "id": "runtime-3",
+      "nome": "Runtime 3",
+      "categoria": "Filmes e Séries"
+    },
+    {
+      "id": "runtime-4",
+      "nome": "Runtime 4",
+      "categoria": "Filmes e Séries"
+    },
+    {
+      "id": "runtime-5",
+      "nome": "Runtime 5",
+      "categoria": "Filmes e Séries"
     },
     {
       "id": "runtime-acao",
@@ -1941,10 +2256,25 @@
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
     {
+      "id": "sbt-central-jau",
+      "nome": "SBT Central Jaú",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "sbt-es",
+      "nome": "SBT ES",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "sbt-interior",
       "nome": "SBT Interior",
       "categoria": "TV Aberta",
       "logo": "https://ocanal.com/wp-content/uploads/2025/11/IMG-20250909-WA0000.jpg"
+    },
+    {
+      "id": "sbt-mt",
+      "nome": "SBT MT",
+      "categoria": "TV Aberta"
     },
     {
       "id": "sbt-news",
@@ -1954,13 +2284,13 @@
     },
     {
       "id": "sbt-para",
-      "nome": "SBT Para",
+      "nome": "SBT Pará",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
     {
       "id": "sbt-piaui",
-      "nome": "SBT Piaui",
+      "nome": "SBT Piauí",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
@@ -1969,6 +2299,11 @@
       "nome": "SBT Rede Massa",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
+    },
+    {
+      "id": "sbt-ribeirao-preto",
+      "nome": "SBT Ribeirão Preto",
+      "categoria": "TV Aberta"
     },
     {
       "id": "sbt-riberao-preto",
@@ -1996,7 +2331,7 @@
     },
     {
       "id": "sbt-sao-luis-maranhao",
-      "nome": "SBT São Luis Maranhão",
+      "nome": "SBT São Luís Maranhão",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
@@ -2013,10 +2348,20 @@
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
     {
+      "id": "sbt-sorocaba",
+      "nome": "SBT Sorocaba",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "sbt-sp",
       "nome": "SBT SP",
       "categoria": "TV Aberta",
       "logo": "https://img.faz-o-eli.online/sbt.png"
+    },
+    {
+      "id": "sbt-tocantins",
+      "nome": "SBT Tocantins",
+      "categoria": "TV Aberta"
     },
     {
       "id": "sbt-tv-alterosa-mg",
@@ -2047,6 +2392,16 @@
       "nome": "SBT TV Jornal Recife",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
+    },
+    {
+      "id": "sbt-tv-ponta-verde-alagoas",
+      "nome": "SBT TV Ponta Verde Alagoas",
+      "categoria": "TV Aberta"
+    },
+    {
+      "id": "sbt-vtv-campinas-e-santos",
+      "nome": "SBT VTV Campinas e Santos",
+      "categoria": "TV Aberta"
     },
     {
       "id": "sesc-tv",
@@ -2131,6 +2486,11 @@
       "nome": "TCM",
       "categoria": "Filmes e Séries",
       "logo": "https://img.faz-o-eli.online/tcm.png"
+    },
+    {
+      "id": "tcm-10-mossoro",
+      "nome": "TCM 10 Mossoró",
+      "categoria": "Notícias"
     },
     {
       "id": "telecine-action",
@@ -2243,8 +2603,8 @@
     {
       "id": "tv-camara",
       "nome": "TV Câmara",
-      "categoria": "TV Aberta",
-      "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/tv-camara-br.png"
+      "categoria": "Notícias",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Marca_TV_C%C3%A2mara_-_2018.png"
     },
     {
       "id": "tv-carioca",
@@ -2265,6 +2625,11 @@
       "logo": "https://img.faz-o-eli.online/cultura.png"
     },
     {
+      "id": "tv-diario-fortaleza",
+      "nome": "TV Diário Fortaleza",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "tv-escola",
       "nome": "TV Escola",
       "categoria": "TV Aberta",
@@ -2283,16 +2648,32 @@
       "logo": "https://mondrian.claro.com.br/channels/inverse/tv-gazeta.png"
     },
     {
+      "id": "tv-gideoes",
+      "nome": "TV Gideões",
+      "categoria": "TV Aberta"
+    },
+    {
       "id": "tv-justica",
       "nome": "TV Justiça",
       "categoria": "TV Aberta",
       "logo": "https://mondrian.claro.com.br/channels/inverse/tv-justica.png"
     },
     {
+      "id": "tv-mundial",
+      "nome": "TV Mundial",
+      "categoria": "TV Aberta",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Logotipo_da_Rede_Mundial.jpg"
+    },
+    {
       "id": "tv-novo-tempo",
       "nome": "TV Novo Tempo",
       "categoria": "Variedades",
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/novo-tempo-br.png"
+    },
+    {
+      "id": "tv-padre-cicero",
+      "nome": "TV Padre Cícero",
+      "categoria": "TV Aberta"
     },
     {
       "id": "tv-pai-eterno",
@@ -2311,6 +2692,11 @@
       "nome": "TV Senado",
       "categoria": "TV Aberta",
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/tv-senado-br.png"
+    },
+    {
+      "id": "tv-universal",
+      "nome": "TV Universal",
+      "categoria": "TV Aberta"
     },
     {
       "id": "tve-bahia",
@@ -2376,7 +2762,12 @@
       "nome": "X Sports",
       "categoria": "Esportes",
       "logo": "https://img.faz-o-eli.online/xsports.png"
+    },
+    {
+      "id": "youtube-esportes",
+      "nome": "YouTube Esportes",
+      "categoria": "Esportes"
     }
   ],
-  "updatedAt": "2026-11-29T14:19:58.405Z"
+  "updatedAt": "2026-11-30T17:00:17.299Z"
 }
