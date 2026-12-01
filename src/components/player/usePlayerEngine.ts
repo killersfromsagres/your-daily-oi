@@ -1,5 +1,5 @@
-import { vodPlaybackFrozen } from "@/lib/vod-navigation-health";
 "use client";
+import { vodPlaybackFrozen } from "@/lib/vod-navigation-health";
 import "@/lib/browser-media";
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { StreamSource } from "@/lib/types";
@@ -112,8 +112,7 @@ export function usePlayerEngine(
     let frozenCheckInterval: ReturnType<typeof setInterval> | null = null;
     let stalledTimer: ReturnType<typeof setTimeout> | null = null;
     let stalledAt = 0;
-    let playingSince: number | null = null;
-    let lastFrameTime=video.currentTime,lastAdvancedAt=Date.now(),freezeReported=false;
+     let lastFrameTime=video.currentTime,lastAdvancedAt=Date.now(),freezeReported=false;
     let hasStartedPlaying = false;
     let rejectedAudio=false;
     const rejectForeignAudio=()=>{
@@ -248,11 +247,7 @@ export function usePlayerEngine(
       setNeedsUserGesture(false);
       setError(null);
 
-      if (!playingSince) {
-        playingSince = Date.now();
-      }
-
-      if (garbageTimer) clearTimeout(garbageTimer);
+       if (garbageTimer) clearTimeout(garbageTimer);
       // Validação ~4s após reprodução iniciada
       garbageTimer = setTimeout(() => {
         if (cancelled || !video) return;

@@ -818,27 +818,43 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     }
   }, [engine.duration, hasSeekedToInitial, initialTime]);
 
-  // Notifica posição para persistência
-  useEffect(() => {
-    onTimeUpdate?.(engine.currentTime, engine.duration);
-  }, [engine.currentTime, engine.duration, onTimeUpdate]);
-
-  // Persist the actual video position on app background/close, not stale React state.
-  useEffect(() => {
-    const persist = () => {
-      const video = videoRef.current;
-      if (video && Number.isFinite(video.currentTime) && video.currentTime > 2) {
-        onTimeUpdate?.(video.currentTime, Number.isFinite(video.duration) ? video.duration : 0);
+  // localStorage serialization is synchronous, particularly expensive with
+  // a long episode history on TV. Keep the latest position in memory and
+  // commit periodically, immediately on pause/seek/background, and on exit.
+  const progressCallbackRef=useRef(onTimeUpdate);
+  progressCallbackRef.current=onTimeUpdate;
+  const progressSnapshotRef=useRef({time:0,duration:0,savedAt:0});
+  useEffect(()=>{
+    const {currentTime,duration}=engine;
+    if(!Number.isFinite(currentTime)||currentTime<=2)return;
+    const snapshot=progressSnapshotRef.current;
+    snapshot.time=currentTime;snapshot.duration=Number.isFinite(duration)?duration:0;
+    const now=Date.now();
+    if(now-snapshot.savedAt>=5000){
+      snapshot.savedAt=now;progressCallbackRef.current?.(snapshot.time,snapshot.duration);
+    }
+  },[engine.currentTime,engine.duration]);
+  useEffect(()=>{
+    const video=videoRef.current;
+    const persist=()=>{
+      const snapshot=progressSnapshotRef.current;
+      if(video&&Number.isFinite(video.currentTime)&&video.currentTime>2){
+        snapshot.time=video.currentTime;
+        if(Number.isFinite(video.duration)&&video.duration>0)snapshot.duration=video.duration;
       }
+      if(snapshot.time>2){snapshot.savedAt=Date.now();progressCallbackRef.current?.(snapshot.time,snapshot.duration);}
     };
-    window.addEventListener("pagehide", persist);
-    document.addEventListener("visibilitychange", persist);
-    return () => {
-      persist();
-      window.removeEventListener("pagehide", persist);
-      document.removeEventListener("visibilitychange", persist);
+    const onVisibility=()=>{if(document.visibilityState==="hidden")persist();};
+    video?.addEventListener("pause",persist);
+    video?.addEventListener("seeked",persist);
+    window.addEventListener("pagehide",persist);
+    document.addEventListener("visibilitychange",onVisibility);
+    return()=>{
+      persist();video?.removeEventListener("pause",persist);video?.removeEventListener("seeked",persist);
+      window.removeEventListener("pagehide",persist);
+      document.removeEventListener("visibilitychange",onVisibility);
     };
-  }, [onTimeUpdate]);
+  },[]);
 
   // Android media notification: override the browser/provider fallback artwork.
   useEffect(() => {

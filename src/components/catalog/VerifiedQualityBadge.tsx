@@ -37,10 +37,14 @@ export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,
       if(mounted)setProbeState(current=>current==="loading"?"slow":current);
     },8500);
     // Rate-limited network work is already deduplicated across badge copies.
-    void requestCatalogQuality(media).then(data=>{
-      if(mounted){setRemote(data);setProbeState("complete");}
-    }).finally(()=>window.clearTimeout(timer));
-    return()=>{mounted=false;window.clearTimeout(timer)};
+    // Prioritize the visible posters and hero before optional quality metadata.
+    const start=window.setTimeout(()=>{
+      if(!mounted)return;
+      void requestCatalogQuality(media).then(data=>{
+        if(mounted){setRemote(data);setProbeState("complete");}
+      }).finally(()=>window.clearTimeout(timer));
+    },700);
+    return()=>{mounted=false;window.clearTimeout(start);window.clearTimeout(timer)};
   },[visible,media.id,media.type,media.season,media.episode]);
 
   useEffect(()=>{
