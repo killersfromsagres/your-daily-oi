@@ -1,6 +1,7 @@
 package com.zangflix.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.UiModeManager;
 import android.content.res.Configuration;
 import android.media.AudioManager;
@@ -76,6 +77,11 @@ public final class MainActivity extends Activity {
       }
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
+        if(tvEdition && request.isForMainFrame() && "zangflix".equals(uri.getScheme()) && "exit".equals(uri.getHost())){
+          Uri current=Uri.parse(view.getUrl()==null?"":view.getUrl());
+          if("https".equals(current.getScheme()) && "zangflix.lovable.app".equals(current.getHost()) && "/tv-home".equals(current.getPath()))finish();
+          return true;
+        }
         if ("https".equals(uri.getScheme()) && "zangflix.lovable.app".equals(uri.getHost())) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
         return true;
@@ -128,7 +134,12 @@ public final class MainActivity extends Activity {
     // Let the visible dialog/player consume Back before leaving its page.
     web.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:'BrowserBack',bubbles:true,cancelable:true}))", result -> {
       if("false".equals(result))return;
-      if(web!=null && web.canGoBack())web.goBack();else finish();
+      if(web==null||isFinishing())return;
+      Uri current=Uri.parse(web.getUrl()==null?"":web.getUrl());
+      if(tvEdition && "/tv-home".equals(current.getPath())){
+        new AlertDialog.Builder(this).setTitle("Sair do Zangflix?").setMessage("Deseja fechar o aplicativo?")
+          .setNegativeButton("Continuar assistindo",null).setPositiveButton("Sair",(dialog,which)->finish()).show();
+      }else if(web.canGoBack())web.goBack();else finish();
     });
   }
   @Override public boolean dispatchKeyEvent(KeyEvent event){

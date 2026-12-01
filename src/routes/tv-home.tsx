@@ -51,6 +51,16 @@ function TvHome(){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
+  const [exitOpen,setExitOpen]=useState(false);
+  const previousExitFocus=useRef<HTMLElement|null>(null);
+  const closeExit=useCallback(()=>{setExitOpen(false);requestAnimationFrame(()=>previousExitFocus.current?.focus({preventScroll:true}));},[]);
+  const confirmExit=()=>{
+    setExitOpen(false);
+    if(/ZangFlixTV/i.test(navigator.userAgent)){window.location.assign("zangflix://exit");return;}
+    if(window.history.length>1)window.history.back();
+    else {window.close();requestAnimationFrame(()=>previousExitFocus.current?.focus());}
+  };
+  useEffect(()=>{if(!exitOpen)return;const frame=requestAnimationFrame(()=>root.current?.querySelector<HTMLElement>('[data-tv-focus="exit-cancel"]')?.focus({preventScroll:true}));return()=>cancelAnimationFrame(frame);},[exitOpen]);
   const [query,setQuery]=useState("");
   const [saved,setSaved]=useState<string[]>([]);
   const [progress,setProgress]=useState<WatchProgress[]>([]);
@@ -61,10 +71,11 @@ function TvHome(){
   const toggleRotate=()=>{const next=!rotate;setRotate(next);try{localStorage.setItem("zf-tv-rotate",next?"on":"off")}catch{}};
   const {suggestions,status}=useLiveSuggestions(query,searchOpen);
   const onBack=useCallback(()=>{
+    if(exitOpen){closeExit();return;}
     if(searchOpen){setSearchOpen(false);setQuery("");requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-tv-focus="open-search"]')?.focus());}
     else if(section!=="all")setSection("all");
-    else if(window.history.length>1)window.history.back();
-  },[searchOpen,section,navigate]);
+    else {previousExitFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setExitOpen(true);}
+  },[searchOpen,section,exitOpen,closeExit]);
   useTvFocus({route:"home",root,onBack});
   useEffect(()=>{if(searchOpen)return;const frame=requestAnimationFrame(()=>{const active=document.activeElement;if(!active||!root.current?.contains(active)){root.current?.querySelector<HTMLElement>('[data-tv-focus="nav-'+section+'"]')?.focus({preventScroll:true});}});return()=>cancelAnimationFrame(frame);},[section,searchOpen]);
 
@@ -170,13 +181,13 @@ function TvHome(){
     else openItem(spotlight);
   };
   useEffect(()=>{
-    if(!rotate||searchOpen||section!=="all"||heroes.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!rotate||searchOpen||exitOpen||section!=="all"||heroes.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>{
       if(document.visibilityState!=="visible" || document.activeElement?.closest(".zf-immersive-hero"))return;
       setHeroIndex(n=>(n+1)%heroes.length);
     },6000);
     return()=>window.clearInterval(timer);
-  },[heroes,searchOpen,section,rotate]);
+  },[heroes,searchOpen,section,rotate,exitOpen]);
   useEffect(()=>{
     if(heroes.length<2 || typeof Image==="undefined")return;
     const next=heroes[(heroIndex+1)%heroes.length];
@@ -196,6 +207,7 @@ function TvHome(){
   const spotlight=heroes[heroIndex]??hero??shelves[0]?.items[0]??null;
 
   return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference"+(searchOpen?" zf-ref-search-open":"")} ref={root} data-tv-exclusive="true" data-tv-build={TV_APP_BUILD}>
+    {exitOpen&&<div className="zf-tv-exit-scrim"><section role="dialog" aria-modal="true" aria-labelledby="zf-exit-title" data-tv-modal="true" className="zf-tv-exit-dialog"><img src="/brand/zang-mark.webp?v=2" alt="" width={48} height={48}/><h2 id="zf-exit-title">Sair do Zangflix?</h2><p>Você poderá continuar assistindo de onde parou.</p><div data-tv-row="exit-actions"><button type="button" data-tv-focus="exit-cancel" data-tv-start onClick={closeExit}>Continuar assistindo</button><button type="button" data-tv-focus="exit-confirm" onClick={confirmExit}>Sair do aplicativo</button></div></section></div>}
     {!searchOpen ? <>
       <aside className="zf-tv-sidemenu" aria-label="Navegação do Zang Flix TV">
         <div className="zf-tv-glass-header"><button className="zf-tv-sidemenu-mark" type="button" data-tv-focus="brand-home" data-tv-down-target="nav-all" onClick={()=>setSection("all")} aria-label="Zang Flix — início"><img src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></button><time>{clock}</time></div>
@@ -258,7 +270,6 @@ function TvHome(){
           {heroes.map((item,index)=><button key={item.id} type="button" data-tv-focus={"banner-"+index} aria-label={"Destaque "+(index+1)+": "+item.title} aria-pressed={heroIndex===index} className={heroIndex===index?"is-current":""} onClick={()=>setHeroIndex(index)}><span/></button>)}
         </div>}
       </section>
-      <HomeFootball television onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"home"}})} onAgenda={()=>setSection("sports")}/>
       </div>}
       {serverOutdated&&<div className="zf-tv-update-warning" role="status">A versão publicada da TV está desatualizada. Os banners HD e os canais podem não funcionar até atualizar a hospedagem.</div>}
       {loading?<p className="zf-tenfoot-notice" role="status">Carregando sua experiência de TV…</p>:
@@ -277,6 +288,7 @@ function TvHome(){
             </div>
           </section>)}
           {!shelves.length&&section!=="recent"&&<p className="zf-tenfoot-notice">Nenhum título encontrado nesta categoria.</p>}
+          {section==="all"&&<HomeFootball television onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"home"}})} onAgenda={()=>setSection("sports")}/>} 
         </div>}
        </>}
     </>:<section className="zf-tenfoot-search" aria-label="Busca para TV">

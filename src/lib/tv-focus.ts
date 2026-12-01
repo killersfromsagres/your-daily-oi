@@ -31,10 +31,15 @@ function canFocus(el: HTMLElement) {
 
 function focusTarget(el: HTMLElement | undefined) {
   if (!el) return false;
-  el.focus({ preventScroll: true });
-  // Avoid expensive smooth scrolling and focus animations on lower-end TV SoCs.
-  requestAnimationFrame(()=>{ if(document.activeElement===el) el.scrollIntoView({ behavior: "auto", block: "nearest", inline: "nearest" }); });
-  return true;
+  if(document.activeElement!==el){
+    try{el.focus({preventScroll:true});}catch{el.focus();}
+  }
+  // Synchronous, nonanimated scroll: no queued work for repeated D-pad events.
+  if(document.activeElement===el){
+    try{el.scrollIntoView({behavior:"auto",block:"nearest",inline:"nearest"});}
+    catch{el.scrollIntoView(false);}
+  }
+  return document.activeElement===el;
 }
 
 export interface TvFocusOptions {
@@ -52,16 +57,35 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
   useEffect(() => {
     const container = root.current;
     if (!container) return;
+    let cached:HTMLElement[]|null=null;
+    const invalidate=()=>{cached=null;};
+    const observer=new MutationObserver(invalidate);
+    observer.observe(container,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","disabled","aria-hidden","inert","class","data-tv-row"]});
+    window.addEventListener("resize",invalidate);
+    const controlsFor=()=>{
+      const dialog=container.querySelector<HTMLElement>('[data-tv-modal="true"]');
+      if(dialog)return [...dialog.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus);
+      return cached??(cached=[...container.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus));
+    };
+    let marked:HTMLElement|null=null;
+    const mark=(el:HTMLElement|null)=>{
+      if(marked===el)return;
+      marked?.removeAttribute("data-tv-focused");
+      marked=el;
+      marked?.setAttribute("data-tv-focused","true");
+    };
     const frame = requestAnimationFrame(() => {
       const remembered = tvReadFocus(route);
-      const controls = [...container.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus);
+      const controls = controlsFor();
       const target = controls.find(el => el.dataset["tvFocus"] === remembered) ??
         controls.find(el => el.hasAttribute("data-tv-start")) ?? controls[0];
       focusTarget(target);
     });
     const remember = (ev: FocusEvent) => {
-      if (ev.target instanceof HTMLElement && ev.target.dataset["tvFocus"])
-        tvPersistFocus(route, ev.target.dataset["tvFocus"]!);
+      if (ev.target instanceof HTMLElement && ev.target.dataset["tvFocus"]){
+        mark(ev.target);
+        if(!ev.target.closest('[data-tv-modal="true"]'))tvPersistFocus(route, ev.target.dataset["tvFocus"]!);
+      }else mark(null);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -75,9 +99,9 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
       if (playerOpenRef.current) return;
       const active = document.activeElement;
       if (active instanceof HTMLInputElement && (key === "Select" || key === "Enter")) return;
-      if (key === "Select" || (key === "Enter" && event.keyCode === 23)) {
+      if (key === "Select" || key === "Enter") {
         if (active instanceof HTMLElement && container.contains(active)) {
-          event.preventDefault(); event.stopImmediatePropagation(); active.click();
+          event.preventDefault(); event.stopImmediatePropagation(); if(!event.repeat)active.click();
         }
         return;
       }
@@ -86,7 +110,8 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
         // TV keyboard owns horizontal arrows; Down can enter the suggestions list.
         if (key !== "ArrowDown") return;
       }
-      const controls = [...container.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus);
+      // Cached DOM rows are invalidated only by structural or visibility changes.
+      const controls = controlsFor();
       if (!controls.length) return;
       if (!(active instanceof HTMLElement) || !controls.includes(active)) {
         event.preventDefault(); event.stopImmediatePropagation();
@@ -121,6 +146,7 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
     document.addEventListener("keydown", onKey, true);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();window.removeEventListener("resize",invalidate);mark(null);
       container.removeEventListener("focusin", remember);
       document.removeEventListener("keydown", onKey, true);
     };

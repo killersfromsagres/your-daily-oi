@@ -222,3 +222,68 @@
 @media(prefers-reduced-motion:reduce){
  .zf-tv-reference *, .zf-tv-reference *::before,.zf-tv-reference *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* TV-wide visual system — focused artwork, modal and live/detail surfaces. */
+.zf-tenfoot.zf-tv-reference,.zf-tenfoot.zf-tv-reference-inner {
+ --tv-ring:clamp(3px,.26vw,5px);
+ --tv-glass-surface:rgba(44,44,46,.50);
+ --tv-glass-edge:rgba(255,255,255,.12);
+ font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;
+}
+.zf-tenfoot.zf-tv-reference .zf-tv-glass-header .zf-tv-sidemenu-mark img{width:clamp(65px,7vw,140px)}
+.zf-tenfoot.zf-tv-reference .zf-tv-sidemenu nav button.is-selected:focus{background:#f2f2f2!important;color:#1c1c1e!important}
+.zf-tv-reference .zf-tv-banner-switch{bottom:3vh}
+.zf-tv-reference .zf-immersive-shelves{margin:-1.5vh 0 0}
+.zf-tv-reference .zf-tv-standalone-shelves{margin:0}
+.zf-tv-reference .zf-shelf-track{scroll-snap-type:none;scroll-padding-inline:8px;padding:9px 8px 14px}
+.zf-tenfoot.zf-tv-reference .zf-tv-library{margin:0;padding:4vh var(--gutter)}
+.zf-tv-reference .zf-tv-library-head h1{font-size:clamp(30px,3vw,58px);font-weight:650}
+.zf-tv-reference .zf-tv-library-genres button{background:#ffffff0d;border:1px solid #ffffff1f;color:#e9e9e9;border-radius:999px}
+.zf-tenfoot.zf-tv-reference .zf-tv-library-genres button.is-active{background:#f2f2f2;color:#1c1c1e;border-color:#f2f2f2}
+.zf-tenfoot.zf-tv-reference .zf-tv-library-genres button.is-active small{color:#444}
+.zf-tenfoot.zf-tv-reference .zf-tv-library-card{padding:5px;gap:7px;border:2px solid transparent;background:transparent;border-radius:12px;overflow:visible}
+.zf-tv-reference .zf-tv-library-card img,.zf-tv-reference .zf-tv-library-poster-fallback{border-radius:9px}
+.zf-tenfoot.zf-tv-reference .zf-tv-library-card strong{font-weight:500}
+.zf-tv-reference .zf-tv-library-card small{color:#ebebf599}
+.zf-tenfoot[data-tv-exclusive="true"] [data-tv-focus][data-tv-focused="true"]:focus,
+.zf-tenfoot[data-tv-exclusive="true"] .zf-tv-library-card[data-tv-focus]:focus,
+.zf-tenfoot[data-tv-exclusive="true"] .zf-poster-tile[data-tv-focus]:focus,
+.zf-tenfoot[data-tv-exclusive="true"] .zf-live-card[data-tv-focus]:focus,
+.zf-tenfoot[data-tv-exclusive="true"] .zf-detail-episode[data-tv-focus]:focus{
+ outline:var(--tv-ring,4px) solid #fff!important;outline-offset:2px;
+ box-shadow:0 0 0 7px #080808!important;transform:none!important;z-index:9;
+}
+.zf-tenfoot[data-tv-exclusive="true"] .zf-tv-library-card:focus img,
+.zf-tenfoot[data-tv-exclusive="true"] .zf-tv-library-card:focus .zf-tv-library-poster-fallback{
+ outline:3px solid #fff;outline-offset:-3px;
+}
+.zf-tv-exit-scrim{position:fixed;inset:0;z-index:1000;background:#000b;display:grid;place-items:center;padding:24px}
+.zf-tv-exit-dialog{width:min(540px,80vw);border-radius:28px;background:#262628;border:1px solid #ffffff25;padding:clamp(25px,3vw,48px);text-align:center;box-shadow:0 20px 90px #000a}
+@supports (backdrop-filter:blur(1px)){.zf-tv-exit-dialog{background:#2c2c2ee6;backdrop-filter:blur(20px)}}
+.zf-tv-exit-dialog img{object-fit:contain;margin:auto}
+.zf-tv-exit-dialog h2{font-size:clamp(23px,2vw,38px);margin:14px 0 8px}
+.zf-tv-exit-dialog p{color:#ebebf599;margin:0 0 24px}
+.zf-tv-exit-dialog [data-tv-row]{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.zf-tv-exit-dialog button{border:1px solid #ffffff30;background:#ffffff12;color:#fff;padding:14px 18px;border-radius:12px;font-size:clamp(13px,1.1vw,20px)}
+.zf-tv-exit-dialog button[data-tv-focus="exit-cancel"]{background:#f2f2f2;color:#1c1c1e}
+.zf-tenfoot.zf-tv-reference-inner{background:#101010;color:#ffffffe6}
+.zf-tenfoot-live.zf-tv-reference-inner.zf-tv-live-guide .zf-live-feature{border-radius:24px;background:linear-gradient(125deg,#29292c,#18181a 65%,#303033);border:1px solid #ffffff20}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-feature-art span{background:linear-gradient(150deg,#ffffff16,#ffffff02)}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-feature .zf-tenfoot-rail-caption{color:#ebebf599}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-filters button,
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-seasons button{background:#ffffff0c;color:#eee;border-color:#ffffff20}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-filters button.is-active,
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-seasons button.is-active{background:#f2f2f2;color:#1c1c1e;border-color:#f2f2f2}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-grid{gap:clamp(14px,1.45vw,28px);padding:8px}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-card{border:2px solid transparent;border-radius:14px;background:#ffffff08;padding:7px;overflow:visible}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-card-image{border-radius:9px;background:linear-gradient(145deg,#353537,#202022)}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-live-card:focus{border-color:white;background:#ffffff12}
+.zf-tenfoot-live.zf-tv-reference-inner .zf-tv-player-toolbar button,
+.zf-tenfoot-live.zf-tv-reference-inner .zf-tv-player-bottom button,
+.zf-tenfoot-live.zf-tv-reference-inner .zf-tv-cinema-actions button{background:#2c2c2e;border:1px solid #ffffff26;border-radius:12px;font-weight:500}
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-hero{min-height:56vh;border-radius:20px}
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-copy h1{font-weight:650}
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-actions .zf-hero-play{background:#f2f2f2;color:#1c1c1e;border-radius:12px}
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-detail-episode-grid{padding:8px}
+.zf-tenfoot-detail.zf-tv-reference-inner .zf-tv-episode-art{border-radius:10px}
+@media(prefers-reduced-motion:reduce){.zf-tenfoot[data-tv-exclusive="true"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

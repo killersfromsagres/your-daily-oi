@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {ChevronRight,Film,Clapperboard,Loader2} from "lucide-react";
 import {TvAnimeFrameIcon} from "@/components/icons/TvAnimeFrameIcon";
 import type {TvLibraryResult,TvLibraryTile,TvLibraryType} from "@/lib/tv-library-catalog";
@@ -27,6 +27,11 @@ export function TvLibrary({type,onOpen}:Props){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [retry,setRetry]=useState(0);
+  const requestedPage=useRef(1);
+  const loadMore=()=>{
+    if(busy||error||page>=pageCount||page>=MAX_PAGES||requestedPage.current>page)return;
+    requestedPage.current=page+1;setPage(page+1);
+  };
   useEffect(()=>{setGenre("Todos");setPage(1);setItems([]);setGenres([]);setTotal(0);},[type]);
   useEffect(()=>{
     const controller=new AbortController();
@@ -52,7 +57,7 @@ export function TvLibrary({type,onOpen}:Props){
   },[type,genre,page,retry]);
   const changeGenre=(value:string)=>{
     if(genre===value)return;
-    setGenre(value);setPage(1);setItems([]);
+    requestedPage.current=1;setGenre(value);setPage(1);setItems([]);
   };
   return <section className="zf-tv-library" aria-label={"Catálogo completo de "+TITLES[type]}>
     <header className="zf-tv-library-head">
@@ -76,6 +81,7 @@ export function TvLibrary({type,onOpen}:Props){
         className="zf-tv-library-card" data-tv-focus={"library-poster-"+item.type+"-"+item.id}
         data-tv-row={"library-row-"+Math.floor(index/columns)}
         data-tv-left-target={index%columns===0?"nav-"+type:undefined}
+        onFocus={()=>{if(index>=items.length-columns*2)loadMore();}}
         onClick={()=>onOpen(item)} aria-label={"Ver "+item.title}>
         {item.posterUrl
           ?<img src={item.posterUrl} loading="lazy" decoding="async" width={210} height={315} alt=""/>
@@ -91,7 +97,7 @@ export function TvLibrary({type,onOpen}:Props){
     {!busy&&!error&&!items.length&&<p className="zf-tv-library-message">Nenhum título neste gênero.</p>}
     {!error&&page<pageCount&&page<MAX_PAGES&&<button type="button"
       className="zf-tv-library-more" data-tv-focus="library-more" data-tv-row="library-more"
-      aria-disabled={busy} onClick={()=>{if(!busy)setPage(n=>n+1)}}>
+      aria-disabled={busy} onClick={loadMore}>
       {busy?"Carregando…":"Carregar mais títulos"} <ChevronRight size={20}/>
     </button>}
     <footer className="zf-tv-library-footer">{items.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")} títulos</footer>
