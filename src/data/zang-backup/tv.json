@@ -437,7 +437,7 @@
       "id": "canal-gov",
       "nome": "Canal Gov",
       "categoria": "TV Aberta",
-      "logo": "https://i.imgur.com/rHPY0Yv.png"
+      "logo": "https://moobitv.com.br/uploads/53ca15d60f9d46bb0d2baf594f54c323.webp"
     },
     {
       "id": "canal-off",
@@ -519,6 +519,12 @@
     {
       "id": "cazetv-5",
       "nome": "CazeTV 5",
+      "categoria": "Esportes",
+      "logo": "https://vipcanais.net/images/cazetv.png"
+    },
+    {
+      "id": "cazetv-6",
+      "nome": "CazeTV 6",
       "categoria": "Esportes",
       "logo": "https://vipcanais.net/images/cazetv.png"
     },
@@ -1579,7 +1585,7 @@
     },
     {
       "id": "max-06",
-      "nome": "Max 06",
+      "nome": "MAX 06",
       "categoria": "Esportes",
       "logo": "https://1.embedcanaisdetv.com/images/max.png"
     },
@@ -2598,7 +2604,7 @@
       "id": "tv-brasil",
       "nome": "TV Brasil",
       "categoria": "TV Aberta",
-      "logo": "https://mondrian.claro.com.br/channels/inverse/tv-brasil.png"
+      "logo": "https://moobitv.com.br/uploads/8f76d9d1c498a446f6aca2dd7471a117.webp"
     },
     {
       "id": "tv-camara",
@@ -2769,5 +2775,5 @@
       "categoria": "Esportes"
     }
   ],
-  "updatedAt": "2026-11-30T17:00:17.299Z"
+  "updatedAt": "2026-12-01T23:57:23.259Z"
 }
