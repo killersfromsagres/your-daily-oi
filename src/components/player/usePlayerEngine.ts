@@ -1,3 +1,4 @@
+import { vodPlaybackFrozen } from "@/lib/vod-navigation-health";
 "use client";
 import "@/lib/browser-media";
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -96,6 +97,7 @@ export function usePlayerEngine(
   const [playbackRate, setPlaybackRateState] = useState(1);
 
   const destroyRef = useRef<(() => void) | null>(null);
+  const endedRef=useRef(onEnded);endedRef.current=onEnded;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -111,6 +113,7 @@ export function usePlayerEngine(
     let stalledTimer: ReturnType<typeof setTimeout> | null = null;
     let stalledAt = 0;
     let playingSince: number | null = null;
+    let lastFrameTime=video.currentTime,lastAdvancedAt=Date.now(),freezeReported=false;
     let hasStartedPlaying = false;
     let rejectedAudio=false;
     const rejectForeignAudio=()=>{
@@ -240,6 +243,7 @@ export function usePlayerEngine(
       metadataLoaded = true;
       clearTimeout(metadataTimeout);
       hasStartedPlaying = true;
+      lastFrameTime=video.currentTime;lastAdvancedAt=Date.now();freezeReported=false;
       if (!cancelled) setState("playing");
       setNeedsUserGesture(false);
       setError(null);
@@ -267,15 +271,18 @@ export function usePlayerEngine(
       }, 4000);
     };
 
-    // (d) Tempo congelado: somente conta se o vídeo não estiver pausado
+    // Detect silent freezes anywhere, not just at 00:00. Do not classify
+    // buffering as an ad, or count intentional pause/background/seek time.
     frozenCheckInterval = setInterval(() => {
-      if (cancelled || !video || !playingSince) return;
-      if (!video.paused && video.readyState >= 2 && video.currentTime < 0.5) {
-        if (Date.now() - playingSince > 12000) {
-          triggerGarbageDetected("Vídeo congelado no início (00:00) há mais de 12s");
-        }
+      if (cancelled || !hasStartedPlaying || freezeReported) return;
+      const now=Date.now(),visible=document.visibilityState!=="hidden",online=navigator.onLine;
+      if(video.paused||video.seeking||video.ended||!visible||!online||Math.abs(video.currentTime-lastFrameTime)>.2){
+        lastFrameTime=video.currentTime;lastAdvancedAt=now;return;
       }
-    }, 1000);
+      if(vodPlaybackFrozen({elapsedMs:now-lastAdvancedAt,paused:video.paused,seeking:video.seeking,ended:video.ended,visible,online})){
+        freezeReported=true;setState("error");setError("A reprodução ficou congelada. Verifique sua conexão.");
+      }
+    }, 2000);
 
     const onPause = () => {
       clearStallTimer();
@@ -283,7 +290,7 @@ export function usePlayerEngine(
       // not intentional user pauses and must not disable startup recovery.
       if (!cancelled && hasStartedPlaying && !video.ended) setState("paused");
     };
-    const onEnded_ = () => { clearStallTimer(); if (!cancelled) { setState("paused"); onEnded?.(); } };
+    const onEnded_ = () => { clearStallTimer(); if (!cancelled) { setState("paused"); endedRef.current?.(); } };
     const onCanPlay = () => {
       metadataLoaded = true;
       clearTimeout(metadataTimeout);

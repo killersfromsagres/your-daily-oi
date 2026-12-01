@@ -23,7 +23,10 @@ export const Route = createFileRoute("/assistir/serie/$id/$temp/$ep")({
 });
 
 function WatchSeriesPage() {
-  const { id, temp, ep } = Route.useParams();
+  const { id,temp,ep }=Route.useParams();
+  return <WatchSeriesPageContent key={JSON.stringify([id,temp,ep])} id={id} temp={temp} ep={ep}/>;
+}
+function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) {
   const navigate = useNavigate();
   const [serie, setSerie] = useState<CatalogItem | null>(null);
   const [loading, setLoading] = useState(true);

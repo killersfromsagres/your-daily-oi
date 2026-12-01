@@ -1,3 +1,4 @@
+import { firstCatalogEpisode } from "@/lib/vod-navigation-health";
 import { SeriesIcon } from "@/components/icons/ContentIcons";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -50,8 +51,9 @@ function SeriesDetailPage() {
     const serieKey = serie.tmdbId ? String(serie.tmdbId) : serie.id;
     let active = true;
     setLoadingEpisodes(true);
-
-    fetch(`/api/episodios?serie=${encodeURIComponent(serieKey)}&temporada=${selectedSeason}`)
+    setEpisodesMeta([]);
+    const controller=new AbortController();
+    fetch(`/api/episodios?serie=${encodeURIComponent(serieKey)}&temporada=${selectedSeason}`,{signal:controller.signal})
       .then((r) => r.json())
       .then((data) => {
         if (!active) return;
@@ -70,7 +72,7 @@ function SeriesDetailPage() {
       });
 
     return () => {
-      active = false;
+      active = false;controller.abort();
     };
   }, [serie?.id, serie?.tmdbId, selectedSeason]);
 
@@ -191,8 +193,9 @@ function SeriesDetailPage() {
 
   // Lista de temporadas reais do catálogo (sem temporadas fantasmas inventadas)
   const seasons = serie.seasons || [];
-  const currentSeasonData = seasons.find((s) => s.seasonNumber === selectedSeason) || seasons[0];
+  const currentSeasonData = seasons.find((s) => s.seasonNumber === selectedSeason);
   const episodesList = currentSeasonData?.episodes || [];
+  const firstEpisode = firstCatalogEpisode(currentSeasonData);
 
   const scrollTrack = (direction: "left" | "right") => {
     if (!scrollTrackRef.current) return;
@@ -490,9 +493,9 @@ function SeriesDetailPage() {
 
               {/* Botões de Ação */}
               <div style={{ display: "flex", alignItems: "center", gap: "14px", marginTop: "10px", flexWrap: "wrap" }}>
-                {seasons.length > 0 ? (
+                {firstEpisode !== null ? (
                   <Link
-                    to="/assistir/serie/$id/$temp/$ep" params={{id:serie.id,temp:String(selectedSeason),ep:"1"}}
+                    to="/assistir/serie/$id/$temp/$ep" params={{id:serie.id,temp:String(selectedSeason),ep:String(firstEpisode)}}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -517,7 +520,7 @@ function SeriesDetailPage() {
                     }}
                   >
                     <Play size={18} fill="currentColor" />
-                    Assistir T{selectedSeason}:E1
+                    Assistir T{selectedSeason}:E{firstEpisode}
                   </Link>
                 ) : (
                   <span

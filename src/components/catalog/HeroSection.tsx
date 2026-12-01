@@ -98,8 +98,10 @@ export function HeroSection({ items, savedIds = new Set(), onToggleSaved, editio
 
   if (!hero) return null;
 
-  const detailPath = hero.type === "f" ? `/filme/${hero.id}` : `/serie/${hero.id}`;
-  const playPath = hero.type === "f" ? `/assistir/filme/${hero.id}` : `/assistir/serie/${hero.id}/1/1`;
+  const detailPath = hero.type === "f" ? `/filme/${hero.id}` : hero.type==="a"?`/anime/${hero.id}`:`/serie/${hero.id}`;
+  // Compact hero metadata may not include the exact episode list. Open the
+  // detail page rather than inventing a season/episode number.
+  const playPath = hero.type === "f" ? `/assistir/filme/${hero.id}` : detailPath;
 
   return (
     <section className={"ydo-hero"+(edition === "friday13" ? " zf-friday13-hero" : "")} aria-label={edition ? "Especial Sexta-feira 13" : "Carrossel em Destaque"}>

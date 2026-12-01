@@ -20,7 +20,10 @@ export const Route = createFileRoute("/assistir/filme/$id")({
 });
 
 function WatchMoviePage() {
-  const { id } = Route.useParams();
+  const { id }=Route.useParams();
+  return <WatchMovieContent key={id} id={id}/>;
+}
+function WatchMovieContent({id}:{id:string}) {
   const navigate = useNavigate();
   const [movie, setMovie] = useState<CatalogItem | null>(()=>peekMovieDetails(id));
   const [loading, setLoading] = useState(true);
@@ -31,13 +34,14 @@ function WatchMoviePage() {
     let active = true;
     const abort = new AbortController();
     let requestsRemaining = 2;
+    const timer=window.setTimeout(()=>{abort.abort();if(active)setLoading(false);},14000);
     setMovie(peekMovieDetails(id));
     setExtraStreams([]);
     setLoading(true);
 
     const requestDone = () => {
       requestsRemaining--;
-      if (active && requestsRemaining === 0) setLoading(false);
+      if (requestsRemaining === 0){window.clearTimeout(timer);if(active)setLoading(false);}
     };
 
     // Prioriza o primeiro resultado útil: não espera o agregador de fontes externas
@@ -72,7 +76,7 @@ function WatchMoviePage() {
 
     return () => {
       active = false;
-      abort.abort();
+      abort.abort();window.clearTimeout(timer);
     };
   }, [id]);
 

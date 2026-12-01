@@ -1,3 +1,4 @@
+import { firstCatalogEpisode } from "@/lib/vod-navigation-health";
 import { AnimeIcon } from "@/components/icons/ContentIcons";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -173,8 +174,9 @@ function AnimeDetailPage() {
 
   // Lista de temporadas reais do acervo (sem temporadas fantasmas)
   const seasons = anime.seasons || [];
-  const currentSeasonData = seasons.find((s) => s.seasonNumber === selectedSeason) || seasons[0];
+  const currentSeasonData = seasons.find((s) => s.seasonNumber === selectedSeason);
   const episodesList = currentSeasonData?.episodes || [];
+  const firstEpisode = firstCatalogEpisode(currentSeasonData);
 
   return (
     <div
@@ -456,9 +458,9 @@ function AnimeDetailPage() {
 
               {/* Botões de Ação */}
               <div style={{ display: "flex", alignItems: "center", gap: "14px", marginTop: "10px", flexWrap: "wrap" }}>
-                {seasons.length > 0 ? (
+                {firstEpisode !== null ? (
                   <Link
-                    to="/assistir/anime/$id/$temp/$ep" params={{id:anime.id,temp:String(selectedSeason),ep:"1"}}
+                    to="/assistir/anime/$id/$temp/$ep" params={{id:anime.id,temp:String(selectedSeason),ep:String(firstEpisode)}}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -483,7 +485,7 @@ function AnimeDetailPage() {
                     }}
                   >
                     <Play size={18} fill="currentColor" />
-                    Assistir T{selectedSeason}:E1 (Leg)
+                    Assistir T{selectedSeason}:E{firstEpisode}
                   </Link>
                 ) : (
                   <span

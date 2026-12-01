@@ -20,7 +20,7 @@ export function EpisodeArtwork({ still, fallback, episodeNumber, title }: Episod
     <div className="zf-episode-art" aria-label={title}>
       {image
         ? <img src={image} alt={illustrative ? "Capa ilustrativa de " + title : "Cena de " + title}
-            loading="lazy" decoding="async" onError={onError} />
+            loading="lazy" decoding="async" fetchPriority="low" width={320} height={180} onError={onError} />
         : <div className="zf-episode-art-empty"><Clapperboard size={30} /><span>Imagem indisponível</span></div>}
       <span className="zf-episode-art-number">EP {String(episodeNumber).padStart(2, "0")}</span>
       {illustrative && <span className="zf-episode-art-illustrative">Imagem ilustrativa</span>}

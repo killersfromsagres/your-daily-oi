@@ -19,7 +19,7 @@ export function MediaCard({
   onToggleSaved,
   rank,
 }: MediaCardProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const hasDub = item.streams.some((s) => s.audio === "dub");
   const hasLeg = item.streams.some((s) => s.audio === "leg");
   const isSeriesOrAnime = item.type === "a" || item.type === "s" || isAnimeItem(item);
@@ -51,15 +51,16 @@ export function MediaCard({
       <div className="ydo-card-poster">
         <Link to={detailPath} className="ydo-card-poster-link"
           aria-label={`Ver detalhes de ${item.title}`}>
-          {!imgFailed && item.posterUrl ? (
+          {failedImage !== item.posterUrl && item.posterUrl ? (
             <img
               src={item.posterUrl}
               alt=""
               loading="lazy"
               decoding="async"
+              fetchPriority="low"
               width={350}
               height={525}
-              onError={() => setImgFailed(true)}
+              onError={() => setFailedImage(item.posterUrl)}
               className="ydo-card-img"
               draggable={false}
             />

@@ -20,7 +20,7 @@ export function getMovieDetails(id:string): Promise<CatalogItem> {
   if(cached)return Promise.resolve(cached);
   const existing=pending.get(id);
   if(existing)return existing;
-  const request=fetch(`/api/item?id=${encodeURIComponent(id)}&tipo=movie`,{cache:"no-store"})
+  const request=fetch(`/api/item?id=${encodeURIComponent(id)}&tipo=movie`,{cache:"no-store",signal:AbortSignal.timeout(12000)})
     .then(async response=>{
       if(!response.ok)throw Error(`Ficha HTTP ${response.status}`);
       const item=await response.json() as CatalogItem;

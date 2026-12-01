@@ -31,7 +31,7 @@ export function getClientCatalog(): Promise<CatalogClientData> {
     return Promise.resolve(lastValue);
   }
   if (inFlight) return inFlight;
-  inFlight = fetch("/api/catalogo", { cache: "no-store" })
+  inFlight = fetch("/api/catalogo", { cache: "no-store", signal:AbortSignal.timeout(20000) })
     .then(async res => {
       if (!res.ok) throw new Error("Falha ao buscar catálogo: HTTP " + res.status);
       const body: unknown = await res.json();

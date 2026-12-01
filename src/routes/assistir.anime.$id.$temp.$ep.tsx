@@ -24,7 +24,10 @@ export const Route = createFileRoute("/assistir/anime/$id/$temp/$ep")({
 });
 
 function WatchAnimePage() {
-  const { id, temp, ep } = Route.useParams();
+  const { id,temp,ep }=Route.useParams();
+  return <WatchAnimePageContent key={JSON.stringify([id,temp,ep])} id={id} temp={temp} ep={ep}/>;
+}
+function WatchAnimePageContent({id,temp,ep}:{id:string;temp:string;ep:string}) {
   const navigate = useNavigate();
   const [anime, setAnime] = useState<CatalogItem | null>(null);
   const [loading, setLoading] = useState(true);
