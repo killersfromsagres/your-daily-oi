@@ -55,6 +55,8 @@ function TvHome(){
   const [saved,setSaved]=useState<string[]>([]);
   const [progress,setProgress]=useState<WatchProgress[]>([]);
   const [rotate,setRotate]=useState(true);
+  const [clock,setClock]=useState("");
+  useEffect(()=>{const update=()=>setClock(new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));update();const timer=window.setInterval(update,30000);return()=>window.clearInterval(timer);},[]);
   useEffect(()=>{try{setRotate(localStorage.getItem("zf-tv-rotate")!=="off")}catch{}},[]);
   const toggleRotate=()=>{const next=!rotate;setRotate(next);try{localStorage.setItem("zf-tv-rotate",next?"on":"off")}catch{}};
   const {suggestions,status}=useLiveSuggestions(query,searchOpen);
@@ -168,11 +170,11 @@ function TvHome(){
     else openItem(spotlight);
   };
   useEffect(()=>{
-    if(!rotate||searchOpen||section!=="all"||heroes.length<2)return;
+    if(!rotate||searchOpen||section!=="all"||heroes.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>{
       if(document.visibilityState!=="visible" || document.activeElement?.closest(".zf-immersive-hero"))return;
       setHeroIndex(n=>(n+1)%heroes.length);
-    },15000);
+    },6000);
     return()=>window.clearInterval(timer);
   },[heroes,searchOpen,section,rotate]);
   useEffect(()=>{
@@ -196,7 +198,7 @@ function TvHome(){
   return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference"+(searchOpen?" zf-ref-search-open":"")} ref={root} data-tv-exclusive="true" data-tv-build={TV_APP_BUILD}>
     {!searchOpen ? <>
       <aside className="zf-tv-sidemenu" aria-label="Navegação do Zang Flix TV">
-        <button className="zf-tv-sidemenu-mark" type="button" data-tv-focus="brand-home" data-tv-down-target="nav-all" onClick={()=>setSection("all")} aria-label="Zang Flix — início"><img src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></button>
+        <div className="zf-tv-glass-header"><button className="zf-tv-sidemenu-mark" type="button" data-tv-focus="brand-home" data-tv-down-target="nav-all" onClick={()=>setSection("all")} aria-label="Zang Flix — início"><img src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></button><time>{clock}</time></div>
         <nav aria-label="Menu principal">
           <span className="zf-tv-menu-label">Menu</span>
           {navOptions.slice(0,4).map((option,index)=><div data-tv-row={"menu-"+index} key={option.key}>
@@ -262,7 +264,7 @@ function TvHome(){
       {loading?<p className="zf-tenfoot-notice" role="status">Carregando sua experiência de TV…</p>:
         error?<p className="zf-tenfoot-notice" role="alert">Não foi possível carregar o catálogo. <button type="button" data-tv-focus="retry" data-tv-row="notice" onClick={()=>location.reload()}>Tentar novamente</button></p>:
         <div className={"zf-immersive-shelves"+(section!=="all"?" zf-tv-standalone-shelves":"")}>
-          {((section==="all"&&watching.length>0)||section==="recent")&&<section className="zf-tenfoot-shelf" aria-label={section==="recent"?"Histórico":"Continue assistindo"}><div className="zf-shelf-heading"><h2>{section==="recent"?"Histórico":"Continue assistindo"}</h2></div><div className="zf-shelf-track" data-tv-row="history">{(section==="recent"?recent:watching).map((p,index)=>{const item=allItems.find(i=>i.id===(p.contentId||p.id)&&i.type===p.type);const artwork=item?.backdropUrl||p.posterUrl||item?.posterUrl;return <button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"history-"+p.id} data-tv-left-target={index===0?"nav-"+(section==="recent"?"recent":"all"):undefined} aria-label={(item?.title||p.title)+" — "+(p.type!=="f"?"temporada "+p.season+", episódio "+p.episode+", ":"")+tvTime(p.currentTime)} onClick={()=>openProgress(p)}><span className="zf-tv-history-art">{artwork?<TvReferenceArtwork primary={artwork} fallback={p.posterUrl||item?.posterUrl||""} title={item?.title||p.title}/>:<span className="zf-poster-blank">{p.title.slice(0,2)}</span>}<span className="zf-ref-art-title">{item?.title||p.title}</span></span><span className="zf-tv-progress"><i style={{width:tvPercent(p)+"%"}}/></span><small className="zf-ref-history-detail">{p.type!=="f"?"T"+p.season+" · E"+p.episode+" · ":""}{tvPercent(p)>=92?"Concluído":tvTime(p.currentTime)}</small></button>;})}</div>{!(section==="recent"?recent:watching).length&&<p className="zf-tv-history-empty">Seus títulos aparecem aqui quando você começa a assistir.</p>}</section>}
+          {((section==="all"&&watching.length>0)||section==="recent")&&<section className="zf-tenfoot-shelf" aria-label={section==="recent"?"Histórico":"Continue assistindo"}><div className="zf-shelf-heading"><h2>{section==="recent"?"Histórico":"Continue assistindo"}</h2></div><div className="zf-shelf-track" data-tv-row="history">{(section==="recent"?recent:watching).map((p,index)=>{const item=allItems.find(i=>i.id===(p.contentId||p.id)&&i.type===p.type);const artwork=item?.backdropUrl||p.posterUrl||item?.posterUrl;return <button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"history-"+p.id} data-tv-left-target={index===0?"nav-"+(section==="recent"?"recent":"all"):undefined} aria-label={(item?.title||p.title)+" — "+(p.type!=="f"?"temporada "+p.season+", episódio "+p.episode+", ":"")+tvTime(p.currentTime)} onClick={()=>openProgress(p)}><span className="zf-tv-history-art">{artwork?<TvReferenceArtwork primary={artwork} fallback={p.posterUrl||item?.posterUrl||""} title={item?.title||p.title}/>:<span className="zf-poster-blank">{p.title.slice(0,2)}</span>}<span className="zf-tv-progress"><i style={{width:tvPercent(p)+"%"}}/></span></span><span className="zf-ref-art-title">{item?.title||p.title}</span><small className="zf-ref-history-detail">{p.type!=="f"?"T"+p.season+" · E"+p.episode+" · ":""}{tvPercent(p)>=92?"Concluído":tvTime(p.currentTime)}</small></button>;})}</div>{!(section==="recent"?recent:watching).length&&<p className="zf-tv-history-empty">Seus títulos aparecem aqui quando você começa a assistir.</p>}</section>}
           {shelves.map((shelf,index)=><section className="zf-tenfoot-shelf" key={shelf.id} aria-label={shelf.title}>
             <div className="zf-shelf-heading"><h2>{shelf.title}</h2><span>{index===0?"SUA SELEÇÃO":""}</span></div>
             <div className="zf-shelf-track" data-tv-row={"shelf-"+shelf.id}>
@@ -270,7 +272,7 @@ function TvHome(){
                  key={item.type+":"+item.id} data-tv-focus={"poster-"+shelf.id+"-"+item.id}
                  data-tv-left-target={position===0?"nav-"+section:undefined}
                  aria-label={"Abrir "+item.title} onClick={()=>openItem(item)}>
-                 <span className="zf-ref-card-art">{item.backdropUrl||item.posterUrl?<TvReferenceArtwork primary={item.backdropUrl||item.posterUrl} fallback={item.posterUrl} title={item.title}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}<span className="zf-ref-art-title">{item.title}</span></span>
+                 <span className="zf-ref-card-art">{item.backdropUrl||item.posterUrl?<TvReferenceArtwork primary={item.backdropUrl||item.posterUrl} fallback={item.posterUrl} title={item.title}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}</span><span className="zf-ref-art-title">{item.title}</span><small className="zf-tv-card-subtitle">{item.year||mediaLabel[item.type]}</small>
               </button>)}
             </div>
           </section>)}

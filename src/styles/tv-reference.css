@@ -1,5 +1,4 @@
-/* TV reference: 15% rail, top overlay, half-screen hero, four 16:9 cards.
-   Scoped to /tv-home. No filters, fixed-position blur or scale animations. */
+/* TV reference base; the floating glass layer at the end is scoped to /tv-home. */
 .zf-tenfoot.zf-tv-reference{--rail:15%;--gutter:2.45vw;--unit:clamp(12px,1.12vw,22px);--red:#e50914;--surface:#111111;position:relative;box-sizing:border-box;min-height:100vh;padding:0 0 24px var(--rail);background:var(--surface);color:#f6f6f6;font-family:Inter,Arial,sans-serif;overflow-x:hidden}
 .zf-tv-reference *, .zf-tv-reference *::before,.zf-tv-reference *::after{box-sizing:border-box}
 .zf-tv-reference.zf-ref-search-open{padding-left:0}
@@ -104,3 +103,122 @@
 .zf-tv-reference-inner .zf-tenfoot-logo img{width:clamp(90px,9vw,170px);height:auto;object-fit:contain}
 .zf-tv-reference-inner .zf-hero-play{background:#e32930;color:#fff;border:0;border-radius:1.3vw;box-shadow:none;font-weight:500}
 .zf-tv-reference-inner .zf-detail-episode:focus{outline:2px solid #fff!important;outline-offset:3px;box-shadow:none!important;transform:none!important}
+
+/* Zangflix TV — floating frosted glass, based on the supplied tvOS reference.
+   Keep the expensive filter confined to the small sidebar, never the player. */
+.zf-tenfoot.zf-tv-reference {
+  --glass-bg:rgba(44,44,46,.50); --glass-blur:40px;
+  --glass-saturate:180%; --glass-border:rgba(255,255,255,.12);
+  --glass-radius:28px; --glass-shadow:0 8px 32px rgba(0,0,0,.35);
+  --tv-card-radius:clamp(9px,.85vw,16px); --tv-card-gap:clamp(14px,1.45vw,28px);
+  --tv-focus-ring:clamp(3px,.24vw,5px); --rail:19.5%; --gutter:2.2vw;
+  background:#101010;color:rgba(255,255,255,.92);
+  font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;
+}
+.zf-tenfoot.zf-tv-reference .zf-tv-sidemenu,
+.zf-tenfoot.zf-tv-reference .zf-tv-sidemenu:focus-within {
+  inset:2vh auto 2vh 2vw;width:17.5vw;max-width:none;
+  padding:clamp(10px,1.2vw,22px);gap:clamp(6px,1.5vh,20px);
+  background:rgba(30,30,32,.94);border:1px solid var(--glass-border);
+  border-top-color:rgba(255,255,255,.2);border-radius:var(--glass-radius);
+  box-shadow:var(--glass-shadow);scrollbar-width:none;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+ .zf-tenfoot.zf-tv-reference .zf-tv-sidemenu,
+ .zf-tenfoot.zf-tv-reference .zf-tv-sidemenu:focus-within {
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+ }
+}
+.zf-tv-reference .zf-tv-glass-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+.zf-tv-reference .zf-tv-glass-header .zf-tv-sidemenu-mark{width:auto;min-width:0;flex:1;min-height:28px}
+.zf-tv-reference .zf-tv-glass-header time{font-size:clamp(10px,.82vw,15px);color:#ebebf599;white-space:nowrap;font-variant-numeric:tabular-nums}
+.zf-tv-reference .zf-tv-sidemenu nav{gap:clamp(2px,.45vh,6px);flex:0 0 auto}
+.zf-tv-reference .zf-tv-sidemenu .zf-tv-menu-label{padding:4px 8px;color:#ebebf580;font-size:calc(var(--unit)*.78);font-weight:500}
+.zf-tv-reference .zf-tv-sidemenu nav button,.zf-tv-reference .zf-ref-menu-bottom button{
+  min-height:28px;height:clamp(28px,5vh,52px);padding:0 clamp(6px,.7vw,14px);
+  gap:clamp(6px,.7vw,14px);border-radius:12px;color:#ffffffe6;font-weight:500;
+  transition:background-color 180ms ease-out,transform 180ms ease-out;
+}
+.zf-tv-reference .zf-tv-sidemenu nav button>svg,.zf-tv-reference .zf-ref-menu-bottom svg{
+  width:clamp(22px,2.1vw,38px);height:clamp(22px,2.1vw,38px);
+  padding:clamp(4px,.38vw,7px);border-radius:50%;background:#ffffff12;color:inherit;flex:none;
+}
+.zf-tv-reference .zf-tv-sidemenu nav button.is-selected,
+.zf-tv-reference .zf-tv-sidemenu nav button.is-selected:focus {
+  background:#f2f2f2!important;color:#1c1c1e!important;
+}
+.zf-tv-reference .zf-tv-sidemenu nav button.is-selected svg{color:#1c1c1e;background:#0000000d}
+.zf-tv-reference .zf-tv-sidemenu nav button.is-selected::after{display:none}
+.zf-tv-reference .zf-tv-sidemenu button[data-tv-focus]:focus{
+  outline:2px solid #fff!important;outline-offset:1px;
+  background:#ffffff1f!important;transform:none!important;
+}
+.zf-tv-reference .zf-tv-sidemenu nav button.is-selected:focus{outline:2px solid #fff!important;outline-offset:2px}
+.zf-tv-reference .zf-tv-sidemenu .zf-ref-menu-divider{margin:.6vh 8px;width:auto;background:#ffffff14}
+.zf-tv-reference .zf-ref-menu-bottom{padding-top:8px;background:linear-gradient(transparent,#16161825)}
+.zf-tv-reference .zf-immersive-hero{
+  margin-left:calc(-1 * var(--rail));width:calc(100% + var(--rail)); /* corrected below using viewport */
+  width:100vw;height:68vh;min-height:0;
+}
+.zf-tv-reference .zf-immersive-hero .zf-hero-shade{
+  background:linear-gradient(0deg,#101010 0%,#10101000 38%),linear-gradient(90deg,#10101080 0%,#101010ba 22%,#10101055 44%,transparent 80%,#10101035);
+}
+.zf-tv-reference .zf-immersive-hero .zf-hero-backdrop{object-position:65% 35%;animation:zf-tv-art-fade 600ms ease-out}
+@keyframes zf-tv-art-fade{from{opacity:.35}to{opacity:1}}
+.zf-tv-reference .zf-tv-headline{left:calc(var(--rail) + var(--gutter));right:var(--gutter)}
+.zf-tv-reference .zf-hero-copy{top:auto;bottom:12vh;left:calc(var(--rail) + var(--gutter));max-width:36vw;padding:0}
+.zf-tv-reference .zf-hero-copy h1{font-weight:650}
+.zf-tv-reference .zf-hero-actions .zf-hero-play{background:#f2f2f2;color:#1c1c1e;font-weight:650;border-radius:12px}
+.zf-tv-reference .zf-tv-banner-switch{bottom:3vh;left:calc(50% + var(--rail)/2);gap:2px}
+.zf-tv-reference .zf-tv-banner-switch button span{width:5px;height:5px;border:0;background:#ffffff66}
+.zf-tv-reference .zf-tv-banner-switch button.is-current span{width:18px;height:5px;border-radius:5px;background:white}
+.zf-tv-reference .zf-shelf-heading h2{font-weight:700;letter-spacing:-.025em}
+.zf-tv-reference .zf-shelf-track{gap:var(--tv-card-gap);padding:8px 6px 12px;scroll-snap-type:x proximity;scroll-padding-inline:6px}
+.zf-tv-reference .zf-poster-tile,.zf-tv-reference .zf-poster-tile[data-tv-focus]:focus{
+  flex:0 0 calc((100% - 3 * var(--tv-card-gap))/4);border-radius:var(--tv-card-radius);
+  background:transparent;scroll-snap-align:start;
+}
+.zf-tv-reference .zf-ref-card-art,.zf-tv-reference .zf-tv-history-art{
+  border-radius:var(--tv-card-radius);box-shadow:inset 0 0 0 1px #ffffff15;
+}
+.zf-tv-reference .zf-ref-art-title{position:static;display:block;padding:7px 2px 0;background:none;font-weight:500;font-size:calc(var(--unit)*.88);width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.zf-tv-reference .zf-tv-card-subtitle{display:block;padding:2px 2px 0;font-size:calc(var(--unit)*.76);color:#ebebf599}
+.zf-tv-reference .zf-history-tile .zf-tv-progress{position:absolute;top:auto;bottom:0;left:0;right:0;width:100%;height:3px;margin:0;background:#ffffff4d;z-index:2}
+.zf-tv-reference .zf-history-tile .zf-tv-progress i{background:#fff}
+.zf-tv-reference .zf-history-tile .zf-ref-history-detail{width:100%;margin:0;padding:2px;color:#ebebf599}
+ /* Focus must stay visible with remote, keyboard AND older WebViews.
+    The inset overlay sits above the artwork; it cannot be clipped by the rail. */
+.zf-tenfoot.zf-tv-reference .zf-poster-tile[data-tv-focus]:focus,
+.zf-tenfoot.zf-tv-reference .zf-tv-library-card[data-tv-focus]:focus,
+.zf-tenfoot.zf-tv-reference .zf-search-tile[data-tv-focus]:focus{
+  outline:var(--tv-focus-ring) solid #fff!important;outline-offset:2px;
+  box-shadow:0 0 0 7px #101010!important;transform:none!important;z-index:9;
+}
+.zf-tenfoot.zf-tv-reference .zf-poster-tile:focus .zf-ref-card-art,
+.zf-tenfoot.zf-tv-reference .zf-poster-tile:focus .zf-tv-history-art{outline:none}
+.zf-tenfoot.zf-tv-reference .zf-poster-tile:focus .zf-ref-card-art::after,
+.zf-tenfoot.zf-tv-reference .zf-poster-tile:focus .zf-tv-history-art::after{
+  content:"";position:absolute;inset:0;border:var(--tv-focus-ring) solid white;
+  border-radius:inherit;pointer-events:none;z-index:4;
+}
+.zf-tenfoot.zf-tv-reference .zf-tv-library-card:focus{background:#ffffff12;border-color:#fff}
+.zf-tv-reference .zf-tv-library-grid{padding:6px}
+@media(max-width:1000px),(max-height:600px){
+ .zf-tenfoot.zf-tv-reference{--glass-blur:20px;--glass-radius:20px;--rail:21%;--unit:clamp(11px,1.3vw,15px)}
+ .zf-tenfoot.zf-tv-reference .zf-tv-sidemenu,.zf-tenfoot.zf-tv-reference .zf-tv-sidemenu:focus-within{width:19vw;padding:8px}
+ .zf-tv-reference .zf-poster-tile,.zf-tv-reference .zf-poster-tile[data-tv-focus]:focus{flex-basis:calc((100% - 2 * var(--tv-card-gap))/3)}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .zf-tenfoot.zf-tv-reference{--rail:0%;padding-left:0;padding-bottom:100px}
+ .zf-tenfoot.zf-tv-reference .zf-tv-sidemenu,.zf-tenfoot.zf-tv-reference .zf-tv-sidemenu:focus-within{inset:auto 2vw 2vh;width:96vw;height:auto;max-height:22vh;flex-direction:row;align-items:center;overflow:auto;border-radius:18px}
+ .zf-tv-reference .zf-tv-glass-header,.zf-tv-reference .zf-tv-sidemenu .zf-tv-menu-label,.zf-tv-reference .zf-ref-menu-divider{display:none}
+ .zf-tv-reference .zf-tv-sidemenu nav{flex-direction:row;flex:none}
+ .zf-tv-reference .zf-tv-sidemenu nav button,.zf-tv-reference .zf-ref-menu-bottom button{width:auto}
+ .zf-tv-reference .zf-ref-menu-bottom{margin:0;padding:0;flex:none}
+ .zf-tv-reference .zf-hero-copy{max-width:85%;width:85%;bottom:12vh}
+}
+@media(prefers-reduced-motion:reduce){
+ .zf-tv-reference *, .zf-tv-reference *::before,.zf-tv-reference *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
