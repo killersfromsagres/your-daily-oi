@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {describe,expect,test} from "bun:test";
-import {classifyPicture,createPictureWatchdog,createFrameEvidence,pictureFingerprint,nextPictureSource,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureObservation} from "../src/lib/live-picture-health";
+import {nativeLivePictureReady,usableLiveFrameCounter,classifyPicture,createPictureWatchdog,createFrameEvidence,pictureFingerprint,nextPictureSource,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureObservation} from "../src/lib/live-picture-health";
 const pixels=(v:number)=>new Uint8ClampedArray(Array.from({length:64},()=>[v,v,v,255]).flat());
 const sample=(now:number,extra:Partial<PictureObservation>={})=>({now,mediaTime:now/1000,active:true,dimensions:true,frameCounter:now/10,picture:"black" as const,...extra});
 describe("live picture health",()=>{
@@ -30,3 +30,25 @@ describe("live picture health",()=>{
  expect(effect.indexOf("const pictureTimer=")).toBeGreaterThan(effect.indexOf("const onTimeUpdate ="));
  expect(effect.indexOf("window.clearInterval(pictureTimer)")).toBeGreaterThan(effect.indexOf("const pictureTimer="));
  });
+
+test("privacy-restricted zero counters cannot hide an advancing native video",()=>{
+ const evidence=createFrameEvidence(),watchdog=createPictureWatchdog();
+ for(let t=0;t<=20000;t+=2000){
+  const frameCounter=usableLiveFrameCounter(evidence.observe(0,0,null),false);
+  expect(frameCounter).toBeNull();
+  expect(watchdog.observe(sample(t,{frameCounter,picture:"unknown"}))).toBeNull();
+ }
+ const playing={dimensions:true,readyState:2,progress:.6,paused:false,seeking:false};
+ expect(nativeLivePictureReady(playing)).toBe(true);
+ expect(nativeLivePictureReady({...playing,dimensions:false})).toBe(false);
+ expect(nativeLivePictureReady({...playing,progress:0})).toBe(false);
+ expect(nativeLivePictureReady({...playing,paused:true})).toBe(false);
+ expect(usableLiveFrameCounter(0,true)).toBe(0);
+});
+test("native display remains visible and audio progress does not show full skeleton",()=>{
+ const code=readFileSync(new URL("../src/components/player/LivePlayer.tsx",import.meta.url),"utf8");
+ expect(code).toContain("opacity:1");
+ expect(code).toContain("!audioProgress");
+ expect(code).toContain("!hqPictureSuppressed&&!braveCompatibility");
+ expect(code).toContain("nativeLivePictureReady(");
+});

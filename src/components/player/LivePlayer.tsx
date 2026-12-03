@@ -4,7 +4,7 @@ import "@/lib/browser-media";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import type { CanalTV, FonteTV } from "@/lib/canais";
 import { buildLiveProxyPath, classifyLiveSource, liveSourceFingerprint, looksOffline, nextLiveMode, orderLiveSources, type LiveAccessMode, type LiveStreamFormat } from "@/lib/live-source";
-import { classifyPicture,createPictureWatchdog,createFrameEvidence,pictureFingerprint,nextPictureSource,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureSample,type PictureFault } from "@/lib/live-picture-health";
+import { nativeLivePictureReady,usableLiveFrameCounter,classifyPicture,createPictureWatchdog,createFrameEvidence,pictureFingerprint,nextPictureSource,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureSample,type PictureFault } from "@/lib/live-picture-health";
 import { terminalHlsLoadFailure, accessDeniedLiveSource, probeFailedLiveProxy } from "@/lib/live-http-errors";
 import { browserLiveTransport, isBraveBrowser, needsPlaybackGesture, type LiveProxyBackend } from "@/lib/live-browser-compat";
 import { shouldTryTvEdgeBackup, tvEdgeBackupUrl } from "@/lib/tv-edge-backup";
@@ -206,6 +206,7 @@ export function LivePlayer({
   const pictureTriedRef=useRef(new Set<string>());
   const exhaustedSourcesRef=useRef(new Set<string>());
   const [pictureReady,setPictureReady]=useState(false);
+  const [audioProgress,setAudioProgress]=useState(false);
   const [hqPictureSuppressed,setHqPictureSuppressed]=useState(false);
   const hqPictureSuppressedRef=useRef(false);
   const autoRetryCountRef = useRef(0);
@@ -273,7 +274,9 @@ export function LivePlayer({
   // Stadium, grass and fast football pans may expose interlaced combing.
   // Motion-gated field reconstruction precedes every GPU HQ path when safe.
   const sportsChannel=isSportsLiveChannel(canal.nome,canal.categoria);
-  const pictureHqEnabled=hqEnabled&&pictureReady&&!hqPictureSuppressed;
+  // Protected browsers may block GPU readback or present black canvases.
+  // Keep the native renderer and full source resolution in that environment.
+  const pictureHqEnabled=hqEnabled&&pictureReady&&!hqPictureSuppressed&&!braveCompatibility;
   const deinterlacer=useSportsDeinterlacer(
     videoRef,deinterlaceCanvasRef,pictureHqEnabled&&sportsChannel);
   const processedInput={
@@ -799,6 +802,7 @@ export function LivePlayer({
     smoothPlaybackUntilRef.current=0;
     let cancelled = false;
     setPictureReady(false);
+    setAudioProgress(false);
     setLoading(true);
     onPlaybackStatus?.(canal.id, "connecting");
     setError(false);
@@ -811,18 +815,25 @@ export function LivePlayer({
     let playbackProgressVerified = false;
     let inspectingNativeError = false;
     const pictureWatchdog=createPictureWatchdog();
-    let pixelReadUnavailable=Boolean(rawFonte?.chave);
+    let pixelReadUnavailable=Boolean(rawFonte?.chave)||braveFirstPartyRef.current;
     let canvas:HTMLCanvasElement|null=null;
     let ctx:CanvasRenderingContext2D|null=null;
     let frameSerial=0,frameRequest:number|null=null;
     const requestFrame=()=>{
       if(cancelled||frameRequest!==null||typeof video.requestVideoFrameCallback!=="function")return;
-      frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;});
+      try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;});}
+      catch{/* Native display must not depend on this optional API. */}
     };
     const frameEvidence=createFrameEvidence();
     let sampledPixels:number|null=null;
-    const frameCounter=()=>frameEvidence.observe(video.getVideoPlaybackQuality?.().totalVideoFrames??null,
-      typeof video.requestVideoFrameCallback==="function"?frameSerial:null,sampledPixels);
+    let reliableFrameSignal=false;
+    const frameCounter=()=>{
+      let decoded:number|null=null;
+      try{decoded=video.getVideoPlaybackQuality?.().totalVideoFrames??null;}catch{/* restricted metrics */}
+      const presented=typeof video.requestVideoFrameCallback==="function"?frameSerial:null;
+      if((decoded!==null&&decoded>0)||(presented!==null&&presented>0)||sampledPixels!==null)reliableFrameSignal=true;
+      return usableLiveFrameCounter(frameEvidence.observe(decoded,presented,sampledPixels),reliableFrameSignal);
+    };
     frameCounter();
     let latestPicture:PictureSample="unknown";
     let healthySince:number|null=null;
@@ -874,9 +885,13 @@ export function LivePlayer({
     };
 
     const onTimeUpdate = () => {
-      if (playbackConfirmed && !playbackProgressVerified && verifiedFrame && latestPicture!=="black" &&
-          progressReference !== null && Number.isFinite(video.currentTime) &&
-          Math.abs(video.currentTime - progressReference) >= 1) {
+      const progress=progressReference===null?0:video.currentTime-progressReference;
+      if(playbackConfirmed&&Number.isFinite(progress)&&progress>=.5)setAudioProgress(true);
+      // Never cover an already playing native image because an optional
+      // canvas read or privacy-restricted frame counter returned zero.
+      if (playbackConfirmed && !playbackProgressVerified &&
+          nativeLivePictureReady({dimensions:video.videoWidth>0&&video.videoHeight>0,readyState:video.readyState,
+            progress,paused:video.paused,seeking:video.seeking})) {
         playbackProgressVerified = true;
         setPictureReady(true);
         everPlayedRef.current = true;
@@ -916,7 +931,8 @@ export function LivePlayer({
         console.warn("[LivePlayer] Falha visual persistente:",fault);
         handleFatalError(false,undefined,fault);return;
       }
-      if(verifiedFrame){onTimeUpdate();healthySince??=now;if(playbackProgressVerified&&rawFonte&&now-healthySince>=15000){rememberPictureSource(canal.id,liveSourceFingerprint(rawFonte.url),now);healthySince=now;setAutoSwitchMsg(null);}}
+      onTimeUpdate();
+      if(verifiedFrame){healthySince??=now;if(playbackProgressVerified&&rawFonte&&now-healthySince>=15000){rememberPictureSource(canal.id,liveSourceFingerprint(rawFonte.url),now);healthySince=now;setAutoSwitchMsg(null);}}
       else healthySince=null;
     },2000);
 
@@ -1334,8 +1350,8 @@ export function LivePlayer({
         onLoadedMetadata={measureLiveQuality}
         onResize={measureLiveQuality}
         style={{
-          opacity:hqActive?0:1,
-          filter:liveHqFilter(hqEnabled&&!hqPictureSuppressed,hqActive),
+          opacity:1,
+          filter:liveHqFilter(hqEnabled&&!hqPictureSuppressed&&!braveCompatibility,hqActive),
           transition:"opacity .12s ease",
         }}
       />
@@ -1420,7 +1436,10 @@ export function LivePlayer({
       </div>
 
       {/* Skeleton de carregamento elegante */}
-      {loading && !error && (
+      {loading && !error && audioProgress && (
+        <div className="zf-live-picture-pending" role="status">Áudio conectado · aguardando imagem…</div>
+      )}
+      {loading && !error && !audioProgress && (
         <div className="ydo-live-skeleton-overlay" aria-live="polite">
           <div className="ydo-live-skeleton-glow" />
           <div className="ydo-live-loading-content">

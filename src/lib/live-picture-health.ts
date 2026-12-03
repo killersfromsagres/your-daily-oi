@@ -60,3 +60,16 @@ export function prioritizePictureSource<T>(channel:string,sources:readonly T[],f
  const i=sources.findIndex(s=>fingerprint(s)===entry.fingerprint);
  return i>0?[sources[i]!,...sources.slice(0,i),...sources.slice(i+1)]:[...sources];
 }
+
+/** Privacy settings and some hardware decoders expose zero-valued frame
+ * counters even when the video is visible. Treat absent evidence as unknown,
+ * not as proof of missing frames. A previously working counter still detects
+ * an actual freeze, and missing video dimensions remain a hard signal. */
+export function usableLiveFrameCounter(evidence:number|null,hasReliableSignal:boolean):number|null {
+ return hasReliableSignal?evidence:null;
+}
+/** Native startup requires video dimensions, current decoded data and
+ * advancing playback. Pixel inspection and optional HQ are not prerequisites. */
+export function nativeLivePictureReady(input:{dimensions:boolean;readyState:number;progress:number;paused:boolean;seeking:boolean}):boolean{
+ return input.dimensions&&input.readyState>=2&&Number.isFinite(input.progress)&&input.progress>=.5&&!input.paused&&!input.seeking;
+}
