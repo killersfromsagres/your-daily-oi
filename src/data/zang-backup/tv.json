@@ -3,10 +3,28 @@
   "source": "catalog-metadata",
   "channels": [
     {
+      "id": "24h-animes",
+      "nome": "24H Animes",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/etpP95/logo.png"
+    },
+    {
       "id": "24h-chaves",
       "nome": "24H Chaves",
       "categoria": "24 Horas",
       "logo": "https://img.faz-o-eli.online/24h.png"
+    },
+    {
+      "id": "24h-dragon-ball",
+      "nome": "24H Dragon Ball",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/ZgNVUm/logo.png"
+    },
+    {
+      "id": "24h-dragon-ball-super",
+      "nome": "24H Dragon Ball Super",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/7Jw2fX/logo.png"
     },
     {
       "id": "24h-dragon-ball-z",
@@ -19,6 +37,18 @@
       "nome": "24H Friends",
       "categoria": "24 Horas",
       "logo": "https://img.faz-o-eli.online/24h.png"
+    },
+    {
+      "id": "24h-game-of-thrones",
+      "nome": "24H Game of Thrones",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/8YnzAr/logo.png"
+    },
+    {
+      "id": "24h-harry-potter",
+      "nome": "24H Harry Potter",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/nMQdAF/logo.png"
     },
     {
       "id": "24h-naruto-classico",
@@ -45,10 +75,40 @@
       "logo": "https://img.faz-o-eli.online/24h.png"
     },
     {
+      "id": "24h-todas-as-flores",
+      "nome": "24H Todas as Flores",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/aWuXYN/logo.png"
+    },
+    {
       "id": "24h-todo-mundo-odeia-o-cris",
       "nome": "24H Todo Mundo Odeia o Cris",
       "categoria": "24 Horas",
       "logo": "https://img.faz-o-eli.online/24h.png"
+    },
+    {
+      "id": "24h-top-movies-2025",
+      "nome": "24H Top Movies 2025",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/H36AQd/logo.png"
+    },
+    {
+      "id": "24h-velozes-e-furiosos",
+      "nome": "24H Velozes e Furiosos",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/fqvZSX/logo.png"
+    },
+    {
+      "id": "24h-vencedores-do-oscar",
+      "nome": "24H Vencedores do Oscar",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/RnDDft/logo.png"
+    },
+    {
+      "id": "24h-vikings",
+      "nome": "24H Vikings",
+      "categoria": "24 Horas",
+      "logo": "https://pixcdn.cfd/stella/img/ybBN92/logo.png"
     },
     {
       "id": "a-fazenda-1",
@@ -89,7 +149,44 @@
     {
       "id": "a-fazenda-18-mosaico",
       "nome": "A Fazenda 18 Mosaico",
-      "categoria": "PPV"
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/rrABgcck/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-1",
+      "nome": "A Fazenda 18 Sinal 1",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/tC3hAP9T/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-2",
+      "nome": "A Fazenda 18 Sinal 2",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/RA9UNZ42/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-3",
+      "nome": "A Fazenda 18 Sinal 3",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/TqfL5bGq/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-4",
+      "nome": "A Fazenda 18 Sinal 4",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/m5nuXcM4/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-5",
+      "nome": "A Fazenda 18 Sinal 5",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/6vPDpGna/logo.png"
+    },
+    {
+      "id": "a-fazenda-18-sinal-6",
+      "nome": "A Fazenda 18 Sinal 6",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/bhFGgQqR/logo.png"
     },
     {
       "id": "a-fazenda-2",
@@ -271,12 +368,20 @@
     {
       "id": "band-amazonas",
       "nome": "Band Amazonas",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/LvET95/logo.png"
     },
     {
       "id": "band-bahia",
       "nome": "Band Bahia",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/twbyWc/logo.webp"
+    },
+    {
+      "id": "band-campinas",
+      "nome": "Band Campinas",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/qRTY6u/logo.webp"
     },
     {
       "id": "band-ceara",
@@ -291,7 +396,8 @@
     {
       "id": "band-mg",
       "nome": "Band MG",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/arh9Tr/logo.png"
     },
     {
       "id": "band-news",
@@ -315,6 +421,12 @@
       "categoria": "TV Aberta"
     },
     {
+      "id": "band-presidente-prudente",
+      "nome": "Band Presidente Prudente",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/VyZd7M/logo.webp"
+    },
+    {
       "id": "band-rj",
       "nome": "Band RJ",
       "categoria": "TV Aberta",
@@ -323,12 +435,14 @@
     {
       "id": "band-rn",
       "nome": "Band RN",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/Rr5vFH/logo.png"
     },
     {
       "id": "band-rs",
       "nome": "Band RS",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/7CRrBB/logo.webp"
     },
     {
       "id": "band-sp",
@@ -354,6 +468,24 @@
       "categoria": "TV Aberta"
     },
     {
+      "id": "band-tribuna-recife",
+      "nome": "Band Tribuna Recife",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/2KXavb/logo.png"
+    },
+    {
+      "id": "bbc-world-news",
+      "nome": "BBC World News",
+      "categoria": "Notícias",
+      "logo": "https://pixcdn.cfd/stella/img/4m88JH/logo.png"
+    },
+    {
+      "id": "benfica-tv",
+      "nome": "Benfica TV",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/k77Uwj/logo.png"
+    },
+    {
       "id": "bis",
       "nome": "BIS",
       "categoria": "Variedades"
@@ -363,6 +495,12 @@
       "nome": "Blits TV",
       "categoria": "Variedades",
       "logo": "https://i.imgur.com/FO4QTRf.jpeg"
+    },
+    {
+      "id": "bloomberg",
+      "nome": "Bloomberg",
+      "categoria": "Notícias",
+      "logo": "https://pixcdn.cfd/stella/img/J5u2EB/logo.png"
     },
     {
       "id": "bm-e-c-news",
@@ -387,6 +525,12 @@
       "logo": "https://logospng.org/wp-content/uploads/boomerang.png"
     },
     {
+      "id": "canal-11",
+      "nome": "Canal 11",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/n9Ue9U/logo.png"
+    },
+    {
       "id": "canal-agro",
       "nome": "Canal Agro",
       "categoria": "Variedades",
@@ -395,7 +539,8 @@
     {
       "id": "canal-brasil",
       "nome": "Canal Brasil",
-      "categoria": "Filmes e Séries"
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/Sc6VVp/logo.png"
     },
     {
       "id": "canal-do-boi",
@@ -558,6 +703,12 @@
       "logo": "https://www.portaldosjornalistas.com.br/wp-content/uploads/2024/09/CNBC-logo.webp"
     },
     {
+      "id": "cnbc-brasil",
+      "nome": "CNBC Brasil",
+      "categoria": "Notícias",
+      "logo": "https://pixcdn.cfd/stella/img/Ef9jxX/logo.png"
+    },
+    {
       "id": "cnn-brasil",
       "nome": "CNN Brasil",
       "categoria": "Notícias",
@@ -572,7 +723,8 @@
     {
       "id": "cnn-international",
       "nome": "CNN International",
-      "categoria": "Notícias"
+      "categoria": "Notícias",
+      "logo": "https://pixcdn.cfd/stella/img/xmvDhP/logo.png"
     },
     {
       "id": "cnt",
@@ -625,7 +777,7 @@
       "id": "dazn-2",
       "nome": "DAZN 2",
       "categoria": "Esportes",
-      "logo": "https://www.logospng.org/wp-content/uploads/dazn.png"
+      "logo": "https://pixcdn.cfd/stella/img/DjwPUc/logo.png"
     },
     {
       "id": "discovery-channel",
@@ -674,6 +826,12 @@
       "nome": "Discovery World",
       "categoria": "Documentários",
       "logo": "https://img.faz-o-eli.online/discoveryworld.png"
+    },
+    {
+      "id": "disney-cartoon",
+      "nome": "Disney Cartoon",
+      "categoria": "Infantil",
+      "logo": "https://pixcdn.cfd/stella/img/ycwNvm/logo.png"
     },
     {
       "id": "disney-plus-1",
@@ -730,6 +888,24 @@
       "logo": "https://vipcanais.net/images/disneyplus.png"
     },
     {
+      "id": "dog-tv",
+      "nome": "Dog TV",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/MkBG8r/logo.png"
+    },
+    {
+      "id": "dom-tv",
+      "nome": "Dom TV",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/4JXT6Z/logo.png"
+    },
+    {
+      "id": "dreamworks",
+      "nome": "DreamWorks",
+      "categoria": "Infantil",
+      "logo": "https://pixcdn.cfd/stella/img/q9SRdS/logo.png"
+    },
+    {
       "id": "dumdum",
       "nome": "DumDum",
       "categoria": "Infantil",
@@ -784,10 +960,28 @@
       "logo": "https://img.faz-o-eli.online/espn6.png"
     },
     {
+      "id": "esports-tv",
+      "nome": "Esports TV",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/KdeWsa/logo.png"
+    },
+    {
       "id": "euronews",
       "nome": "EuroNews",
       "categoria": "Notícias",
       "logo": "https://yt3.googleusercontent.com/mzF9dxkU1hpd_zUYk626Cz_GzyzMUjFjhbVauEiKazpyuOtOx8gRhiiLWpsdeVaD2TTFOBE=s900-c-k-c0x00ffffff-no-rj"
+    },
+    {
+      "id": "eurosport-1",
+      "nome": "Eurosport 1",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/Fpz5c9/logo.png"
+    },
+    {
+      "id": "eurosport-2",
+      "nome": "Eurosport 2",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/b3XDhp/logo.png"
     },
     {
       "id": "f-sports",
@@ -807,9 +1001,9 @@
     },
     {
       "id": "film-e-arts",
-      "nome": "Film&Arts",
+      "nome": "Film & Arts",
       "categoria": "Filmes e Séries",
-      "logo": "https://static.guiadetv.com/channel/fiUIa3E6ZmxBMqxMjafkkZKkqzoZX83NOgeEZ9BR.png"
+      "logo": "https://pixcdn.cfd/stella/img/S3wHZE/logo.png"
     },
     {
       "id": "fish-tv",
@@ -822,6 +1016,12 @@
       "nome": "Food Network",
       "categoria": "Variedades",
       "logo": "https://img.faz-o-eli.online/foodnetwork.png"
+    },
+    {
+      "id": "formula-1",
+      "nome": "Fórmula 1",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/s2GCmL/logo.png"
     },
     {
       "id": "ge-tv",
@@ -934,7 +1134,8 @@
     {
       "id": "globo-inter-tv-costa-branca-rn",
       "nome": "Globo Inter TV Costa Branca RN",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/GEj9jk/logo.png"
     },
     {
       "id": "globo-inter-tv-dos-vales",
@@ -1272,7 +1473,8 @@
     {
       "id": "globo-tv-oeste-barreiras-ba",
       "nome": "Globo TV Oeste Barreiras BA",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/ZMkQ6e/logo.png"
     },
     {
       "id": "globo-tv-rio-sul",
@@ -1375,6 +1577,12 @@
       "nome": "GNT",
       "categoria": "Variedades",
       "logo": "https://img.faz-o-eli.online/gnt.png"
+    },
+    {
+      "id": "golf-channel",
+      "nome": "Golf Channel",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/vHDk3T/logo.png"
     },
     {
       "id": "gospel-cartoon",
@@ -1498,6 +1706,12 @@
       "logo": "https://d5pgibznjcs0s.cloudfront.net/46d92cf6-4807-45c6-9bfd-b38f80288c86/en/images/logo_full.png"
     },
     {
+      "id": "impd-tv",
+      "nome": "IMPD TV",
+      "categoria": "Variedades",
+      "logo": "https://d5pgibznjcs0s.cloudfront.net/46d92cf6-4807-45c6-9bfd-b38f80288c86/en/images/logo_full.png"
+    },
+    {
       "id": "jetsons-tv",
       "nome": "Jetsons TV",
       "categoria": "Infantil",
@@ -1508,6 +1722,12 @@
       "nome": "Jovem Pan News",
       "categoria": "Notícias",
       "logo": "https://www.tvlogo.org/brazil/jovem-pan-news-br.png"
+    },
+    {
+      "id": "kpop-tv",
+      "nome": "Kpop TV",
+      "categoria": "Música",
+      "logo": "https://pixcdn.cfd/stella/img/4eqkzS/logo.png"
     },
     {
       "id": "kuriakos-cine",
@@ -1536,6 +1756,12 @@
       "id": "lifetime",
       "nome": "Lifetime",
       "categoria": "Filmes e Séries"
+    },
+    {
+      "id": "lnf-tv",
+      "nome": "LNF TV",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/pXJq4C/logo.png"
     },
     {
       "id": "loading-tv",
@@ -1613,7 +1839,8 @@
     {
       "id": "modo-viagem",
       "nome": "Modo Viagem",
-      "categoria": "Documentários"
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/t7eYc8/logo.png"
     },
     {
       "id": "moviesphere-brazil",
@@ -1638,6 +1865,12 @@
       "nome": "Mundo Bita",
       "categoria": "Infantil",
       "logo": "https://i.pinimg.com/736x/da/73/d7/da73d7bab9860a74a22cc95aa3ddfcdb.jpg"
+    },
+    {
+      "id": "music-box-brazil",
+      "nome": "Music Box Brazil",
+      "categoria": "Música",
+      "logo": "https://pixcdn.cfd/stella/img/j7NQGW/logo.png"
     },
     {
       "id": "mytime-movie-network",
@@ -1694,10 +1927,28 @@
       "categoria": "Esportes"
     },
     {
+      "id": "nba-tv",
+      "nome": "NBA TV",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/c39YQ2/logo.png"
+    },
+    {
       "id": "nbx-tv-kids",
       "nome": "NBX TV Kids",
       "categoria": "Infantil",
       "logo": "https://i.imgur.com/SRX6EPY.png"
+    },
+    {
+      "id": "netflix-eventos-2026",
+      "nome": "Netflix Eventos 2026",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/daNhaz/logo.jpg"
+    },
+    {
+      "id": "nhk-world",
+      "nome": "NHK World",
+      "categoria": "Notícias",
+      "logo": "https://pixcdn.cfd/stella/img/WPUxU9/logo.png"
     },
     {
       "id": "nickelodeon",
@@ -1774,7 +2025,8 @@
     {
       "id": "paramount-05",
       "nome": "Paramount+ 05",
-      "categoria": "Esportes"
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/ugUsUx/logo.png"
     },
     {
       "id": "paramount-06",
@@ -1801,6 +2053,12 @@
       "nome": "PlayTV",
       "categoria": "TV Aberta",
       "logo": "https://i.imgur.com/Ikrj3lk.png"
+    },
+    {
+      "id": "porto-canal",
+      "nome": "Porto Canal",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/BpbTZ5/logo.png"
     },
     {
       "id": "premiere-2",
@@ -1855,6 +2113,12 @@
       "nome": "Premiere Mosaico",
       "categoria": "Esportes",
       "logo": "https://i.imgur.com/piva0fq.png"
+    },
+    {
+      "id": "prime-box-brazil",
+      "nome": "Prime Box Brazil",
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/Y7G7CR/logo.png"
     },
     {
       "id": "pt-a-bola",
@@ -1933,6 +2197,18 @@
       "nome": "PT - Sporttv 7",
       "categoria": "Esportes",
       "logo": "https://img.faz-o-eli.online/sportv.png"
+    },
+    {
+      "id": "rai-italia",
+      "nome": "RAI Italia",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/Lty4PU/logo.png"
+    },
+    {
+      "id": "rbi-tv",
+      "nome": "RBI TV",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/saJVKE/logo.png"
     },
     {
       "id": "record",
@@ -2121,7 +2397,8 @@
     {
       "id": "record-tv-tropical-rn",
       "nome": "Record TV Tropical RN",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/SSMf2e/logo.png"
     },
     {
       "id": "rede-brasil",
@@ -2136,6 +2413,12 @@
       "logo": "https://i.imgur.com/SRX6EPY.png"
     },
     {
+      "id": "rede-familia",
+      "nome": "Rede Família",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/fB5W58/logo.png"
+    },
+    {
       "id": "rede-gospel",
       "nome": "Rede Gospel",
       "categoria": "Variedades",
@@ -2144,13 +2427,14 @@
     {
       "id": "rede-minas",
       "nome": "Rede Minas",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/hLpVvR/logo.png"
     },
     {
       "id": "rede-super",
       "nome": "Rede Super",
-      "categoria": "TV Aberta",
-      "logo": "https://yt3.googleusercontent.com/AruTEMr7Zkr5ucDTYI5IhhKMKcK3mXymoWy-QV8sC3SWnsDeTFhZ2pb4h08g-TxkLJRe9fHt=s900-c-k-c0x00ffffff-no-rj"
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/aUK9JR/logo.png"
     },
     {
       "id": "rede-tv",
@@ -2198,6 +2482,12 @@
       "nome": "RIT",
       "categoria": "Variedades",
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/rit-br.png"
+    },
+    {
+      "id": "rtp-1",
+      "nome": "RTP 1",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/EYker6/logo.png"
     },
     {
       "id": "runtime",
@@ -2262,6 +2552,12 @@
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
     {
+      "id": "sbt-campinas",
+      "nome": "SBT Campinas",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/RvrQMz/logo.png"
+    },
+    {
       "id": "sbt-central-jau",
       "nome": "SBT Central Jaú",
       "categoria": "TV Aberta"
@@ -2287,6 +2583,18 @@
       "nome": "SBT News",
       "categoria": "Notícias",
       "logo": "https://mondrian.claro.com.br/channels/inverse/sbt-news.png"
+    },
+    {
+      "id": "sbt-nordeste",
+      "nome": "SBT Nordeste",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/pVCgwP/logo.png"
+    },
+    {
+      "id": "sbt-norte",
+      "nome": "SBT Norte",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/Jx8msT/logo.png"
     },
     {
       "id": "sbt-para",
@@ -2370,6 +2678,12 @@
       "categoria": "TV Aberta"
     },
     {
+      "id": "sbt-tv-alterosa-leste",
+      "nome": "SBT TV Alterosa Leste",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/SgugkL/logo.png"
+    },
+    {
       "id": "sbt-tv-alterosa-mg",
       "nome": "SBT TV Alterosa MG",
       "categoria": "TV Aberta",
@@ -2402,7 +2716,8 @@
     {
       "id": "sbt-tv-ponta-verde-alagoas",
       "nome": "SBT TV Ponta Verde Alagoas",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/JtzkKf/logo.png"
     },
     {
       "id": "sbt-vtv-campinas-e-santos",
@@ -2438,6 +2753,48 @@
       "nome": "Space",
       "categoria": "Filmes e Séries",
       "logo": "https://img.faz-o-eli.online/space.png"
+    },
+    {
+      "id": "sport-tv-1",
+      "nome": "Sport TV 1",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/cGXq4c/logo.png"
+    },
+    {
+      "id": "sport-tv-2",
+      "nome": "Sport TV 2",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/ts5EGt/logo.png"
+    },
+    {
+      "id": "sport-tv-3",
+      "nome": "Sport TV 3",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/7j3y4L/logo.png"
+    },
+    {
+      "id": "sport-tv-4",
+      "nome": "Sport TV 4",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/Qmqmbc/logo.png"
+    },
+    {
+      "id": "sport-tv-5",
+      "nome": "Sport TV 5",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/YY7RrA/logo.png"
+    },
+    {
+      "id": "sport-tv-6",
+      "nome": "Sport TV 6",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/xjCnvG/logo.png"
+    },
+    {
+      "id": "sport-tv",
+      "nome": "Sport TV+",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/Q7Gdnu/logo.png"
     },
     {
       "id": "sportv",
@@ -2538,7 +2895,7 @@
       "id": "terra-viva",
       "nome": "Terra Viva",
       "categoria": "Variedades",
-      "logo": "https://www.tvlogo.org/brazil/terraviva-br.png"
+      "logo": "https://pixcdn.cfd/stella/img/76MtB6/logo.png"
     },
     {
       "id": "tlc",
@@ -2565,6 +2922,21 @@
       "logo": "https://img.faz-o-eli.online/tntseries.png"
     },
     {
+      "id": "tnt-sports-2",
+      "nome": "TNT Sports 2",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "tnt-sports-3",
+      "nome": "TNT Sports 3",
+      "categoria": "Esportes"
+    },
+    {
+      "id": "tnt-sports-4",
+      "nome": "TNT Sports 4",
+      "categoria": "Esportes"
+    },
+    {
       "id": "tooncast",
       "nome": "Tooncast",
       "categoria": "Infantil",
@@ -2589,6 +2961,12 @@
       "logo": "https://i.imgur.com/DLIbUMx.png"
     },
     {
+      "id": "travel-box-brazil",
+      "nome": "Travel Box Brazil",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/JJBMrD/logo.png"
+    },
+    {
       "id": "tv-a-critica",
       "nome": "TV A Crítica",
       "categoria": "TV Aberta",
@@ -2607,10 +2985,16 @@
       "logo": "https://moobitv.com.br/uploads/8f76d9d1c498a446f6aca2dd7471a117.webp"
     },
     {
+      "id": "tv-brasil-2",
+      "nome": "TV Brasil 2",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/pd56uZ/logo.png"
+    },
+    {
       "id": "tv-camara",
       "nome": "TV Câmara",
-      "categoria": "Notícias",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Marca_TV_C%C3%A2mara_-_2018.png"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/7RJcwu/logo.png"
     },
     {
       "id": "tv-carioca",
@@ -2619,10 +3003,46 @@
       "logo": "https://moobitv.com.br/uploads/12b581d73b7c96f4e77ca714f542f17e.webp"
     },
     {
+      "id": "tv-cine-action",
+      "nome": "TV Cine Action",
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/7u3dQv/logo.png"
+    },
+    {
+      "id": "tv-cine-edition",
+      "nome": "TV Cine Edition",
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/rrqLY6/logo.png"
+    },
+    {
+      "id": "tv-cine-emotion",
+      "nome": "TV Cine Emotion",
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/mH3tkg/logo.png"
+    },
+    {
+      "id": "tv-cine-top",
+      "nome": "TV Cine Top",
+      "categoria": "Filmes e Séries",
+      "logo": "https://pixcdn.cfd/stella/img/2yxutT/logo.png"
+    },
+    {
       "id": "tv-classicos",
       "nome": "TV Clássicos",
       "categoria": "Filmes e Séries",
       "logo": "https://i.imgur.com/c6uFj7A.png"
+    },
+    {
+      "id": "tv-climatempo",
+      "nome": "TV Climatempo",
+      "categoria": "Variedades",
+      "logo": "https://pixcdn.cfd/stella/img/WqSfgU/logo.png"
+    },
+    {
+      "id": "tv-clube-web",
+      "nome": "TV Clube Web",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/ZVvH2n/logo.png"
     },
     {
       "id": "tv-cultura",
@@ -2633,7 +3053,8 @@
     {
       "id": "tv-diario-fortaleza",
       "nome": "TV Diário Fortaleza",
-      "categoria": "TV Aberta"
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/Qtyeb2/logo.png"
     },
     {
       "id": "tv-escola",
@@ -2700,14 +3121,38 @@
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/tv-senado-br.png"
     },
     {
+      "id": "tv-sudoeste",
+      "nome": "TV Sudoeste",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/Hh9vdm/logo.png"
+    },
+    {
       "id": "tv-universal",
       "nome": "TV Universal",
       "categoria": "TV Aberta"
     },
     {
+      "id": "tv5-monde",
+      "nome": "TV5 Monde",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/zeD6x9/logo.png"
+    },
+    {
+      "id": "tve",
+      "nome": "TVE",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/3bydVH/logo.png"
+    },
+    {
       "id": "tve-bahia",
       "nome": "TVE Bahia",
       "categoria": "TV Aberta"
+    },
+    {
+      "id": "tvi",
+      "nome": "TVI",
+      "categoria": "TV Aberta",
+      "logo": "https://pixcdn.cfd/stella/img/hJtR48/logo.png"
     },
     {
       "id": "tvideonews",
@@ -2720,6 +3165,12 @@
       "nome": "UFC Fight Pass",
       "categoria": "PPV",
       "logo": "https://img.faz-o-eli.online/ufcfightpass.png"
+    },
+    {
+      "id": "ufc-fight-pass-2",
+      "nome": "UFC Fight Pass 2",
+      "categoria": "Esportes",
+      "logo": "https://pixcdn.cfd/stella/img/3uW3EA/logo.png"
     },
     {
       "id": "universal-premiere",
@@ -2775,5 +3226,5 @@
       "categoria": "Esportes"
     }
   ],
-  "updatedAt": "2026-12-01T23:57:23.259Z"
+  "updatedAt": "2026-12-05T14:26:29.261Z"
 }
