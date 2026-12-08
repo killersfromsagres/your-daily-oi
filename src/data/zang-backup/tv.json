@@ -237,9 +237,9 @@
     },
     {
       "id": "agro-mais",
-      "nome": "Agro Mais",
+      "nome": "AGRO MAIS",
       "categoria": "Variedades",
-      "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/agro-mais-br.png"
+      "logo": "https://redeflixapi.click/assets/channel-logos/9b5f2ebd156217aeffb5c27f.png"
     },
     {
       "id": "agro",
@@ -603,6 +603,12 @@
       "logo": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/brazil/canal-rural-br.png"
     },
     {
+      "id": "canal-sony",
+      "nome": "CANAL SONY",
+      "categoria": "Variedades",
+      "logo": "https://redeflixapi.click/assets/channel-logos/ed6adfc67d7157cf119a2b27.webp"
+    },
+    {
       "id": "canal-uol",
       "nome": "Canal UOL",
       "categoria": "Notícias",
@@ -697,6 +703,11 @@
       "logo": "https://i.imgur.com/c6uFj7A.png"
     },
     {
+      "id": "clubinho",
+      "nome": "Clubinho",
+      "categoria": "Infantil"
+    },
+    {
       "id": "cnbc",
       "nome": "CNBC",
       "categoria": "Notícias",
@@ -751,6 +762,11 @@
       "logo": "https://mondrian.claro.com.br/channels/inverse/combate.png"
     },
     {
+      "id": "comedy-central",
+      "nome": "Comedy Central",
+      "categoria": "Variedades"
+    },
+    {
       "id": "cultura-fast",
       "nome": "Cultura Fast",
       "categoria": "TV Aberta",
@@ -778,6 +794,12 @@
       "nome": "DAZN 2",
       "categoria": "Esportes",
       "logo": "https://pixcdn.cfd/stella/img/DjwPUc/logo.png"
+    },
+    {
+      "id": "desimpedidos",
+      "nome": "Desimpedidos",
+      "categoria": "Esportes",
+      "logo": "https://d106p58duwuiz5.cloudfront.net/agency/5c5a84ed18ff4c88630309eb522a8af2.jpg"
     },
     {
       "id": "discovery-channel",
@@ -945,7 +967,7 @@
       "id": "espn-4",
       "nome": "ESPN 4",
       "categoria": "Esportes",
-      "logo": "https://img.faz-o-eli.online/espn4.png"
+      "logo": "https://redeflixapi.click/assets/channel-logos/f9487ad489e58538efaacad6.webp"
     },
     {
       "id": "espn-5",
@@ -2121,6 +2143,11 @@
       "logo": "https://pixcdn.cfd/stella/img/Y7G7CR/logo.png"
     },
     {
+      "id": "prime-video-01",
+      "nome": "PRIME VIDEO 01",
+      "categoria": "Variedades"
+    },
+    {
       "id": "pt-a-bola",
       "nome": "PT - A Bola",
       "categoria": "Esportes",
@@ -3226,5 +3253,5 @@
       "categoria": "Esportes"
     }
   ],
-  "updatedAt": "2026-12-05T14:26:29.261Z"
+  "updatedAt": "2026-12-08T16:48:47.673Z"
 }
