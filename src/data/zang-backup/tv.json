@@ -988,6 +988,11 @@
       "logo": "https://pixcdn.cfd/stella/img/KdeWsa/logo.png"
     },
     {
+      "id": "estadio-tnt-sport-02-ppv",
+      "nome": "ESTADIO TNT SPORT 02 PPV",
+      "categoria": "Variedades"
+    },
+    {
       "id": "euronews",
       "nome": "EuroNews",
       "categoria": "Notícias",
@@ -1418,7 +1423,7 @@
     },
     {
       "id": "globo-tv-diario-mogi-das-cruzes",
-      "nome": "Globo TV Diário Mogi das Cruzes",
+      "nome": "Globo TV Diario Mogi das Cruzes",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -1453,13 +1458,13 @@
     },
     {
       "id": "globo-tv-integracao-uberaba",
-      "nome": "Globo TV Integração Uberaba",
+      "nome": "Globo TV Integracao Uberaba",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
     {
       "id": "globo-tv-integracao-uberlandia",
-      "nome": "Globo TV Integração Uberlândia",
+      "nome": "Globo TV Integracao Uberlandia",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -1518,7 +1523,7 @@
     },
     {
       "id": "globo-tv-subae",
-      "nome": "Globo TV Subaé",
+      "nome": "Globo TV Subae",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/a8451d7838534dd7bd912cdb8c921f6c.webp"
     },
@@ -2263,7 +2268,7 @@
     },
     {
       "id": "record-cabralia",
-      "nome": "Record Cabrália",
+      "nome": "Record Cabralia",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/43ce22a9cc0d656860390cbd95359716.webp"
     },
@@ -2295,7 +2300,7 @@
       "id": "record-es",
       "nome": "Record ES",
       "categoria": "TV Aberta",
-      "logo": "https://1.embedcanaisdetv.com/images/record.png"
+      "logo": "https://moobitv.com.br/uploads/43ce22a9cc0d656860390cbd95359716.webp"
     },
     {
       "id": "record-florianopolis",
@@ -2631,7 +2636,7 @@
     },
     {
       "id": "sbt-piaui",
-      "nome": "SBT Piauí",
+      "nome": "SBT Piaui",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
@@ -2672,7 +2677,7 @@
     },
     {
       "id": "sbt-sao-luis-maranhao",
-      "nome": "SBT São Luís Maranhão",
+      "nome": "SBT São Luis Maranhão",
       "categoria": "TV Aberta",
       "logo": "https://moobitv.com.br/uploads/0063c23a2df4cbd75777488210160cec.webp"
     },
@@ -3253,5 +3258,5 @@
       "categoria": "Esportes"
     }
   ],
-  "updatedAt": "2026-12-08T16:48:47.673Z"
+  "updatedAt": "2026-12-09T19:02:12.331Z"
 }
