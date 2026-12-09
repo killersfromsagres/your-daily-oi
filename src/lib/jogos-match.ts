@@ -49,7 +49,6 @@ export interface JogoBrasileirao {
 }
 
 export const LIGAS_FUTEBOL = [
-  { id: "fifa.intercontinental_cup", name: "Copa Intercontinental de Clubes FIFA", grupo: "copas" },
   { id: "bra.1", name: "Brasileirão Série A", grupo: "brasileirao" },
   { id: "bra.2", name: "Brasileirão Série B", grupo: "brasileirao" },
   { id: "uefa.champions", name: "UEFA Champions League", grupo: "champions" },
@@ -71,6 +70,7 @@ export const LIGAS_FUTEBOL = [
   { id: "mex.1", name: "Liga MX", grupo: "internacional" },
   { id: "sco.1", name: "Campeonato Escocês", grupo: "internacional" },
   { id: "uefa.europa", name: "UEFA Europa League", grupo: "copas" },
+  { id: "fifa.intercontinental_cup", name: "Copa Intercontinental de Clubes FIFA", grupo: "copas" },
 ] as const;
 
 export type LigaFutebol = (typeof LIGAS_FUTEBOL)[number];
