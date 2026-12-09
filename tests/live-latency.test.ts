@@ -17,11 +17,11 @@ describe("Live latency edge policy", () => {
     expect(stable.backBufferLength).toBeLessThanOrEqual(28);
   });
   test("sports and Premiere start with smoother buffering unless the viewer explicitly selected fast", () => {
-    expect(preferredLiveLatencyMode("Esportes", "Premiere 3")).toBe("fast");
-    expect(preferredLiveLatencyMode("TV", "SporTV 2")).toBe("fast");
+    expect(preferredLiveLatencyMode("Esportes", "Premiere 3")).toBe("stable");
+    expect(preferredLiveLatencyMode("TV", "SporTV 2")).toBe("stable");
     expect(preferredLiveLatencyMode("Esportes", "Premiere 3", "fast")).toBe("fast");
     expect(preferredLiveLatencyMode("Esportes", "Premiere 3", "stable")).toBe("stable");
-    expect(preferredLiveLatencyMode("Variedades", "TV Cultura")).toBe("fast");
+    expect(preferredLiveLatencyMode("Variedades", "TV Cultura")).toBe("stable");
   });
   test("smooth mode avoids repeated catch-up seeks and unnatural speed changes", () => {
     const input = { edge:100,current:80,syncPosition:94,bufferAhead:1,

@@ -13,7 +13,7 @@ import { LiveVolumeControl } from "./LiveVolumeControl";
 import { useVideoEnhancer } from "./useVideoEnhancer";
 import { useNeuralVideoUpscaler } from "./useNeuralVideoUpscaler";
 import {isSportsLiveChannel,useSportsDeinterlacer} from "./useSportsDeinterlacer";
-import { automaticHqEnabled, visibleLiveHqStatus } from "@/lib/automatic-hq";
+import { visibleLiveHqStatus } from "@/lib/automatic-hq";
 import {liveHqBackend,liveHqFilter} from "@/lib/live-hq-policy";
 import { LIVE_VOLUME_KEY, clampVolume, stepVolume } from "@/lib/live-volume";
 import { CastControl } from "./CastControl";
@@ -249,17 +249,14 @@ export function LivePlayer({
     try{return clampVolume(localStorage.getItem(LIVE_VOL_KEY));}catch{return 1;}
   });
   const [isLiveEdge, setIsLiveEdge] = useState(true);
-  // HQ starts automatically on every channel. An explicit previous user
-  // choice of "false" is honored after hydration; avoid a server/client
-  // markup mismatch from reading localStorage during the initial render.
-  const [hqEnabled,setHqEnabled]=useState(true);
+  // Native hardware video is the default for live TV. Old automatic HQ
+  // preferences are not migrated; GPU processing requires a new explicit opt-in.
+  const [hqEnabled,setHqEnabled]=useState(false);
   useEffect(()=>{
     let saved:string|null=null;
-    try{saved=window.localStorage.getItem("zangflix:tv-hq");}catch{}
-    setHqEnabled(automaticHqEnabled(saved));
+    try{saved=window.localStorage.getItem("zangflix:tv-hq-opt-in-v2");}catch{}
+    setHqEnabled(saved==="true");
   },[]);
-  const hqEnabledRef=useRef(hqEnabled);
-  hqEnabledRef.current=hqEnabled;
   const [webglFailed,setWebglFailed]=useState(false);
   const [hqSourceSize,setHqSourceSize]=useState({width:0,height:0});
   const hqDevice=useMemo(()=>{
@@ -321,11 +318,11 @@ export function LivePlayer({
     const next=!hqEnabled;
     setHqEnabled(next);
     if(next){setWebglFailed(false);hqPictureSuppressedRef.current=false;setHqPictureSuppressed(false);}
-    try{localStorage.setItem("zangflix:tv-hq",String(next));}catch{}
+    try{localStorage.setItem("zangflix:tv-hq-opt-in-v2",String(next));}catch{}
     measureLiveQuality();
   },[hqEnabled,measureLiveQuality]);
   const [latencyMode, setLatencyMode] = useState<LiveLatencyMode>(() => {
-    if (typeof window === "undefined") return "fast";
+    if (typeof window === "undefined") return "stable";
     let saved: string | null = null;
     try { saved = window.localStorage.getItem("zangflix:live-latency-mode"); } catch {}
     return preferredLiveLatencyMode(canal.categoria, canal.nome, saved);
@@ -383,7 +380,7 @@ export function LivePlayer({
   }, [proxyBackend]);
 
   // A persisted manual choice always wins; without one, sports open in
-  // the fluid buffer profile and ordinary channels keep the fast default.
+  // the fluid buffer profile for every channel.
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem("zangflix:live-latency-mode"); } catch {}
@@ -476,6 +473,7 @@ export function LivePlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let lastCatchupAt=0;
     const checkEdge = () => {
       if (!video.seekable.length || video.seeking) return;
       const last = video.seekable.length - 1;
@@ -506,14 +504,19 @@ export function LivePlayer({
           droppedDelta:Math.max(0,quality.droppedVideoFrames-baseline.dropped),
           totalDelta:Math.max(0,quality.totalVideoFrames-baseline.total),
           bufferAhead,
-        }))smoothPlaybackUntilRef.current=Date.now()+16000;
+        })){
+          smoothPlaybackUntilRef.current=Date.now()+16000;
+          if(hqActiveRef.current&&!hqPictureSuppressedRef.current){
+            hqPictureSuppressedRef.current=true;setHqPictureSuppressed(true);
+          }
+        }
       }
       if(bufferAhead<1.5)smoothPlaybackUntilRef.current=Date.now()+12000;
       const protectingFrames=Date.now()<smoothPlaybackUntilRef.current;
       hlsInstanceRef.current?.setPlaybackSafety?.(protectingFrames);
-      if(decision.action === "seek"&&!protectingFrames) {
+      if(decision.action === "seek"&&!protectingFrames&&Date.now()-lastCatchupAt>=30000) {
         const position = Math.max(safeStart + 0.05, Math.min(edge - 0.5, decision.position));
-        if (position > video.currentTime + 0.5) video.currentTime = position;
+        if (position > video.currentTime + 0.5) {lastCatchupAt=Date.now();video.currentTime = position;}
       } else if (!hlsManaged) {
         // 1–2.5% correction, never a disruptive acceleration when video
         // drops frames or buffer is small; high-speed skips are forbidden.
@@ -821,7 +824,7 @@ export function LivePlayer({
     let frameSerial=0,frameRequest:number|null=null;
     const requestFrame=()=>{
       if(cancelled||frameRequest!==null||typeof video.requestVideoFrameCallback!=="function")return;
-      try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;});}
+      try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;requestFrame();});}
       catch{/* Native display must not depend on this optional API. */}
     };
     const frameEvidence=createFrameEvidence();
@@ -829,8 +832,11 @@ export function LivePlayer({
     let reliableFrameSignal=false;
     const frameCounter=()=>{
       let decoded:number|null=null;
-      try{decoded=video.getVideoPlaybackQuality?.().totalVideoFrames??null;}catch{/* restricted metrics */}
+      try{const q=video.getVideoPlaybackQuality?.();decoded=q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):null;}catch{/* restricted metrics */}
       const presented=typeof video.requestVideoFrameCallback==="function"?frameSerial:null;
+      // Once the compositor has reported a frame, decoder activity alone cannot
+      // disguise a frozen presentation. Pixel sampling remains independent.
+      if(frameSerial>0)decoded=null;
       if((decoded!==null&&decoded>0)||(presented!==null&&presented>0)||sampledPixels!==null)reliableFrameSignal=true;
       return usableLiveFrameCounter(frameEvidence.observe(decoded,presented,sampledPixels),reliableFrameSignal);
     };
@@ -891,7 +897,8 @@ export function LivePlayer({
       // canvas read or privacy-restricted frame counter returned zero.
       if (playbackConfirmed && !playbackProgressVerified &&
           nativeLivePictureReady({dimensions:video.videoWidth>0&&video.videoHeight>0,readyState:video.readyState,
-            progress,paused:video.paused,seeking:video.seeking})) {
+            progress,paused:video.paused,seeking:video.seeking,
+            frameCounter:frameCounter(),picture:latestPicture})) {
         playbackProgressVerified = true;
         setPictureReady(true);
         everPlayedRef.current = true;
@@ -1076,16 +1083,15 @@ export function LivePlayer({
         if (isMp4) {
           video.src = streamUrl;
           video.load();
-        } else if (!isIOS && video.canPlayType("application/vnd.apple.mpegurl") === "") {
+        } else if (!isIOS && (!/Safari/i.test(navigator.userAgent)||/Chrome|Chromium|Android|Edg/i.test(navigator.userAgent)||video.canPlayType("application/vnd.apple.mpegurl")==="")) {
           const Hls = await ensureHls();
           if (cancelled) return;
           if (Hls?.isSupported()) {
             const hasNested = attemptMode === "direct" && rawFonte?.url.includes("url=");
             const hlsConfig: Record<string, unknown> = {
               ...hlsLatencyOptions(latencyMode),
-              // HQ unlocks genuine higher available HLS renditions, subject
-              // to bandwidth and FPS ABR. Never force a 4K level.
-              capLevelToPlayerSize:!hqEnabledRef.current,
+              // Keep ABR constrained by viewport and dropped frames even with HQ.
+              capLevelToPlayerSize:true,
             };
 
             if (hasNested && (Hls as any).DefaultConfig?.loader) {
@@ -1164,10 +1170,9 @@ export function LivePlayer({
               get liveSyncPosition() {
                 return hls.liveSyncPosition;
               },
-              setHq:enabled=>{
-                // The HLS ABR engine can change level cap without reloading
-                // the playlist, avoiding a blackout when HQ is clicked.
-                (hls as unknown as {capLevelToPlayerSize:boolean}).capLevelToPlayerSize=!enabled;
+              setHq:()=>{
+                // HQ must not unlock renditions the device cannot decode.
+                (hls as unknown as {capLevelToPlayerSize:boolean}).capLevelToPlayerSize=true;
               },
               setPlaybackSafety:enabled=>{
                 (hls as unknown as {config:{maxLiveSyncPlaybackRate:number}}).config.maxLiveSyncPlaybackRate=enabled?1:
@@ -1517,8 +1522,8 @@ export function LivePlayer({
               hqStatus==="ai-2x"?"HQ IA · super-resolução neural 2× ativa":
               hqStatus==="spatial"?"HQ · reconstrução espacial e deinterlace":
               hqStatus==="deinterlace"?"HQ · desentrelaçamento adaptativo de movimento":
-              hqEnabled?"HQ automático · melhor qualidade disponível":
-                "Ativar HQ automático"}
+              hqEnabled?"HQ opcional · desative se houver travamentos":
+                "Ativar melhoria HQ opcional"}
             onClick={toggleHq}>
             <span aria-hidden="true">HQ</span><span className="zf-live-hq-dot" aria-hidden="true"/>
           </button>

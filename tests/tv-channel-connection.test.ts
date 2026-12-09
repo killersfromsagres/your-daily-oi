@@ -104,6 +104,7 @@ describe("Truthful live TV source status", () => {
     const player = readFileSync(new URL("../src/components/player/LivePlayer.tsx", import.meta.url), "utf8");
     const onPlaying = player.slice(player.indexOf("    const onPlaying ="), player.indexOf("    const onTimeUpdate ="));
     expect(onPlaying).not.toContain('onPlaybackStatus?.(canal.id, "playing")');
-    expect(player).toContain("Math.abs(video.currentTime - progressReference) >= 1");
+    expect(player).toContain("nativeLivePictureReady({dimensions:");
+    expect(player).toContain("frameCounter:frameCounter(),picture:latestPicture");
   });
 });

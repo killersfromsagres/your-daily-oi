@@ -122,7 +122,8 @@ describe("true 4x cascaded neural resolution and safe FPS downgrade",()=>{
     expect(live).toContain('neural.status==="unavailable"');
     expect(live).toContain('hqStatus==="deinterlace"');
     expect(live).toContain('data-sports-deinterlace={deinterlacer.active');
-    expect(live).toContain("hqEnabled&&sportsChannel");
+    expect(live).toContain("pictureHqEnabled&&sportsChannel");
+    expect(live).toContain("const [hqEnabled,setHqEnabled]=useState(false)");
     expect(spatial).toContain("preprocess?.active?preprocess.canvasRef.current");
     expect(live).not.toContain("setPlayNonce(value => value + 1);\n  }, [hqEnabled]");
   });

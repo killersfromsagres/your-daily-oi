@@ -1,0 +1,39 @@
+name: Audit decoded picture on every live TV channel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/components/player/LivePlayer.tsx'
+      - 'src/components/player/TvStreamPlayer.tsx'
+      - 'src/lib/live-picture-health.ts'
+      - 'src/lib/live-latency.ts'
+      - 'scripts/audit-live-picture-all.mjs'
+      - '.github/workflows/audit-live-picture-all.yml'
+permissions:
+  contents: read
+jobs:
+  picture:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Observe decoded frames on the assigned catalog channels
+        run: bun scripts/audit-live-picture-all.mjs
+        env:
+          PICTURE_SHARD: ${{ matrix.shard }}
+          PICTURE_SHARDS: '8'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-picture-audit-${{ matrix.shard }}
+          path: artifacts/picture-audit-*.json
+          if-no-files-found: warn
+          retention-days: 14

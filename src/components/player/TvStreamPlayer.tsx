@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {AlertCircle,Play,RefreshCw} from "lucide-react";
 import type {CanalTV} from "@/lib/canais";
+import {createPictureWatchdog,nativeLivePictureReady} from "@/lib/live-picture-health";
 import {adjustTvQuality,tvBufferedSeconds,tvCatchupAction,tvSeekableEnd} from "@/lib/tv-playback-optimizer";
 import {
   tvFailureMessage,tvPlaybackPlan,tvSkipSameSource,
@@ -67,10 +68,17 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         let lastTime=0;
         let lastFrames=0;
         let advancedAt=Date.now();
-        const frames=()=>{try{return video.getVideoPlaybackQuality?.().totalVideoFrames||0}catch{return 0}};
+        let frameSerial=0,frameRequest:number|null=null;
+        const pictureWatchdog=createPictureWatchdog();
+        const frames=()=>{if(frameSerial>0)return frameSerial;try{const q=video.getVideoPlaybackQuality?.();return q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):0}catch{return 0}};
+        const requestFrame=()=>{if(done||cancelled||frameRequest!==null||typeof video.requestVideoFrameCallback!=="function")return;
+          try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;requestFrame();});}catch{}};
+        let sawFrame=false;
         const cleanup=()=>{
           window.clearTimeout(startup);
           window.clearInterval(clock);
+          if(frameRequest!==null&&typeof video.cancelVideoFrameCallback==="function")video.cancelVideoFrameCallback(frameRequest);
+          pictureWatchdog.reset();
           video.removeEventListener("playing",onPlaying);
           video.removeEventListener("timeupdate",onTime);
           video.removeEventListener("error",onVideoError);
@@ -103,6 +111,8 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           report("playing");
         };
         const onPlaying=()=>{
+          requestFrame();
+          if(started)return;
           started=true;
           beginTime=video.currentTime||0;
           startFrames=frames();
@@ -110,7 +120,8 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         };
         const onTime=()=>{
           if(!started)return;
-          if(Math.abs(video.currentTime-beginTime)>.45||frames()-startFrames>=2)successful();
+          const count=frames();sawFrame ||= count>0;
+          if(nativeLivePictureReady({dimensions:video.videoWidth>0&&video.videoHeight>0,readyState:video.readyState,progress:video.currentTime-beginTime,paused:video.paused,seeking:video.seeking,frameCounter:sawFrame?Math.max(0,count-startFrames):null}))successful();
         };
         const onStall=()=>{
           // The progress clock handles normal HLS buffering without retries.
@@ -196,7 +207,9 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           }
           maintainTvVideo();
           const current=video.currentTime;
-          const currentFrames=frames();
+          const currentFrames=frames();sawFrame ||= currentFrames>0;requestFrame();
+          const fault=pictureWatchdog.observe({now:Date.now(),mediaTime:current,active:!video.paused&&!video.seeking&&!video.ended,dimensions:video.videoWidth>0&&video.videoHeight>0,frameCounter:sawFrame?currentFrames:null,picture:"unknown"});
+          if(fault){report("connecting");finish("no-progress");return;}
           if(Math.abs(current-lastTime)>.3||currentFrames-lastFrames>=2){
             lastTime=current;lastFrames=currentFrames;advancedAt=Date.now();
           }else if(Date.now()-advancedAt>14000&&!video.paused&&!video.seeking){
@@ -224,12 +237,12 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
               if(Hls.isSupported()){
                 const instance=new Hls({
                   // Hardware decoding and ABR, not a heavy GPU/AI shader.
-                  enableWorker:true,lowLatencyMode:true,
-                  capLevelToPlayerSize:false,capLevelOnFPSDrop:true,
+                  enableWorker:true,lowLatencyMode:false,
+                  capLevelToPlayerSize:true,capLevelOnFPSDrop:true,
                   fpsDroppedMonitoringPeriod:6000,fpsDroppedMonitoringThreshold:0.12,
-                  maxBufferLength:11,maxMaxBufferLength:21,backBufferLength:10,
-                  liveSyncDurationCount:3,liveMaxLatencyDurationCount:8,
-                  maxLiveSyncPlaybackRate:1.025,
+                  maxBufferLength:24,maxMaxBufferLength:38,backBufferLength:22,
+                  liveSyncDurationCount:4,liveMaxLatencyDurationCount:12,
+                  maxLiveSyncPlaybackRate:1,
                   abrEwmaFastLive:3,abrEwmaSlowLive:8,
                   manifestLoadingTimeOut:7500,levelLoadingTimeOut:7500,
                   fragLoadingTimeOut:9500,
@@ -269,7 +282,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
               const instance=lib.createPlayer({type:"mpegts",url:candidate.url,isLive:true,cors:true},{
                 // Small protected buffer, hardware decode and gentle live-edge chase.
                 enableWorker:false,enableStashBuffer:true,stashInitialSize:192*1024,
-                liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:4.5,
+                liveBufferLatencyChasing:false,liveBufferLatencyMaxLatency:5,
                 liveBufferLatencyMinRemain:1.8,
                 lazyLoad:false,autoCleanupSourceBuffer:true,
                 autoCleanupMaxBackwardDuration:38,autoCleanupMinBackwardDuration:12,

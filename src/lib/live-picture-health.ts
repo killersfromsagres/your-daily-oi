@@ -70,6 +70,9 @@ export function usableLiveFrameCounter(evidence:number|null,hasReliableSignal:bo
 }
 /** Native startup requires video dimensions, current decoded data and
  * advancing playback. Pixel inspection and optional HQ are not prerequisites. */
-export function nativeLivePictureReady(input:{dimensions:boolean;readyState:number;progress:number;paused:boolean;seeking:boolean}):boolean{
- return input.dimensions&&input.readyState>=2&&Number.isFinite(input.progress)&&input.progress>=.5&&!input.paused&&!input.seeking;
+export function nativeLivePictureReady(input:{dimensions:boolean;readyState:number;progress:number;paused:boolean;seeking:boolean;frameCounter?:number|null;picture?:PictureSample}):boolean{
+ // A reliable counter that has not moved is not a confirmed picture. When
+ // browser privacy restricts both counters, allow native playback after 2s.
+ const evidence=input.frameCounter===null?input.progress>=2:input.frameCounter===undefined||input.frameCounter>0;
+ return input.dimensions&&input.readyState>=2&&Number.isFinite(input.progress)&&input.progress>=.5&&!input.paused&&!input.seeking&&evidence&&input.picture!=="black";
 }

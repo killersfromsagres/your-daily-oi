@@ -11,9 +11,8 @@ export function preferredLiveLatencyMode(
   category: string, channel: string, saved?: string | null,
 ): LiveLatencyMode {
   if (saved === "fast" || saved === "stable") return saved;
-  // Default every live TV channel to automatic low-latency correction.
-  // Explicit stable mode remains available for unstable connections.
-  return "fast";
+  // Default to a resilient buffer and native cadence. Low latency is opt-in.
+  return "stable";
 }
 
 export function hlsLatencyOptions(mode: LiveLatencyMode) {
@@ -45,7 +44,7 @@ export function mpegtsLatencyOptions(mode: LiveLatencyMode) {
   return {
     enableStashBuffer: !fast,
     stashInitialSize: fast ? 96 * 1024 : 384 * 1024,
-    liveBufferLatencyChasing: true,
+    liveBufferLatencyChasing: fast,
     liveBufferLatencyMaxLatency: fast ? 2 : 5,
     liveBufferLatencyMinRemain: fast ? 0.8 : 1.5,
     lazyLoad: false,

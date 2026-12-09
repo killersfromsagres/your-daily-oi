@@ -52,3 +52,13 @@ test("native display remains visible and audio progress does not show full skele
  expect(code).toContain("!hqPictureSuppressed&&!braveCompatibility");
  expect(code).toContain("nativeLivePictureReady(");
 });
+
+test("audio alone and frozen decoded picture do not confirm live playback",()=>{
+ const input={dimensions:true,readyState:4,progress:3,paused:false,seeking:false};
+ expect(nativeLivePictureReady({...input,dimensions:false,frameCounter:10})).toBe(false);
+ expect(nativeLivePictureReady({...input,frameCounter:0})).toBe(false);
+ expect(nativeLivePictureReady({...input,frameCounter:10,picture:"black"})).toBe(false);
+ expect(nativeLivePictureReady({...input,frameCounter:10,picture:"visible"})).toBe(true);
+ expect(nativeLivePictureReady({...input,progress:1,frameCounter:null})).toBe(false);
+ expect(nativeLivePictureReady({...input,frameCounter:null})).toBe(true);
+});
