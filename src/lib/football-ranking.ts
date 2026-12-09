@@ -4,6 +4,7 @@ import { sameBroadcastFixture } from "./broadcast-verified";
 import { applyVerifiedResult } from "./football-result-verified";
 
 const LEAGUE_WEIGHT: Record<string, number> = {
+  "fifa.intercontinental_cup": 2200,
   "bra.1": 1000,
   "uefa.champions": 950,
   "uefa.nations": 680,
@@ -152,7 +153,7 @@ export function featuredFootballMatches(games: readonly JogoBrasileirao[], limit
   const featured = games.filter(g =>
     isBrazilFixture(g) || (isNationalCompetition(g.liga) &&
       (nationalTeamWeight(g.casa)>0 || nationalTeamWeight(g.fora)>0)) ||
-    g.ligaId === "bra.1" || g.ligaId === "uefa.champions" ||
+    g.ligaId === "fifa.intercontinental_cup" || g.ligaId === "bra.1" || g.ligaId === "uefa.champions" ||
     g.ligaId === "uefa.nations" || g.ligaId === "fifa.worldq.uefa" ||
     isFeaturedTeam(g.casa) || isFeaturedTeam(g.fora)
   );

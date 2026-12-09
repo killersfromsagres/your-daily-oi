@@ -70,6 +70,7 @@ export const LIGAS_FUTEBOL = [
   { id: "mex.1", name: "Liga MX", grupo: "internacional" },
   { id: "sco.1", name: "Campeonato Escocês", grupo: "internacional" },
   { id: "uefa.europa", name: "UEFA Europa League", grupo: "copas" },
+  { id: "fifa.intercontinental_cup", name: "Copa Intercontinental de Clubes FIFA", grupo: "copas" },
 ] as const;
 
 export type LigaFutebol = (typeof LIGAS_FUTEBOL)[number];
@@ -120,7 +121,7 @@ export function isFeaturedTeam(name: string): boolean {
     normalized.startsWith(normalizeSoccerName(club) + " "));
 }
 export function fixturePriority(j: JogoBrasileirao): number {
-  const leagueScore = j.ligaId === "bra.1" ? 80 : j.ligaId === "uefa.champions" ? 70 :
+  const leagueScore = j.ligaId === "fifa.intercontinental_cup" ? 110 : j.ligaId === "bra.1" ? 80 : j.ligaId === "uefa.champions" ? 70 :
     j.ligaId === "conmebol.libertadores" ? 60 : j.ligaId === "bra.2" ? 30 : 15;
   return leagueScore + (j.destaque ? 40 : 0) + (j.status === "ao-vivo" ? 200 : 0);
 }

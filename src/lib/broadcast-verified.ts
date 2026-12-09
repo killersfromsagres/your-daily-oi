@@ -14,6 +14,8 @@ export interface BroadcastEvidence {
   exclusive?: boolean;
 }
 const REGION_ALIASES:Record<string,string> = {
+  "se palmeiras":"palmeiras","sociedade esportiva palmeiras":"palmeiras","palmeiras sp":"palmeiras",
+  "toluca fc":"toluca","deportivo toluca":"toluca","deportivo toluca fc":"toluca","toluca mex":"toluca",
   "atletico mineiro":"atletico mg","clube atletico mineiro":"atletico mg",
   "atletico mineiro mg":"atletico mg","sc corinthians paulista":"corinthians",
   "sc corinthians sp":"corinthians","corinthians sp":"corinthians",
@@ -35,6 +37,12 @@ export function broadcastTeamKey(name:string):string {
 const verified:readonly {
   date:string;teams:readonly [string,string];data:BroadcastEvidence;
 }[]=[
+  {
+    date:"2026-12-09",teams:["palmeiras","toluca"],
+    data:{names:["CazéTV","ge TV","TV Globo","SporTV","Globoplay"],
+      source:"https://www.palmeiras.com.br/noticias/palmeiras-x-toluca-mex-informacoes-estatisticas-e-curiosidades/",
+      checkedAt:"2026-12-09"},
+  },
   {
     date:"2026-11-14",teams:["brasil","japao"],
     data:{
