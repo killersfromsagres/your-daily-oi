@@ -6,6 +6,7 @@ import { resolveBroadcast,clearBroadcastLink,removeOverlappingBroadcastLinks,isP
 import { fetchSportsDbFixtures, mergeProviderFixtures } from "./football-backup";
 import { getBrazilianSportsDbBroadcasts } from "./football-broadcasts";
 import { sameBroadcastFixture, verifiedBroadcastEvidence } from "./broadcast-verified";
+import { verifiedIntercontinentalFixtures } from "./football-intercontinental";
 import { applyVerifiedResult } from "./football-result-verified";
 import { getESPNGoalEvents } from "./match-goal-events";
 import {
@@ -287,7 +288,8 @@ async function getFresh(date: string): Promise<JogosHojeResponse> {
   });
   const { items, successes, failed } = await fetchAllLeagues(date);
   const backup = await backupTask;
-  if (successes === 0 && backup === null)
+  const verifiedFixtures=verifiedIntercontinentalFixtures(date);
+  if (successes === 0 && backup === null && !verifiedFixtures.length)
     throw new Error("Nenhum provedor de agenda respondeu");
   const deduped = new Map<string, { item: JogoBrasileirao; raw: ESPNEvent }>();
   for (const { event, liga, leagueLogo } of items) {
@@ -299,6 +301,11 @@ async function getFresh(date: string): Promise<JogosHojeResponse> {
   }
   const primary=[...deduped.values()];
   const combined=mergeProviderFixtures(primary.map(x=>x.item),backup||[]);
+  for(const verified of verifiedFixtures){
+    const match=combined.find(g=>sameBroadcastFixture(g,verified));
+    if(match){match.liga=verified.liga;match.ligaId=verified.ligaId;match.grupo="copas";match.destaque=true;}
+    else combined.push(verified);
+  }
   const originalById=new Map(primary.map(x=>[x.item.id,x.raw]));
   const fixtures=combined.map(item=>({
     item:applyVerifiedResult(item),
@@ -447,7 +454,7 @@ export async function getJogosPlacares(
         if(older.transmissaoUrl)parsed.transmissaoUrl=older.transmissaoUrl;
       }
       const premiereProof=Boolean(proof?.exclusive&&proof.names.some(isPremiereChannel));
-      parsed.canaisTransmissao=proof?.exclusive?[...new Set([...proof.names,...(premiereProof&&fresh?(older?.canaisTransmissao||[]).filter(isPremiereChannel):[])])]:[...new Set([...(fresh?older?.canaisTransmissao||[]:[]),...announced])];
+      parsed.canaisTransmissao=proof?.exclusive?[...new Set([...proof.names,...(premiereProof&&fresh?(older?.canaisTransmissao||[]).filter(isPremiereChannel):[])])]:[...new Set([...(fresh?older?.canaisTransmissao||[]:[]),...announced,...(proof?.names||[])])];
       if(proof?.watchUrl)parsed.transmissaoUrl=proof.watchUrl;
       else if (proof?.exclusive) delete parsed.transmissaoUrl;
       if(older&&!fresh){clearBroadcastLink(parsed);if(!proof?.watchUrl)delete parsed.transmissaoUrl;parsed.transmissaoVerificadaEm=new Date().toISOString();}

@@ -49,6 +49,7 @@ export interface JogoBrasileirao {
 }
 
 export const LIGAS_FUTEBOL = [
+  { id: "fifa.intercontinental_cup", name: "Copa Intercontinental de Clubes FIFA", grupo: "copas" },
   { id: "bra.1", name: "Brasileirão Série A", grupo: "brasileirao" },
   { id: "bra.2", name: "Brasileirão Série B", grupo: "brasileirao" },
   { id: "uefa.champions", name: "UEFA Champions League", grupo: "champions" },
@@ -120,7 +121,7 @@ export function isFeaturedTeam(name: string): boolean {
     normalized.startsWith(normalizeSoccerName(club) + " "));
 }
 export function fixturePriority(j: JogoBrasileirao): number {
-  const leagueScore = j.ligaId === "bra.1" ? 80 : j.ligaId === "uefa.champions" ? 70 :
+  const leagueScore = j.ligaId === "fifa.intercontinental_cup" ? 110 : j.ligaId === "bra.1" ? 80 : j.ligaId === "uefa.champions" ? 70 :
     j.ligaId === "conmebol.libertadores" ? 60 : j.ligaId === "bra.2" ? 30 : 15;
   return leagueScore + (j.destaque ? 40 : 0) + (j.status === "ao-vivo" ? 200 : 0);
 }

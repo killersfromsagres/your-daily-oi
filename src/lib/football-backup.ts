@@ -1,4 +1,4 @@
-import {broadcastTeamKey} from "./broadcast-verified";
+import {broadcastTeamKey,sameBroadcastFixture} from "./broadcast-verified";
 // src/lib/football-backup.ts — keyless TheSportsDB daily soccer feed, timezone-safe.
 import {
   addDaysUTC, dataBrasilia, horaBrasilia, normalizeSoccerName,
@@ -35,6 +35,8 @@ function leagueInfo(name: string,id: string): {
   id:string;grupo:JogoBrasileirao["grupo"];
 } {
   const normalized=normalizeSoccerName(name);
+  if(/(?:fifa )?(?:intercontinental cup|copa intercontinental)/.test(normalized))
+    return {id:"fifa.intercontinental_cup",grupo:"copas"};
   if(/brazilian serie a|brasileir[aã]o s[eé]rie a|brazil serie a/.test(normalized))
     return {id:"bra.1",grupo:"brasileirao"};
   if(/brazilian serie b|brasileir[aã]o s[eé]rie b|brazil serie b/.test(normalized))
@@ -72,12 +74,12 @@ export function sportsDbToFixture(raw: SourceEvent, date: string): JogoBrasileir
     escudoCasa:safeHttps(raw.strHomeTeamBadge),escudoFora:safeHttps(raw.strAwayTeamBadge),
     horarioLocal:horaBrasilia(start),inicioIso:start.toISOString(),dataLocal:date,
     estadio:raw.strVenue?.trim().slice(0,120)||undefined,
-    rodada:undefined,liga:league,ligaId:category.id,ligaLogo:safeHttps(raw.strLeagueBadge)||null,
+    rodada:undefined,liga:category.id==="fifa.intercontinental_cup"?"Copa Intercontinental de Clubes FIFA":league,ligaId:category.id,ligaLogo:safeHttps(raw.strLeagueBadge)||null,
     grupo:category.grupo,status,
     fase:status==="ao-vivo"?"ao-vivo":status, faseRotulo:status==="ao-vivo"?"Ao vivo":undefined,
     minuto:null,placarCasa:status==="agendado"?null:score(raw.intHomeScore),
     placarFora:status==="agendado"?null:score(raw.intAwayScore),
-    destaque:NATIONAL.test(league),canalId:null,canalNome:null,canalLogo:null,
+    destaque:category.id==="fifa.intercontinental_cup"||NATIONAL.test(league),canalId:null,canalNome:null,canalLogo:null,
     transmissao:"nao-confirmada",
   };
 }
@@ -108,15 +110,14 @@ export function mergeProviderFixtures(primary: readonly JogoBrasileirao[],backup
   for(const candidate of backup){
     const duplicate=result.find(game=>{
       const at=Math.abs(Date.parse(game.inicioIso)-Date.parse(candidate.inicioIso));
-      return at<=20*60_000 && game.ligaId===candidate.ligaId &&
-        broadcastTeamKey(normalizeSoccerName(game.casa))===broadcastTeamKey(normalizeSoccerName(candidate.casa)) &&
-        broadcastTeamKey(normalizeSoccerName(game.fora))===broadcastTeamKey(normalizeSoccerName(candidate.fora));
+      return at<=20*60_000 && game.ligaId===candidate.ligaId && sameBroadcastFixture(game,candidate);
     });
     if(!duplicate)result.push(candidate);
     else {
       // Preserve ESPN identity/confirmed broadcasters; only fill missing images.
-      duplicate.escudoCasa ||= candidate.escudoCasa;
-      duplicate.escudoFora ||= candidate.escudoFora;
+      const reversed=broadcastTeamKey(duplicate.casa)!==broadcastTeamKey(candidate.casa);
+      duplicate.escudoCasa ||= reversed?candidate.escudoFora:candidate.escudoCasa;
+      duplicate.escudoFora ||= reversed?candidate.escudoCasa:candidate.escudoFora;
       duplicate.ligaLogo ||= candidate.ligaLogo;
       // ESPN occasionally leaves a completed game as "pre" while the
       // independent provider has already published a valid result.
@@ -128,8 +129,8 @@ export function mergeProviderFixtures(primary: readonly JogoBrasileirao[],backup
         duplicate.fase = candidate.status === "encerrado" ? "encerrado" : (candidate.fase || "ao-vivo");
         duplicate.faseRotulo = candidate.status === "encerrado" ? "Encerrado" : (candidate.faseRotulo || "Ao vivo");
         duplicate.minuto = candidate.status === "encerrado" ? null : candidate.minuto;
-        duplicate.placarCasa = candidate.placarCasa;
-        duplicate.placarFora = candidate.placarFora;
+        duplicate.placarCasa = reversed?candidate.placarFora:candidate.placarCasa;
+        duplicate.placarFora = reversed?candidate.placarCasa:candidate.placarFora;
       }
     }
   }
