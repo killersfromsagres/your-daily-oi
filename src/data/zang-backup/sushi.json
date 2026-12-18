@@ -1,6 +1,6427 @@
 {
   "version": 1,
-  "items": [],
-  "source": "awaiting-first-successful-backup",
-  "updatedAt": null
+  "source": "catalog-metadata",
+  "items": [
+    {
+      "slug": "07-ghost-1015",
+      "title": "07 Ghost",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/07-ghost.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "86-eighty-six-934",
+      "title": "86 EIGHTY-SIX",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/86-eighty-six_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "86-eighty-six-dublado-935",
+      "title": "86 Eighty-Six (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/86-eighty-six-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "a-sign-of-affection-dublado-555",
+      "title": "A Sign of Affection (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-sign-of-affection.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "acchi-kocchi-824",
+      "title": "Acchi Kocchi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/acchi-kocchi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "aggressive-retsuko-266",
+      "title": "Aggressive Retsuko",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/aggressive-retsuko.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "air-gear-644",
+      "title": "Air Gear",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/air-gear_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "aishiteru-game-wo-owarasetai-981",
+      "title": "Aishiteru Game wo Owarasetai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-want-to-end-this-love-game.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "aishiteru-game-wo-owarasetai-dublado-1042",
+      "title": "Aishiteru Game wo Owarasetai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-want-to-end-this-love-game1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "akame-ga-kill-323",
+      "title": "Akame ga Kill",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/akame-ga-kill.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "akane-banashi-1060",
+      "title": "Akane-banashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/akane-banashi.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "akujiki-reijou-to-kyouketsu-koushaku-796",
+      "title": "Akujiki Reijou to Kyouketsu Koushaku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/pass-the-monster-meat-milady.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "akujiki-reijou-to-kyouketsu-koushaku-dublado-848",
+      "title": "Akujiki Reijou to Kyouketsu Koushaku (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/akujiki-reijou-to-kyouketsu-koushaku-dublado.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "akuyaku-reijou-wa-ringoku-no-outaishi-ni-dekiai-sareru-908",
+      "title": "Akuyaku Reijou wa Ringoku no Outaishi ni Dekiai sareru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-villainess-is-adored-by-the-prince-of-the-neighbor-kingdom.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "aldnoah-zero-610",
+      "title": "ALDNOAH.ZERO",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/aldnoah-zero.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "alma-chan-wa-kazoku-ni-naritai-844",
+      "title": "Alma-chan wa Kazoku ni Naritai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/alma-chan-wa-kazoku-ni-naritai.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "alma-chan-wa-kazoku-ni-naritai-dublado-852",
+      "title": "Alma-chan wa Kazoku ni Naritai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/alma-chan-wa-kazoku-ni-naritai-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "amagami-ss-517",
+      "title": "Amagami SS",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/amagami-ss.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "among-us-1070",
+      "title": "Among Us",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/among-us.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "android-wa-keiken-ninzuu-ni-hairimasu-ka-918",
+      "title": "Android wa Keiken Ninzuu ni Hairimasu ka??",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/android-wa-keiken-ninzuu-ni-hairimasu-ka.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "angel-beats-468",
+      "title": "Angel Beats!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/angel-beats.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "another-549",
+      "title": "Another",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/another.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ansatsu-kyoushitsu-dublado-889",
+      "title": "Ansatsu Kyoushitsu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ansatsu-kyoushitsu-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ansatsusha-de-aru-ore-no-status-ga-yuusha-yori-mo-akiraka-ni-tsuyoi-no-da-ga-801",
+      "title": "Ansatsusha de Aru Ore no Status ga Yuusha yori mo Akiraka ni Tsuyoi no da ga",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ansatsusha-de-aru-ore-no-status-ga-yuusha-yori-mo-akiraka-ni-tsuyoi-no-da-ga.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ao-no-orchestra-832",
+      "title": "Ao no Orchestra",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ao-no-orchestra.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "aoashi-940",
+      "title": "Aoashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/aoashi.webp",
+      "genres": [
+        "Seinen"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "apocalypse-hotel-683",
+      "title": "Apocalypse Hotel",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/apocalypse-hotel.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "arifureta-shokugyou-de-sekai-saikyou-1020",
+      "title": "Arifureta Shokugyou de Sekai Saikyou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/arifureta-from-commonplace-to-world-s-strongest.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "around-40-otoko-no-isekai-tsuuhan-659",
+      "title": "Around 40 Otoko no Isekai Tsuuhan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-daily-life-of-a-middle-aged-online-shopper-in-another-world.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "arslan-senki-tv-1139",
+      "title": "Arslan Senki (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-heroic-legend-of-arslan.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ashita-no-joe-tv-994",
+      "title": "Ashita no Joe (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ashita-no-joe.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "atri-my-dear-moments-663",
+      "title": "Atri: My Dear Moments",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/atri-my-dear-moments.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "attack-on-titan-dublado-862",
+      "title": "Attack on Titan (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/attack-on-titan-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "azumanga-daioh-1004",
+      "title": "Azumanga Daioh",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/azumanga-daioh.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "babanbabanban-vampire-640",
+      "title": "Babanbabanban Vampire",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/babanba-banban-vampire.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "back-street-girls-gokudolls-dublado-520",
+      "title": "Back Street Girls: Gokudolls (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/back-street-girls-gokudolls.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "bakemonogatari-1193",
+      "title": "Bakemonogatari",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/monogatari.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "baki-2018-dublado-1115",
+      "title": "Baki 2018 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/baki-o-campe-o.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ballpark-de-tsukamaete-676",
+      "title": "Ballpark de Tsukamaete!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/catch-me-at-the-ballpark.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "bastard-ankoku-no-hakaishin-dublado-1188",
+      "title": "Bastard!! Ankoku no Hakaishin (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bastard.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "beastars-o-lobo-bom-616",
+      "title": "BEASTARS - O Lobo Bom",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/beastars-o-lobo-bom.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "beastars-dublado-1140",
+      "title": "BEASTARS (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/beastars-o-lobo-bom1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "black-clover-1152",
+      "title": "Black Clover",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/black-clover.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "black-clover-dublado-1154",
+      "title": "Black Clover (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/black-clover1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "black-torch-1074",
+      "title": "BLACK TORCH",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/black-torch.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "black-torch-dublado-1076",
+      "title": "BLACK TORCH (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/black-torch1.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "bleach-1105",
+      "title": "Bleach",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bleach1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "bleach-dublado-777",
+      "title": "Bleach (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bleach.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "blood-c-524",
+      "title": "Blood-C",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/blood-c.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "blue-box-1050",
+      "title": "Blue Box",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/blue-box.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "blue-box-dublado-1051",
+      "title": "Blue Box (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/blue-box-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "blue-lock-578",
+      "title": "BLUE LOCK",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/blue-lock_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "blue-lock-dublado-566",
+      "title": "BLUE LOCK (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/blue-lock.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "bocchi-the-rock-1030",
+      "title": "BOCCHI THE ROCK!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bocchi-the-rock1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "bocchi-the-rock-dublado-867",
+      "title": "Bocchi the Rock! (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bocchi-the-rock.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "boku-no-hero-academia-396",
+      "title": "Boku no Hero Academia",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-hero-academia.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "boku-no-hero-academia-dublado-859",
+      "title": "Boku no Hero Academia (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-hero-academia_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken-1156",
+      "title": "Boku no Kanojo ga Majimesugiru Sho-bitch na Ken",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/boku-no-kanojo-ga-majimesugiru-sho-bitch-na-ken.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "boku-no-kokoro-no-yabai-yatsu-885",
+      "title": "Boku no Kokoro no Yabai Yatsu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/boku-no-kokoro-no-yabai-yatsu.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "boondocks-dublado-976",
+      "title": "Boondocks (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/boondocks.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "botsuraku-yotei-no-kizoku-dakedo-hima-datta-kara-mahou-wo-kiwametemita-897",
+      "title": "Botsuraku Yotei no Kizoku dakedo, Hima Datta kara Mahou wo Kiwametemita",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-m-a-noble-on-the-brink-of-ruin-so-i-might-as-well-try-mastering-magic.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "btooom-473",
+      "title": "Btooom!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/btooom.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "bukiyou-na-senpai-797",
+      "title": "Bukiyou na Senpai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-awkward-senpai.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "bungou-stray-dogs-dublado-986",
+      "title": "Bungou Stray Dogs (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/bungo-stray-dogs.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "castlevania-noturno-1189",
+      "title": "Castlevania: Noturno",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/castlevania-noturno.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "chainsaw-man-236",
+      "title": "Chainsaw Man",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chainsaw-man.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chainsaw-man-dublado-875",
+      "title": "Chainsaw Man (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chainsaw-man-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "chanto-suenai-kyuuketsuki-chan-819",
+      "title": "Chanto Suenai Kyuuketsuki-chan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chanto-suenai-kyuuketsuki-chan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "charlotte-951",
+      "title": "Charlotte",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/charlotte.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chichi-wa-eiyuu-haha-wa-seirei-musume-no-watashi-wa-tenseisha-842",
+      "title": "Chichi wa Eiyuu, Haha wa Seirei, Musume no Watashi wa Tenseisha.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chichi-wa-eiyuu-haha-wa-seirei-musume-no-watashi-wa-tenseisha.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chikyuugai-shounen-shoujo-dublado-1018",
+      "title": "Chikyuugai Shounen Shoujo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fora-de-rbita.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "chitose-kun-wa-ramune-bin-no-naka-802",
+      "title": "Chitose-kun wa Ramune Bin no Naka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chitose-kun-wa-ramune-bin-no-naka.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chiyu-mahou-no-machigatta-tsukaikata-836",
+      "title": "Chiyu Mahou no Machigatta Tsukaikata",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chiyu-mahou-no-machigatta-tsukaikata.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chiyu-mahou-no-machigatta-tsukaikata-dublado-847",
+      "title": "Chiyu Mahou no Machigatta Tsukaikata (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chiyu-mahou-no-machigatta-tsukaikata-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "chotto-dake-ai-ga-omoi-dark-elf-ga-isekai-kara-oikaketekita-671",
+      "title": "Chotto dake Ai ga Omoi Dark Elf ga Isekai kara Oikaketekita",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chotto-dake-ai-ga-omoi-dark-elf-ga-isekai-kara-oikaketekita.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "chuunibyou-demo-koi-ga-shitai-1125",
+      "title": "Chuunibyou demo Koi ga Shitai!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/love-chunibyo-other-delusions.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "city-hunter-1045",
+      "title": "City Hunter",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/city-hunter.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "clannad-1203",
+      "title": "Clannad",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/clannad.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "class-de-2-banme-ni-kawaii-onnanoko-to-tomodachi-ni-natta-1012",
+      "title": "Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-made-friends-with-the-second-prettiest-girl-in-my-class.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "class-no-daikirai-na-joshi-to-kekkon-suru-koto-ni-natta-626",
+      "title": "Class no Daikirai na Joshi to Kekkon suru Koto ni Natta",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-m-getting-married-to-a-girl-i-hate-in-my-class.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "claymore-789",
+      "title": "Claymore",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/claymore.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "claymore-dublado-792",
+      "title": "Claymore (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/claymore_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "clevatess-dublado-752",
+      "title": "Clevatess (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/clevatess-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "clevatess-majuu-no-ou-to-akago-to-shikabane-no-yuusha-740",
+      "title": "Clevatess Majuu no Ou to Akago to Shikabane no Yuusha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/clevatess-majuu-no-ou-to-akago-to-shikabane-no-yuusha.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "code-geass-514",
+      "title": "Code Geass",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/code-geass.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "cowboy-bebop-dublado-1164",
+      "title": "Cowboy Bebop (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/cowboy-bebop.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "crowned-in-a-hundred-days-1095",
+      "title": "Crowned in a Hundred Days",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/coroado-em-cem-dias.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "cuphead-a-serie-186",
+      "title": "Cuphead - A Série",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/cuphead-a-serie.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "cutie-honey-1148",
+      "title": "Cutie Honey",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/cutie-honey.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "cyberpunk-edgerunners-dublado-1100",
+      "title": "Cyberpunk: Edgerunners (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/cyberpunk-mercen-rios.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dagashi-kashi-462",
+      "title": "Dagashi Kashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dagashi-kashi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dandadan-551",
+      "title": "DANDADAN",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dan-da-dan.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dandadan-dublado-575",
+      "title": "DANDADAN (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dan-da-dan_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "danganronpa-3-the-end-of-kibougamine-gakuen-zetsubou-hen-1147",
+      "title": "Danganronpa 3: The End of Kibougamine Gakuen - Zetsubou-hen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/danganronpa-3-the-end-of-kibougamine-gakuen-zetsubou-hen.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "danganronpa-kibou-no-gakuen-to-zetsubou-no-koukousei-the-animation-1146",
+      "title": "Danganronpa: Kibou no Gakuen to Zetsubou no Koukousei The Animation",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/danganronpa-the-animation.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "danjo-no-yuujou-wa-seiritsu-suru-iya-shinai-673",
+      "title": "Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/can-a-boy-girl-friendship-survive.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dark-moon-tsuki-no-saidan-926",
+      "title": "Dark Moon: Tsuki no Saidan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dark-moon-the-blood-altar.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dark-moon-tsuki-no-saidan-dublado-929",
+      "title": "Dark Moon: Tsuki no Saidan (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dark-moon-the-blood-altar_1.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dark-summoner-to-dekiteiru-sem-censura-1165",
+      "title": "Dark Summoner to Dekiteiru (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/file.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "darling-in-the-franxx-332",
+      "title": "Darling in the Franxx",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/darling-in-the-franxx.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "darling-in-the-franxx-dublado-991",
+      "title": "DARLING in the FRANXX (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/darling-in-the-franxx_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "darwin-jihen-915",
+      "title": "Darwin Jihen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/o-incidente-de-darwin.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "darwin-jihen-dublado-917",
+      "title": "Darwin Jihen (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/o-incidente-de-darwin_1.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "date-a-live-1099",
+      "title": "Date A Live",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/date-a-live.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dead-mount-death-play-427",
+      "title": "Dead Mount Death Play",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dead-mount-death-play.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "death-march-kara-hajimaru-isekai-kyousoukyoku-990",
+      "title": "Death March kara Hajimaru Isekai Kyousoukyoku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/death-march-to-the-parallel-world-rhapsody.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "death-march-kara-hajimaru-isekai-kyousoukyoku-dublado-992",
+      "title": "Death March kara Hajimaru Isekai Kyousoukyoku (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/death-march-to-the-parallel-world-rhapsody_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "death-note-dublado-371",
+      "title": "Death Note (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/death-note_1.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "deatte-5-byou-de-battle-dublado-1160",
+      "title": "Deatte 5-byou de Battle (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/battle-game-in-5-seconds.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "debu-to-love-to-ayamachi-to-887",
+      "title": "Debu to Love to Ayamachi to!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/plus-sized-misadventures-in-love_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "deep-insanity-the-lost-child-dublado-937",
+      "title": "Deep Insanity: The Lost Child (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/deep-insanity-the-lost-child.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "delicious-in-dungeon-719",
+      "title": "Delicious in Dungeon",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dungeon-meshi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "delicos-nursery-568",
+      "title": "Delicos Nursery",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/delico-s-nursery.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "demon-slayer-kimetsu-no-yaiba-192",
+      "title": "Demon Slayer: Kimetsu no Yaiba",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/demon-slayer-kimetsu-no-yaiba.webp",
+      "genres": [
+        "História"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "demon-slayer-kimetsu-no-yaiba-dublado-529",
+      "title": "Demon Slayer: Kimetsu no Yaiba (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kimetsu-no-yaiba-dublado.webp",
+      "genres": [
+        "História"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "demons-crest-1199",
+      "title": "Demons Crest",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/devils-crest.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "departamento-de-conspirac-es-863",
+      "title": "Departamento de Conspirações",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/departamento-de-conspiracoes.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "detroit-metal-city-533",
+      "title": "Detroit Metal City",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/detroit-metal-city.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "devil-may-cry-dublado-668",
+      "title": "Devil May Cry (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/devil-may-cry_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "devilman-crybaby-355",
+      "title": "Devilman Crybaby",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/devilman-crybaby.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "digimon-beatbreak-805",
+      "title": "Digimon Beatbreak",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/digimon-beatbreak.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "disney-twisted-wonderland-a-serie-853",
+      "title": "Disney Twisted-Wonderland: A Série",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/disney-twisted-wonderland-a-serie.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "disney-twisted-wonderland-a-serie-dublado-855",
+      "title": "Disney Twisted-Wonderland: A Série (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/disney-twisted-wonderland-a-serie_1.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dna-dublado-913",
+      "title": "DNA² (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dna.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "dorohedoro-dublado-963",
+      "title": "Dorohedoro (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dorohedoro-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "dororo-1191",
+      "title": "Dororo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dororo.webp",
+      "genres": [
+        "História"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dosanko-gal-wa-namara-menkoi-523",
+      "title": "Dosanko Gal wa Namara Menkoi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hokkaido-gals-are-super-adorable.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "doumo-suki-na-hito-ni-horegusuri-wo-irai-sareta-majo-desu-1190",
+      "title": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hello-i-am-a-witch-and-my-crush-wants-me-to-make-a-love-potion.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dr-stone-639",
+      "title": "Dr. Stone",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dr-stone.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dragon-ball-dublado-714",
+      "title": "Dragon Ball (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dragon-ball.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "dragon-ball-daima-579",
+      "title": "Dragon Ball DAIMA",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dragon-ball-daima.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "dragon-ball-super-beerus-1180",
+      "title": "Dragon Ball Super: Beerus",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dragon-ball-super-beerus.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dragon-ball-super-beerus-dublado-1215",
+      "title": "Dragon Ball Super: Beerus (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dragon-ball-super-beerus1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "dragon-ball-z-dublado-1123",
+      "title": "Dragon Ball Z (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dragon-ball-z.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "dungeon-meshi-dublado-720",
+      "title": "Dungeon Meshi (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dungeon-meshi-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-453",
+      "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "durarara-1093",
+      "title": "Durarara!!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/durarara.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "edens-zero-1136",
+      "title": "EDENS ZERO",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/edens-zero.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "eiz-ken-ni-wa-te-wo-dasu-na-945",
+      "title": "Eizōken ni wa Te wo Dasu na!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/eiz-ken-ni-wa-te-wo-dasu-na.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "elf-san-wa-yaserarenai-534",
+      "title": "Elf-san wa Yaserarenai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/elf-san-wa-yaserarenai.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "elfen-lied-504",
+      "title": "Elfen Lied",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/elfen-lied.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ergo-proxy-625",
+      "title": "Ergo Proxy",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ergo-proxy.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "fangkai-nage-nuwu-966",
+      "title": "Fangkai Nage Nuwu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/release-that-witch.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "fate-strange-fake-912",
+      "title": "Fate/strange Fake",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fate-strange-fake.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "final-space-dublado-946",
+      "title": "Final Space (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/final-space-dublado.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "fire-force-707",
+      "title": "Fire Force",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fire-force.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "fire-force-dublado-957",
+      "title": "Fire Force (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fire-force_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "fuguushoku-839",
+      "title": "Fuguushoku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fuguushoku-kanteishi-ga-jitsu-wa-saikyou-datta.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "full-metal-panic-fumoffu-dublado-902",
+      "title": "Full Metal Panic? Fumoffu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/full-metal-panic-fumoffu-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "fullmetal-alchemist-381",
+      "title": "Fullmetal Alchemist",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fullmetal-alchemist_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "fullmetal-alchemist-dublado-712",
+      "title": "Fullmetal Alchemist (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fullmetal-alchemist_2.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "fullmetal-alchemist-brotherhood-dublado-382",
+      "title": "Fullmetal Alchemist: Brotherhood (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fullmetal-alchemist.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "fumetsu-no-anata-e-dublado-563",
+      "title": "Fumetsu no Anata e (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/to-your-eternity.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "futari-solo-camp-758",
+      "title": "Futari Solo Camp",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/solo-camping-for-two.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "futari-solo-camp-dublado-765",
+      "title": "Futari Solo Camp (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/solo-camping-for-two_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "futsutsuka-na-akujo-dewa-gozaimasu-ga-dublado-1131",
+      "title": "Futsutsuka na Akujo dewa Gozaimasu ga (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/though-i-am-an-inept-villainess1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "futsutsuka-na-akujo-dewa-gozaimasu-ga-suuguu-chouso-torikae-den-1129",
+      "title": "Futsutsuka na Akujo dewa Gozaimasu ga: Suuguu Chouso Torikae Den",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/though-i-am-an-inept-villainess.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "fx-fighter-kurumi-chan-1172",
+      "title": "FX Fighter Kurumi-chan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fx-fighter-kurumi-chan.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "gachiakuta-743",
+      "title": "Gachiakuta",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/gachiakuta.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "gachiakuta-dublado-744",
+      "title": "Gachiakuta (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/gachiakuta-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "gaikotsu-kishi-sama-tadaima-isekai-e-odekakechuu-413",
+      "title": "Gaikotsu Kishi-sama, Tadaima Isekai e Odekakechuu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/skeleton-knight-in-another-world.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ganbare-nakamura-kun-1161",
+      "title": "Ganbare! Nakamura-kun!!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/forca-nakamura.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "giji-harem-537",
+      "title": "Giji Harem",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/pseudo-harem.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "giji-harem-dublado-559",
+      "title": "Giji Harem (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/giji-harem-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ginga-eiyuu-densetsu-923",
+      "title": "Ginga Eiyuu Densetsu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ginga-eiyuu-densetsu_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "girls-panzer-1205",
+      "title": "Girls & Panzer",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/girls-und-panzer.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "girls-band-cry-614",
+      "title": "Girls Band Cry",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/girls-band-cry.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "gleipnir-dublado-1069",
+      "title": "Gleipnir (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/gleipnir.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "goblin-slayer-420",
+      "title": "Goblin Slayer",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/goblin-slayer.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "golden-boy-552",
+      "title": "Golden Boy",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/golden-boy.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "grand-blue-751",
+      "title": "Grand Blue",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/grand-blue-dreaming.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "grow-up-show-himawari-no-circus-dan-1081",
+      "title": "Grow Up Show: Himawari no Circus-dan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/grow-up-show.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "guilty-crown-1113",
+      "title": "Guilty Crown",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/guilty-crown.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "gunsmith-cats-dublado-1133",
+      "title": "Gunsmith Cats (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/as-gatas-atiradoras.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "hachi-nan-tte-sore-wa-nai-deshou-899",
+      "title": "Hachi-nan tte, Sore wa Nai deshou!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-8th-son-are-you-kidding-me.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "haibara-kun-no-tsuyokute-seishun-new-game-959",
+      "title": "Haibara-kun no Tsuyokute Seishun New Game",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/haibara-kun-no-tsuyokute-seishun-new-game.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "haikyu-dublado-909",
+      "title": "HAIKYU!! (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/haikyu-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "haite-kudasai-takamine-san-660",
+      "title": "Haite Kudasai, Takamine-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/haite-kudasai-takamine-san-sem-censura.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hajime-no-ippo-657",
+      "title": "Hajime no Ippo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hajime-no-ippo.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hajimete-no-gal-sem-censura-511",
+      "title": "Hajimete no Gal (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-first-girlfriend-is-a-gal.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hametsu-no-oukoku-395",
+      "title": "Hametsu no Oukoku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/os-reinos-da-ruina.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hanaori-san-wa-tensei-shite-mo-kenka-ga-shitai-1108",
+      "title": "Hanaori-san wa Tensei Shite mo Kenka ga Shitai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hanaori-san-still-wants-to-fight-in-the-next-life.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hanaori-san-wa-tensei-shite-mo-kenka-ga-shitai-dublado-1109",
+      "title": "Hanaori-san wa Tensei Shite mo Kenka ga Shitai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hanaori-san-still-wants-to-fight-in-the-next-life1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hanazakari-no-kimitachi-e-906",
+      "title": "Hanazakari no Kimitachi e",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hana-kimi.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hanazakari-no-kimitachi-e-dublado-1110",
+      "title": "Hanazakari no Kimitachi e (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hana-kimi1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "happy-sugar-life-438",
+      "title": "Happy Sugar Life",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/happy-sugar-life.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hataraku-maou-sama-179",
+      "title": "Hataraku Maou-sama!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hataraku-maou-sama.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hataraku-saibou-black-tv-1043",
+      "title": "Hataraku Saibou Black (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/cells-at-work-code-black1.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hazurewaku-no-joutai-ijou-skill-de-saikyou-ni-natta-ore-ga-subete-wo-juurin-suru-made-548",
+      "title": "Hazurewaku no Joutai Ijou Skill de Saikyou ni Natta Ore ga Subete wo Juurin suru made",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/failure-frame-i-became-the-strongest-and-annihilated-everything-with-low-level-spells_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "helck-437",
+      "title": "Helck",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/helck.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hell-mode-yarikomizuki-no-gamer-wa-hai-settei-no-isekai-de-musou-suru-1044",
+      "title": "Hell Mode: Yarikomizuki no Gamer wa Hai Settei no Isekai de Musou suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hell-mode-the-hardcore-gamer-dominates-in-another-world-with-garbage-balancing.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hell-s-paradise-911",
+      "title": "Hell's Paradise",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hell-s-paradise_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hell-s-paradise-dublado-288",
+      "title": "Hell's Paradise (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hell-s-paradise.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hellsing-878",
+      "title": "Hellsing",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hellsing.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hellsing-dublado-881",
+      "title": "Hellsing (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hellsing_1.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "heroine-seijo-iie-all-works-maid-desu-hokori-1061",
+      "title": "Heroine? Seijo? Iie, All Works Maid desu (Hokori)!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/heroine-saint-no-i-m-an-all-works-maid-and-proud-of-it.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "high-school-dxd-1006",
+      "title": "High School DxD",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/high-school-dxd.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "highschool-of-the-dead-340",
+      "title": "Highschool of the Dead",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/highschool-of-the-dead.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hikaru-ga-shinda-natsu-742",
+      "title": "Hikaru ga Shinda Natsu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/o-verao-em-que-hikaru-morreu.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hikuidori-ushuu-boro-tobi-gumi-968",
+      "title": "Hikuidori: Ushuu Boro Tobi-gumi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/oedo-fire-slayer-the-legend-of-phoenix.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hime-sama-goumon-no-jikan-desu-457",
+      "title": "Hime-sama Goumon no Jikan desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tis-time-for-torture-princess.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "himekishi-wa-barbaroi-no-yome-978",
+      "title": "Himekishi wa Barbaroi no Yome",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-warrior-princess-and-the-barbaric-king.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "himouto-umaru-chan-508",
+      "title": "Himouto! Umaru-chan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/himouto-umaru-chan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hitoribocchi-no-isekai-kouryaku-571",
+      "title": "Hitoribocchi no Isekai Kouryaku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/loner-life-in-another-world.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hokuto-no-ken-2026-1010",
+      "title": "Hokuto no Ken (2026)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fist-of-the-north-star-hokuto-no-ken.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "honey-lemon-soda-631",
+      "title": "Honey Lemon Soda",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/honey-lemon-soda.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "horimiya-1151",
+      "title": "Horimiya",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/horimiya.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "horimiya-dublado-1153",
+      "title": "Horimiya (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/horimiya1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "horimiya-piece-324",
+      "title": "Horimiya: Piece",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/horimiya-piece.webp",
+      "genres": [
+        "Shōnen"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "horimiya-piece-dublado-920",
+      "title": "Horimiya: Piece (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/horimiya-the-missing-pieces.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "hoshifuru-oukoku-no-nina-594",
+      "title": "Hoshifuru Oukoku no Nina",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nina-the-starry-bride.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hotaru-no-yomeiri-1194",
+      "title": "Hotaru no Yomeiri",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/firefly-wedding.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "hotaru-no-yomeiri-dublado-1197",
+      "title": "Hotaru no Yomeiri (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/firefly-wedding1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "houseki-no-kuni-1053",
+      "title": "Houseki no Kuni",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/houseki-no-kuni.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "hunter-x-hunter-dublado-910",
+      "title": "Hunter x Hunter (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hunter-x-hunter_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "hyouka-1202",
+      "title": "Hyouka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hyouka.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ichijouma-mankitsugurashi-982",
+      "title": "Ichijouma Mankitsugurashi!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ichijouma-mankitsugurashi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ijiranaide-nagatoro-san-251",
+      "title": "Ijiranaide Nagatoro-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ijiranaide-nagatoro-san_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ijiranaide-nagatoro-san-dublado-1028",
+      "title": "Ijiranaide, Nagatoro-san (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/don-t-toy-with-me-miss-nagatoro.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ikoku-nikki-947",
+      "title": "Ikoku Nikki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/journal-with-witch.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "initial-d-first-stage-blu-ray-630",
+      "title": "Initial D First Stage (Blu-Ray)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/initial-d.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "interspecies-reviewers-528",
+      "title": "Interspecies Reviewers",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/interspecies-reviewers_2.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "inuyasha-dublado-521",
+      "title": "InuYasha (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/inuyasha.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "invencivel-dublado-416",
+      "title": "Invencivel (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/invencivel-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "irozuku-sekai-no-ashita-kara-1155",
+      "title": "Irozuku Sekai no Ashita kara",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/iroduku-o-mundo-em-cores.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "isekai-maou-to-shoukan-shoujo-no-dorei-majutsu-373",
+      "title": "Isekai Maou to Shoukan Shoujo no Dorei Majutsu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/isekai-maou-to-shoukan-shoujo-no-dorei-majutsu.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "isekai-meikyuu-de-harem-wo-sem-censura-176",
+      "title": "Isekai Meikyuu de Harem wo (Sem censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/isekai-meikyuu-de-harem-wo-sem-censura.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "isekai-mokushiroku-mynoghra-hametsu-no-bunmei-de-hajimeru-sekai-seifuku-1182",
+      "title": "Isekai Mokushiroku Mynoghra: Hametsu no Bunmei de Hajimeru Sekai Seifuku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/apocalypse-bringer-mynoghra-world-conquest-starts-with-the-civilization-of-ruin.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "isekai-nonbiri-nouka-403",
+      "title": "Isekai Nonbiri Nouka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/isekai-nonbiri-nouka.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "isekai-shikkaku-545",
+      "title": "Isekai Shikkaku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/no-longer-allowed-in-another-world.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "isekai-shoukan-wa-nidome-desu-279",
+      "title": "Isekai Shoukan wa Nidome desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/isekai-shoukan-wa-nidome-desu.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "isshun-de-chiryou-shiteita-noni-yakutatazu-to-tsuihou-sareta-tensai-chiyushi-yami-healer-toshite-tanoshiku-ikiru-dublado-865",
+      "title": "Isshun de Chiryou shiteita noni Yakutatazu to Tsuihou sareta Tensai Chiyushi, Yami Healer toshite Tanoshiku Ikiru (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/isshun-de-chiryou-shiteita-noni-yakutatazu-to-tsuihou-sareta-tensai-chiyushi-yami-healer-toshite-tanoshiku-ikiru-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "itazura-na-kiss-dublado-932",
+      "title": "Itazura na Kiss (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/itazura-na-kiss-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "iwamoto-senpai-no-suisen-1075",
+      "title": "Iwamoto-senpai no Suisen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/recommendations-from-iwamoto-senpai.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "izure-saikyou-no-renkinjutsushi-622",
+      "title": "Izure Saikyou no Renkinjutsushi?",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/possibly-the-greatest-alchemist-of-all-time.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "izure-saikyou-no-renkinjutsushi-dublado-834",
+      "title": "Izure Saikyou no Renkinjutsushi? (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/izure-saikyou-no-renkinjutsushi-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "jibaku-shounen-hanako-kun-641",
+      "title": "Jibaku Shounen Hanako-kun",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hanako-kun-e-os-misterios-do-colegio-kamome.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "jibaku-shounen-hanako-kun-dublado-608",
+      "title": "Jibaku Shounen Hanako-kun (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hanako-kun-e-os-misterios-do-colegio-kamone.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "jidou-hanbaiki-ni-umarekawatta-ore-wa-meikyuu-wo-samayou-407",
+      "title": "Jidou Hanbaiki ni Umarekawatta Ore wa Meikyuu wo Samayou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/reencarnado-numa-maquina-de-vendas-agora-exploro-a-masmorra.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "jishou-akuyaku-reijou-na-konyakusha-no-kansatsu-kiroku-996",
+      "title": "Jishou Akuyaku Reijou na Konyakusha no Kansatsu Kiroku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/an-observation-log-of-my-fianc-e-who-calls-herself-a-villainess.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "jojo-s-bizarre-adventure-538",
+      "title": "JoJo's Bizarre Adventure",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jojo-s-bizarre-adventure.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "jojo-s-bizarre-adventure-dublado-860",
+      "title": "JoJo's Bizarre Adventure (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jojo-s-bizarre-adventure_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "jormungand-972",
+      "title": "Jormungand",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jormungand.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "jujutsu-kaisen-329",
+      "title": "Jujutsu Kaisen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jujutsu-kaisen.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "jujutsu-kaisen-dublado-754",
+      "title": "Jujutsu Kaisen (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jujutsu-kaisen_1.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "juuou-mujin-dandivine-1212",
+      "title": "Juuou Mujin Dandivine",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dandivine.webp",
+      "genres": [
+        "Mecha"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "k-on-961",
+      "title": "K-ON!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/k-on.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kabushikigaisha-magi-lumiere-731",
+      "title": "Kabushikigaisha Magi-Lumière",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/magilumiere-companhia-das-garotas-magicas.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kage-no-jitsuryokusha-ni-naritakute-397",
+      "title": "Kage no Jitsuryokusha ni Naritakute!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kage-no-jitsuryokusha-ni-naritakute.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kagurabachi-1029",
+      "title": "Kagurabachi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kagurabachi.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen-dublado-896",
+      "title": "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaifuku-jutsushi-no-yarinaoshi-sem-censura-257",
+      "title": "Kaifuku Jutsushi No Yarinaoshi (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaifuku-jutsushi-no-yarinaoshi.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaiju-no-8-491",
+      "title": "Kaiju No. 8",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaiju-no-8.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaiju-no-8-dublado-496",
+      "title": "Kaiju No. 8 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaiju-no-8-dublado.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kakegurui-171",
+      "title": "Kakegurui",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kakegurui.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kakuriyo-no-yadomeshi-794",
+      "title": "Kakuriyo no Yadomeshi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kakuriyo-bed-breakfast-for-spirits.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kakushite-makina-san-670",
+      "title": "Kakushite! Makina-san!!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kakushite-makina-san.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaminaki-sekai-no-kamisama-katsudou-573",
+      "title": "Kaminaki Sekai no Kamisama Katsudou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kamikatsu-atividades-divinas-em-um-mundo-sem-deuses_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kamisama-hajimemashita-dublado-771",
+      "title": "Kamisama Hajimemashita (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kamisama-hajimemashita-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kanan-sama-wa-akumade-choroi-997",
+      "title": "Kanan-sama wa Akumade Choroi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mistress-kanan-is-devilishly-easy.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kanchigai-no-atelier-meister-730",
+      "title": "Kanchigai no Atelier Meister",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-unaware-atelier-meister_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kanchigai-no-atelier-meister-dublado-729",
+      "title": "Kanchigai no Atelier Meister (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kanchigai-no-atelier-meister-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kanojo-no-tomodachi-1213",
+      "title": "Kanojo no Tomodachi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-girlfriend-s-friend.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kanojo-okarishimasu-177",
+      "title": "Kanojo, Okarishimasu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kanojo-okarishimasu.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kanpekisugite-kawaige-ga-nai-to-konyaku-haki-sareta-seijo-wa-ringoku-ni-urareru-661",
+      "title": "Kanpekisugite Kawaige ga Nai to Konyaku Haki sareta Seijo wa Ringoku ni Urareru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-too-perfect-saint-tossed-aside-by-my-fiance-and-sold-to-another-kingdom.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kao-ni-denai-kashiwada-san-to-kao-ni-deru-oota-kun-840",
+      "title": "Kao ni Denai Kashiwada-san to Kao ni Deru Oota-kun",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/inexpressive-kashiwada-and-expressive-oota.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaoru-hana-wa-rin-to-saku-750",
+      "title": "Kaoru Hana wa Rin to Saku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaoru-hana-wa-rin-to-saku.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kaoru-hana-wa-rin-to-saku-dublado-772",
+      "title": "Kaoru Hana wa Rin to Saku (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-fragrant-flower-blooms-with-dignitys-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "karasu-wa-aruji-wo-erabanai-488",
+      "title": "Karasu wa Aruji wo Erabanai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yatagarasu-the-raven-does-not-choose-its-master.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kashita-maryoku-wa-revo-barai-de-kyousei-choushuu-1186",
+      "title": "Kashita Maryoku wa ~Revo Barai~ de Kyousei Choushuu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/magic-repo-man-dumped-by-my-party-i-ll-cash-in-with-a-cute-support-fairy-to-become-the-strongest.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "katainaka-no-ossan-kensei-ni-naru-669",
+      "title": "Katainaka no Ossan, Kensei ni Naru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/de-caipira-a-mestre-espadachim.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "katekyo-hitman-reborn-723",
+      "title": "Katekyo Hitman Reborn!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/reborn.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kawaii-dake-ja-nai-shikimori-san-558",
+      "title": "Kawaii dake ja Nai Shikimori-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shikimori-s-not-just-a-cutie.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kawaii-dake-ja-nai-shikimori-san-dublado-871",
+      "title": "Kawaii dake ja Nai Shikimori-san (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kawaii-dake-ja-nai-shikimori-san-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kaya-chan-wa-kowakunai-914",
+      "title": "Kaya-chan wa Kowakunai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaya-chan-wa-kowakunai.webp",
+      "genres": [
+        "Sobrenatural"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kekkon-suru-tte-hontou-desu-ka-576",
+      "title": "Kekkon suru tte, Hontou desu ka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/365-days-to-the-wedding.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kekkon-yubiwa-monogatari-825",
+      "title": "Kekkon Yubiwa Monogatari",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tales-of-wedding-rings_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kekkon-yubiwa-monogatari-dublado-495",
+      "title": "Kekkon Yubiwa Monogatari (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tales-of-wedding-rings.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kenka-dokugaku-522",
+      "title": "KENKA DOKUGAKU",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/viral-hit.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kidou-senshi-gundam-gquuuuuux-733",
+      "title": "Kidou Senshi Gundam: GQuuuuuuX",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mobile-suit-gundam-gquuuuuux.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kikansha-no-mahou-wa-tokubetsu-desu-1214",
+      "title": "Kikansha no Mahou wa Tokubetsu desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-returner-s-magic-should-be-special.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kill-la-kill-595",
+      "title": "Kill la Kill",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kill-la-kill.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "killing-bites-1048",
+      "title": "Killing Bites",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/killing-bites1.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kimi-ga-shinu-made-koi-wo-shitai-1083",
+      "title": "Kimi ga Shinu made Koi wo Shitai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-want-to-love-you-till-your-dying-day.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kimi-no-koto-ga-daidaidaidaidaisuki-na-100-nin-no-kanojo-1016",
+      "title": "Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/100-namoradas-que-te-amam-muuuuuito.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kimi-no-koto-ga-daidaidaidaidaisuki-na-100-nin-no-kanojo-dublado-1058",
+      "title": "Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/100-namoradas-que-te-amam-muuuuuito1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kimi-to-koete-koi-ni-naru-831",
+      "title": "Kimi to Koete Koi ni Naru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/with-you-our-love-will-make-it-through.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kimi-to-koete-koi-ni-naru-dublado-868",
+      "title": "Kimi to Koete Koi ni Naru (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/with-you-our-love-will-make-it-through_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kimi-wa-meido-sama-607",
+      "title": "Kimi wa Meido-sama.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/you-are-ms-servant.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kirei-ni-shitemoraemasu-ka-895",
+      "title": "Kirei ni Shitemoraemasu ka",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kirei-ni-shitemoraemasu-ka.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kiss-x-sis-tv-541",
+      "title": "Kiss x Sis (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kiss-x-sis.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kizetsu-yuusha-to-ansatsu-hime-741",
+      "title": "Kizetsu Yuusha to Ansatsu Hime",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-shy-hero-and-the-assassin-princesses.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kizoku-tensei-megumareta-umare-kara-saikyou-no-chikara-wo-eru-907",
+      "title": "Kizoku Tensei: Megumareta Umare kara Saikyou no Chikara wo Eru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/noble-reincarnation-born-blessed-so-i-ll-obtain-ultimate-power.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "koko-wa-ore-ni-makasete-saki-ni-ike-to-itte-kara-10-nen-ga-tattara-densetsu-ni-natteita-1073",
+      "title": "Koko wa Ore ni Makasete Saki ni Ike to Itte kara 10-nen ga Tattara Densetsu ni Natteita.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-became-a-legend-after-my-10-year-long-last-stand.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "komi-san-wa-comyushou-desu-dublado-1025",
+      "title": "Komi-san wa, Comyushou desu. (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/komi-can-t-communicate.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kono-sekai-wa-fukanzen-sugiru-540",
+      "title": "Kono Sekai wa Fukanzen Sugiru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kono-sekai-wa-fukanzen-sugiru.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kono-subarashii-sekai-ni-shukufuku-o-dublado-294",
+      "title": "Kono Subarashii Sekai ni Shukufuku o! (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kono-subarashii-sekai-ni-shukufuku-o.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kono-yuusha-169",
+      "title": "Kono Yuusha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kono-yuusha.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "koori-no-jouheki-1179",
+      "title": "Koori no Jouheki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/parede-de-gelo.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "koori-no-jouheki-dublado-1207",
+      "title": "Koori no Jouheki (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/parede-de-gelo1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kore-kaite-shine-1071",
+      "title": "Kore Kaite Shine",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/draw-this-then-die.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "koukaku-kidoutai-2026-1082",
+      "title": "Koukaku Kidoutai (2026)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-ghost-in-the-shell.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "koukaku-kidoutai-2026-dublado-1102",
+      "title": "Koukaku Kidoutai 2026 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-ghost-in-the-shell1.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "koutetsujou-no-kabaneri-546",
+      "title": "Koutetsujou no Kabaneri",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/os-kabanes-da-estacao-de-ferro.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kujima-utaeba-ie-hororo-983",
+      "title": "Kujima Utaeba Ie Hororo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kujima-why-sing-when-you-can-warble.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kuma-kuma-kuma-bear-1185",
+      "title": "Kuma Kuma Kuma Bear",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kuma-kuma-kuma-bear.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kumo-desu-ga-nani-ka-dublado-764",
+      "title": "Kumo Desu ga, Nani ka? (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/so-i-m-a-spider-so-what.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kuroiwa-medaka-ni-watashi-no-kawaii-ga-tsuujinai-633",
+      "title": "Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kuroiwa-medaka-ni-watashi-no-kawaii-ga-tsuujinai.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kuroko-no-basket-876",
+      "title": "Kuroko no Basket",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kuroko-s-basketball.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kuromukuro-1143",
+      "title": "Kuromukuro",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kuromukuro.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kuromukuro-dublado-1145",
+      "title": "Kuromukuro (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kuromukuro1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "kusuriya-no-hitorigoto-787",
+      "title": "Kusuriya no Hitorigoto",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/diarios-de-uma-apotecaria.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "kusuriya-no-hitorigoto-dublado-791",
+      "title": "Kusuriya no Hitorigoto (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/diarios-de-uma-apotecaria_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "kyoukai-no-kanata-724",
+      "title": "kyoukai no kanata",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/beyond-the-boundary.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "lazarus-672",
+      "title": "Lazarus",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/lazarus.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "lazarus-dublado-679",
+      "title": "Lazarus (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/lazarus_1.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "leadale-no-daichi-nite-833",
+      "title": "Leadale no Daichi nite",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/leadale-no-daichi-nite.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "leadale-no-daichi-nite-dublado-846",
+      "title": "Leadale no Daichi nite (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/leadale-no-daichi-nite-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "let-s-play-793",
+      "title": "Let's Play",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/let-s-play.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "let-s-play-dublado-851",
+      "title": "Let's Play (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/let-s-play_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "level-1-dakedo-unique-skill-de-saikyou-desu-dublado-1027",
+      "title": "Level 1 dakedo Unique Skill de Saikyou desu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/minha-habilidade-nica-me-deixa-invenc-vel-no-n-vel-1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "little-witch-academia-tv-dublado-1055",
+      "title": "Little Witch Academia TV (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/little-witch-academia.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "lord-of-mysteries-734",
+      "title": "Lord of Mysteries",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/lord-of-mysteries.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "lord-of-mysteries-dublado-753",
+      "title": "Lord of Mysteries (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/lord-of-mysteries-dublado.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "lucky-star-924",
+      "title": "Lucky☆Star",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/lucky-star.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "lv999-no-murabito-1062",
+      "title": "Lv999 no Murabito",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-villager-of-level-999.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "made-in-abyss-1159",
+      "title": "Made in Abyss",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/made-in-abyss.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "magi-sinbad-no-bouken-tv-1034",
+      "title": "Magi: Sinbad no Bouken (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/magi-as-aventuras-de-sinbad.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "magi-sinbad-no-bouken-ova-1035",
+      "title": "Magi: Sinbad no Bouken OVA",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/magi-as-aventuras-de-sinbad1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "magical-explorer-1177",
+      "title": "Magical Explorer",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/magical-explorer.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mahou-shoujo-madoka-magica-1206",
+      "title": "Mahou Shoujo Madoka☆Magica",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/puella-magi-madoka-magica.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mahoutsukai-no-yakusoku-632",
+      "title": "Mahoutsukai no Yakusoku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/promise-of-wizard.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mahoutsukai-no-yome-617",
+      "title": "Mahoutsukai no Yome",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-ancient-magus-bride.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mahoutsukai-no-yome-dublado-820",
+      "title": "Mahoutsukai no Yome (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mahoutsukai-no-yome-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "mairimashita-iruma-kun-1024",
+      "title": "Mairimashita! Iruma-kun",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/welcome-to-demon-school-iruma-kun.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "majo-to-yajuu-465",
+      "title": "Majo to Yajuu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-witch-and-the-beast.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "make-heroine-ga-oosugiru-560",
+      "title": "Make Heroine ga Oosugiru!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/makeine-too-many-losing-heroines.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mamonogurai-no-boukensha-ore-dake-mamono-wo-kuratte-tsuyoku-naru-1101",
+      "title": "Mamonogurai no Boukensha Ore dake Mamono wo Kuratte Tsuyoku Naru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/monster-eater.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mao-970",
+      "title": "Mao",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mao.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "maou-2099-618",
+      "title": "Maou 2099",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/demon-lord-2099.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "maou-gakuin-no-futekigousha-shijou-saikyou-no-maou-no-shiso-dublado-941",
+      "title": "Maou Gakuin no Futekigousha Shijou Saikyou no Maou no Shiso (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/maou-gakuin-no-futekigousha-shijou-saikyou-no-maou-no-shiso-dublado.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "maou-gakuin-no-futekigousha-shijou-saikyou-no-maou-no-shiso-408",
+      "title": "Maou Gakuin no Futekigousha: Shijou Saikyou no Maou no Shiso",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-misfit-of-demon-king-academy.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "maou-gun-saikyou-no-majutsushi-wa-ningen-datta-536",
+      "title": "Maou Gun Saikyou no Majutsushi wa Ningen datta",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-strongest-magician-in-the-demon-lord-s-army-was-a-human.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "maou-sama-retry-572",
+      "title": "Maou-sama, Retry!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/demon-lord-retry_3.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "marriagetoxin-984",
+      "title": "MARRIAGETOXIN",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/marriagetoxin.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "marriagetoxin-dublado-999",
+      "title": "MARRIAGETOXIN (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/marriagetoxin1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mashle-magia-e-m-sculos-460",
+      "title": "Mashle: Magia e Músculos",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mashle-magia-e-musculos.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mato-seihei-no-slave-927",
+      "title": "Mato Seihei no Slave",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mato-seihei-no-slave.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mattaku-saikin-no-tantei-to-kitara-737",
+      "title": "Mattaku Saikin no Tantei to Kitara",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/detectives-these-days-are-crazy.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mayonaka-punch-535",
+      "title": "Mayonaka Punch",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mayonaka-punch.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "medaka-box-509",
+      "title": "Medaka Box",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/medaka-box.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "meikyuu-black-company-dublado-948",
+      "title": "Meikyuu Black Company (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/meikyuu-black-company-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "meitou-isekai-no-yu-kaitakuki-sem-censura-449",
+      "title": "Meitou “Isekai no Yu” Kaitakuki (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/fontes-termais-de-outro-mundo-diarios-de-um-entusiasta-de-termas-que-foi-transportado-para-um-paraiso_1.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mekakucity-actors-925",
+      "title": "Mekakucity Actors",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mekakucity-actors.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "meru-the-succubus-dublado-931",
+      "title": "Meru the Succubus (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/meru-the-succubus-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "metallic-rouge-469",
+      "title": "Metallic Rouge",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/metallic-rouge.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mieruko-chan-476",
+      "title": "Mieruko-chan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mieruko-chan.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mieruko-chan-dublado-477",
+      "title": "Mieruko-chan (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mieruko-chan-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "mignon-sem-censura-779",
+      "title": "Mignon (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mignon-sem-censura.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mikata-ga-yowasugite-hojo-mahou-ni-tesshiteita-kyuutei-mahoushi-829",
+      "title": "Mikata ga Yowasugite Hojo Mahou ni Tesshiteita Kyuutei Mahoushi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-banished-court-magician-aims-to-become-the-strongest.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mirai-nikki-193",
+      "title": "Mirai Nikki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mirai-nikki.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mizu-zokusei-no-mahou-tsukai-768",
+      "title": "Mizu Zokusei no Mahou Tsukai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-water-magician.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mob-psycho-100-943",
+      "title": "Mob Psycho 100",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mob-psycho-100.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mob-psycho-100-dublado-944",
+      "title": "Mob Psycho 100 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mob-psycho-100-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "moetan-1141",
+      "title": "Moetan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/moetan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mofa-gongzhu-de-xiao-fannao-786",
+      "title": "Mofa Gongzhu de Xiao Fannao",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-fated-magical-princess-who-made-me-a-princess.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "monster-blu-ray-958",
+      "title": "Monster (Blu-ray)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/monster-blu-ray.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mori-no-kuma-san-toumin-chuu-sem-censura-1089",
+      "title": "Mori no Kuma-san, Toumin-chuu. (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mori-no-kuma-san-toumin-chuu.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mugen-gacha-817",
+      "title": "Mugen Gacha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mugen-gacha.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "murai-no-koi-565",
+      "title": "Murai no Koi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/murai-in-love.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "musaigen-no-phantom-world-682",
+      "title": "Musaigen no Phantom World",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/myriad-colors-phantom-world.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mushoku-no-eiyuu-betsu-ni-skill-nanka-iranakatta-n-da-ga-778",
+      "title": "Mushoku no Eiyuu: Betsu ni Skill Nanka Iranakatta n da ga",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/betsu-ni-skill-nanka-iranakattan-da-ga.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "mushoku-tensei-isekai-ittara-honki-dasu-331",
+      "title": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mushoku-tensei-isekai-ittara-honki-dasu.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "mushoku-tensei-isekai-ittara-honki-dasu-dublado-1096",
+      "title": "Mushoku Tensei: Isekai Ittara Honki Dasu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/mushoku-tensei-jobless-reincarnation.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "my-clueless-first-friend-299",
+      "title": "My Clueless First Friend",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-clueless-first-friend.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "my-hero-academia-vigilantes-dublado-684",
+      "title": "My Hero Academia: Vigilantes (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-hero-academia-vigilantes.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "na-nare-hana-nare-539",
+      "title": "Na Nare Hana Nare",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/na-nare-hana-nare.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nageki-no-bourei-wa-intai-shitai-828",
+      "title": "Nageki no Bourei wa Intai shitai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/let-this-grieving-soul-retire.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nanatsu-no-maken-ga-shihai-suru-328",
+      "title": "Nanatsu no Maken ga Shihai suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nanatsu-no-maken-ga-shihai-suru.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nanatsu-no-taizai-dublado-1111",
+      "title": "Nanatsu no Taizai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-seven-deadly-sins.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "naruto-dublado-1130",
+      "title": "Naruto (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/naruto.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "naruto-shippuden-dublado-550",
+      "title": "Naruto Shippuden (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/naruto-shippuden.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "naze-boku-no-sekai-wo-daremo-oboeteinai-no-ka-561",
+      "title": "Naze Boku no Sekai wo Daremo Oboeteinai no ka?",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/why-does-nobody-remember-me-in-this-world.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nazo-no-kanojo-x-530",
+      "title": "Nazo no Kanojo X",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nazo-no-kanojo-x.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "necronomico-no-cosmic-horror-show-767",
+      "title": "Necronomico no Cosmic Horror Show",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/necronomico-no-cosmic-horror-show.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "negaposi-angler-612",
+      "title": "NegaPosi Angler",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/negative-positive-angler.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "neko-to-ryuu-1059",
+      "title": "Neko to Ryuu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-cat-and-the-dragon.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "neon-genesis-evangelion-866",
+      "title": "Neon Genesis Evangelion",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/neon-genesis-evangelion_2.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "neon-genesis-evangelion-dublado-651",
+      "title": "Neon Genesis Evangelion (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/neon-genesis-evangelion_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "nhk-ni-youkoso-1026",
+      "title": "NHK ni Youkoso!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/welcome-to-the-n-h-k.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nier-automata-ver1-1a-515",
+      "title": "NieR:Automata Ver1.1a",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nier-automata-ver1-1a.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nijusseiki-denki-mokuroku-eureka-evrika-1084",
+      "title": "Nijusseiki Denki Mokuroku: Eureka Evrika",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-luz-do-futuro.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nijusseiki-denki-mokuroku-eureka-evrika-dublado-1098",
+      "title": "Nijusseiki Denki Mokuroku: Eureka Evrika (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-luz-do-futuro1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ninja-kamui-458",
+      "title": "Ninja Kamui",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ninja-kamui.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ninja-kamui-dublado-505",
+      "title": "Ninja Kamui (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ninja-kamui-dublado.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ninja-to-gokudou-804",
+      "title": "Ninja to Gokudou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ninja-vs-gokudo.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ninja-to-koroshiya-no-futarigurashi-675",
+      "title": "Ninja to Koroshiya no Futarigurashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-ninja-and-an-assassin-under-one-roof.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ninja-vs-gokudo-dublado-806",
+      "title": "Ninja vs. Gokudo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ninja-vs-gokudo_1.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "nippon-sangoku-993",
+      "title": "Nippon Sangoku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nippon-sangoku-a-guerra-das-tr-s-nac-es.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nippon-sangoku-dublado-998",
+      "title": "NIPPON SANGOKU (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nippon-sangoku-a-guerra-das-tr-s-nac-es1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "nisekoi-775",
+      "title": "Nisekoi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nisekoi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "noragami-dublado-1116",
+      "title": "Noragami (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/noragami.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nukitashi-the-animation-sem-censura-763",
+      "title": "Nukitashi the Animation (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nukitashi-the-animation.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "nukitashi-the-animation-18-dublado-1057",
+      "title": "Nukitashi the Animation +18 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nukitashi-the-animation-18-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nukitashi-the-animation-especial-18-995",
+      "title": "Nukitashi the Animation Especial (+18)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nukitashi-the-animation-especial-18.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nyaight-of-the-living-cat-798",
+      "title": "Nyaight of the Living Cat",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nyaight-of-the-living-cat.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "nyaight-of-the-living-cat-dublado-799",
+      "title": "Nyaight of the Living Cat (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/nyaight-of-the-living-cat_1.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "o-mundo-maravilhosamente-estranho-de-gumball-809",
+      "title": "O Mundo Maravilhosamente Estranho de Gumball",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/o-mundo-maravilhosamente-estranho-de-gumball.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "o-segredo-al-m-do-jardim-dublado-359",
+      "title": "O Segredo Além do Jardim (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/o-segredo-alem-do-jardim.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "okusama-ga-seitokaichou-955",
+      "title": "Okusama ga Seitokaichou!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-wife-is-the-student-council-president.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "one-piece-708",
+      "title": "One Piece",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-piece_7.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "one-piece-dublado-760",
+      "title": "One Piece (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-piece-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "one-piece-gyojin-tou-hen-611",
+      "title": "One Piece: Gyojin Tou-hen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-piece-gyojin-tou-hen.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "one-piece-heroines-1087",
+      "title": "One Piece: Heroines",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-piece-heroines.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "one-punch-man-178",
+      "title": "One Punch Man",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-punch-man.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "one-punch-man-dublado-759",
+      "title": "One Punch Man (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/one-punch-man-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "one-room-hiatari-futsuu-tenshi-tsuki-494",
+      "title": "One Room, Hiatari Futsuu, Tenshi-tsuki.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/studio-apartment-good-lighting-angel-included.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "oni-no-hanayome-1078",
+      "title": "Oni no Hanayome",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-ogre-s-bride.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "oniichan-wa-oshimai-1209",
+      "title": "Oniichan wa Oshimai!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/onimai-i-m-now-your-sister.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ore-twintails-ni-narimasu-1008",
+      "title": "Ore Twintails ni Narimasu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ore-twin-tail-ni-narimasu.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "osananajimi-to-wa-love-comedy-ni-naranai-916",
+      "title": "Osananajimi to wa Love Comedy ni Naranai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/you-can-t-be-in-a-rom-com-with-your-childhood-friends.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "oshi-no-ko-277",
+      "title": "Oshi no Ko",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/oshi-no-ko.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "oshi-no-ko-dublado-1103",
+      "title": "OSHI NO KO (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/oshi-no-ko1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "otome-game-sekai-wa-mob-ni-kibishii-sekai-desu-1002",
+      "title": "Otome Game Sekai wa Mob ni Kibishii Sekai desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/trapped-in-a-dating-sim-the-world-of-otome-games-is-tough-for-mobs.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "otome-game-sekai-wa-mob-ni-kibishii-sekai-desu-dublado-1117",
+      "title": "Otome Game Sekai wa Mob ni Kibishii Sekai desu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/trapped-in-a-dating-sim-the-world-of-otome-games-is-tough-for-mobs1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "otome-kaijuu-caram-liser-1067",
+      "title": "Otome Kaijuu Caraméliser",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaiju-girl-caramelise.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "otome-kaijuu-caram-liser-dublado-1104",
+      "title": "Otome Kaijuu Caraméliser (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/kaiju-girl-caramelise1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "otonari-no-tenshi-sama-ni-itsunomanika-dame-ningen-ni-sareteita-ken-1039",
+      "title": "Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/meu-anjo-de-vizinha-me-mima-demais.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "overflow-dublado-481",
+      "title": "Overflow (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/overflow-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "overgeared-1162",
+      "title": "Overgeared",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/overgeared.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "overgeared-dublado-1168",
+      "title": "Overgeared (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/overgeared1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "overlord-175",
+      "title": "Overlord",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/overlord_2.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "owari-no-seraph-1052",
+      "title": "Owari No Seraph",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/seraph-of-the-end.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "owari-no-seraph-dublado-1054",
+      "title": "Owari no Seraph (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/seraph-of-the-end1.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "panty-stocking-with-garterbelt-921",
+      "title": "Panty & Stocking With Garterbelt",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/panty-stocking-with-garterbelt.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "parasyte-the-maxim-dublado-485",
+      "title": "Parasyte: The Maxim (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/parasyte-the-maxim.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "party-kara-tsuihou-sareta-sono-chiyushi-jitsu-wa-saikyou-ni-tsuki-606",
+      "title": "Party kara Tsuihou sareta Sono Chiyushi, Jitsu wa Saikyou ni Tsuki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-healer-who-was-banished-from-his-party-is-in-fact-the-strongest.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "peter-grill-to-kenja-no-jikan-656",
+      "title": "Peter Grill to Kenja no Jikan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/peter-grill-to-kenja-no-jikan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "plastic-memories-1192",
+      "title": "Plastic Memories",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/plastic-memories.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "pok-mon-dublado-1127",
+      "title": "Pokémon (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/pok-mon.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ponkotsu-fuukiin-to-skirt-take-ga-futekisetsu-na-jk-no-hanashi-980",
+      "title": "Ponkotsu Fuukiin to Skirt Take ga Futekisetsu na JK no Hanashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-klutzy-class-monitor-and-the-girl-with-the-short-skirt.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "prism-rondo-dublado-1001",
+      "title": "Prism Rondo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/pelo-prisma-do-amor.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "prison-school-463",
+      "title": "Prison School",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/prison-school.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "psyren-1200",
+      "title": "Psyren",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/psyren.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ragna-crimson-928",
+      "title": "Ragna Crimson",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ragna-crimson.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "raise-wa-tanin-ga-ii-577",
+      "title": "Raise wa Tanin ga Ii",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yakuza-fiance-raise-wa-tanin-ga-ii.webp",
+      "genres": [
+        "Crime"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "rakudai-kenja-no-gakuin-musou-nidome-no-tensei-s-rank-cheat-majutsushi-boukenroku-1063",
+      "title": "Rakudai Kenja no Gakuin Musou: Nidome no Tensei, S-Rank Cheat Majutsushi Boukenroku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/from-overshadowed-to-overpowered-second-reincarnation-of-a-talentless-sage.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "rakudai-kishi-no-cavalry-874",
+      "title": "Rakudai Kishi No Cavalry",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/rakudai-kishi-no-cavalry.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ranking-of-kings-dublado-1106",
+      "title": "Ranking of Kings (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ranking-of-kings.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "ranma-1-2-1989-dublado-603",
+      "title": "Ranma 1/2 1989 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ranma.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ranma-2024-dublado-602",
+      "title": "Ranma ½ - 2024 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ranma1-2.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "re-monster-478",
+      "title": "Re:Monster",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/re-monster.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "re-monster-dublado-480",
+      "title": "Re:Monster (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/re-monster-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "re-zero-kara-hajimeru-isekai-seikatsu-728",
+      "title": "Re:Zero kara Hajimeru Isekai Seikatsu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/re-zero-starting-life-in-another-world.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "re-zero-kara-hajimeru-isekai-seikatsu-dublado-989",
+      "title": "Re:Zero kara Hajimeru Isekai Seikatsu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/re-zero-kara-hajimeru-isekai-seikatsu-dublado.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "record-of-ragnarok-869",
+      "title": "Record of Ragnarok",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/record-of-ragnarok_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "record-of-ragnarok-dublado-870",
+      "title": "Record of Ragnarok (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/record-of-ragnarok-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "reiwa-no-dara-san-1066",
+      "title": "Reiwa no Dara-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/dara-san-of-the-reiwa-era.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "relife-1150",
+      "title": "ReLIFE",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/relife.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "rising-impact-879",
+      "title": "Rising Impact",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-promessa-do-golfe.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "romelia-senki-1174",
+      "title": "Romelia Senki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/romelia-war-chronicle.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "rooster-fighter-950",
+      "title": "Rooster Fighter",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/rooster-fighter.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "rooster-fighter-dublado-952",
+      "title": "Rooster Fighter (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/rooster-fighter-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "rosario-to-vampire-900",
+      "title": "Rosario to Vampire",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/rosario-to-vampire.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "saijo-no-osewa-1080",
+      "title": "Saijo no Osewa",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/rich-girl-caretaker-i-m-secretly-the-caregiver-of-the-most-popular-girl-in-this-rich-kid-school.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "saiki-kusuo-no-psi-nan-886",
+      "title": "Saiki Kusuo no Psi-nan",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/saiki-kusuo-no-nan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "saikyou-no-shienshoku-wajutsushi-de-aru-ore-wa-sekai-saikyou-clan-wo-shitagaeru-615",
+      "title": "Saikyou no Shienshoku “Wajutsushi” de Aru Ore wa Sekai Saikyou Clan wo Shitagaeru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/saikyou-no-shienshoku-wajutsushi-de-aru-ore-wa-sekai-saikyou-clan-wo-shitagaeru.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "saikyou-no-shokugyou-wa-yuusha-969",
+      "title": "Saikyou no Shokugyou wa Yuusha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-strongest-job-is-apparently-not-a-hero-or-a-sage-but-an-appraiser-provisional.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "saikyou-onmyouji-no-isekai-tenseiki-1037",
+      "title": "Saikyou Onmyouji no Isekai Tenseiki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-reincarnation-of-the-strongest-exorcist-in-another-world.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "saikyou-tank-no-meikyuu-kouryaku-tairyoku-9999-no-rare-skill-mochi-tank-464",
+      "title": "Saikyou Tank no Meikyuu Kouryaku: Tairyoku 9999 no Rare Skill-mochi Tank",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-strongest-tank-s-labyrinth-raids-a-tank-with-a-rare-9999-resistance-skill-got-kicked-from-the-hero-s-party.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "sakamoto-days-623",
+      "title": "SAKAMOTO DAYS",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sakamoto-days.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "sakamoto-days-dublado-628",
+      "title": "Sakamoto Days (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sakamoto-days_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "salaryman-ga-isekai-ni-ittara-shitennou-ni-natta-hanashi-629",
+      "title": "Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/salaryman-ga-isekai-ni-ittara-shitennou-ni-natta-hanashi.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "samurai-champloo-dublado-1120",
+      "title": "Samurai Champloo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/samurai-champloo.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sanda-816",
+      "title": "SANDA",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sanda.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sanda-dublado-800",
+      "title": "SANDA (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sanda-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sasaki-to-miyano-dublado-1000",
+      "title": "Sasaki to Miyano (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sasaki-and-miyano.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sawaranaide-kotesashi-kun-sem-censura-818",
+      "title": "Sawaranaide Kotesashi-kun (Sem Censura)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/hands-off-sawaranaide-kotesashi-kun.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sayonara-lara-1088",
+      "title": "Sayonara Lara",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/goodbye-lara.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "seihantai-na-kimi-to-boku-905",
+      "title": "Seihantai na Kimi to Boku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/you-and-i-are-polar-opposites.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "seihantai-na-kimi-to-boku-dublado-919",
+      "title": "Seihantai na Kimi to Boku (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/seihantai-na-kimi-to-boku-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "seijo-no-maryoku-wa-bannou-desu-880",
+      "title": "Seijo no Maryoku wa Bannou Desu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/seijo-no-maryoku-wa-bannou-desu.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "seijo-no-maryoku-wa-bannou-desu-dublado-883",
+      "title": "Seijo no Maryoku wa Bannou Desu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-saint-s-magic-power-is-omnipotent.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "seishun-buta-yarou-wa-bunny-girl-senpai-no-yume-wo-minai-506",
+      "title": "Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/seishun-buta-yarou-series.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "seitokai-ni-mo-ana-wa-aru-1198",
+      "title": "Seitokai ni mo Ana wa Aru!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/even-the-student-council-has-its-holes.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sekai-saikou-no-ansatsusha-isekai-kizoku-ni-tensei-suru-835",
+      "title": "Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sekai-saikou-no-ansatsusha-isekai-kizoku-ni-tensei-suru.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "sekai-saikyou-no-kouei-meikyuukoku-no-shinjin-tansakusha-1085",
+      "title": "Sekai Saikyou no Kouei: Meikyuukoku no Shinjin Tansakusha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-world-s-strongest-rearguard.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sentai-daishikkaku-620",
+      "title": "Sentai Daishikkaku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/go-go-loser-ranger.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "sentenced-to-be-a-hero-dublado-892",
+      "title": "Sentenced to Be a Hero (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sentenced-to-be-a-hero-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sentouin-hakenshimasu-455",
+      "title": "Sentouin, Hakenshimasu!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sentouin-hakenshimasu.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "serial-experiments-lain-dublado-1011",
+      "title": "Serial Experiments Lain (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/serial-experiments-lain.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "shadows-house-1046",
+      "title": "SHADOWS HOUSE",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shadows-house.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "shadows-house-dublado-1049",
+      "title": "Shadows House (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shadows-house1.webp",
+      "genres": [
+        "Mistério"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "shangri-la-frontier-390",
+      "title": "Shangri-La Frontier",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shangri-la-frontier_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shigatsu-wa-kimi-no-uso-938",
+      "title": "Shigatsu Wa Kimi No Uso",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/your-lie-in-april.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai-967",
+      "title": "Shimoneta to Iu Gainen ga Sonzai Shinai Taikutsu na Sekai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shimoneta-a-boring-world-where-the-concept-of-dirty-jokes-doesn-t-exist_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shin-samurai-den-yaiba-781",
+      "title": "Shin Samurai-den Yaiba",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yaiba-samurai-legend.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shinmai-maou-no-testament-637",
+      "title": "Shinmai Maou no Testament",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-testament-of-sister-new-devil.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shiotaiou-no-satou-san-ga-ore-ni-dake-amai-1196",
+      "title": "Shiotaiou no Satou-san ga Ore ni dake Amai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-cold-sato-san-is-only-sweet-to-me.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "shiunji-ke-no-kodomotachi-717",
+      "title": "Shiunji-ke no Kodomotachi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-shiunji-family-children.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shokugeki-no-souma-1033",
+      "title": "Shokugeki No Souma",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/food-wars-shokugeki-no-soma.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shoujo-ramune-841",
+      "title": "Shoujo Ramune",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shoujo-ramune.webp",
+      "genres": [
+        "Harém"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "shoujo-shuumatsu-ryokou-1003",
+      "title": "Shoujo Shuumatsu Ryokou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shoujo-shuumatsu-ryokou.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shoushimin-series-569",
+      "title": "Shoushimin Series",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/shoshimin-how-to-become-ordinary.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "shunkashuutou-daikousha-haru-no-mai-1017",
+      "title": "Shunkashuutou Daikousha: Haru no Mai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/agents-of-the-four-seasons-dance-of-spring.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "shunkashuutou-daikousha-haru-no-mai-dublado-1019",
+      "title": "Shunkashuutou Daikousha: Haru no Mai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/agents-of-the-four-seasons-dance-of-spring1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "shuumatsu-touring-827",
+      "title": "Shuumatsu Touring",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/touring-after-the-apocalypse.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "snowball-earth-960",
+      "title": "Snowball Earth",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/snowball-earth.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "snowball-earth-dublado-1005",
+      "title": "Snowball Earth (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/snowball-earth1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sokushi-cheat-ga-saikyou-sugite-isekai-no-yatsura-ga-marude-aite-ni-naranai-n-desu-ga-1036",
+      "title": "Sokushi Cheat ga Saikyou sugite, Isekai no Yatsura ga Marude Aite ni Naranai n desu ga.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sokushi-cheat-ga-saikyou-sugite-isekai-no-yatsura-ga-marude-aite-ni-naranai-n-desu-ga.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "solo-leveling-461",
+      "title": "Solo Leveling",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/solo-leveling.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "solo-leveling-dublado-475",
+      "title": "Solo Leveling (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/solo-leveling-dublado_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sono-bisque-doll-wa-koi-wo-suru-542",
+      "title": "Sono Bisque Doll wa Koi wo Suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-dress-up-darling.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sono-bisque-doll-wa-koi-wo-suru-dublado-904",
+      "title": "Sono Bisque Doll wa Koi wo Suru (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sono-bisque-doll-wa-koi-wo-suru-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sora-wa-akai-kawa-no-hotori-1118",
+      "title": "Sora wa Akai Kawa no Hotori",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/red-river.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "soul-eater-dublado-713",
+      "title": "Soul Eater (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/soul-eater.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sousou-no-frieren-500",
+      "title": "Sousou no Frieren",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/frieren-e-a-jornada-para-o-alem.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "sousou-no-frieren-dublado-502",
+      "title": "Sousou no Frieren (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sousou-no-frieren-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sozai-saishuka-no-isekai-ryokouki-788",
+      "title": "Sozai Saishuka no Isekai Ryokouki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-gatherer-s-adventure-in-isekai.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "space-cobra-tv-936",
+      "title": "Space Cobra (TV)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/space-cobra-tv.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "spy-x-family-170",
+      "title": "Spy x Family",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/spy-x-family_1.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "spy-x-family-dublado-710",
+      "title": "SPY x FAMILY (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/spy-x-family_2.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "steins-gate-716",
+      "title": "Steins;Gate",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/steins-gate.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "steins-gate-0-1184",
+      "title": "Steins;Gate 0",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/steins-gate-0.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "super-cubo-769",
+      "title": "Super Cubo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/super-cubo.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "super-cubo-dublado-770",
+      "title": "Super Cubo (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/super-cubo-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "super-no-ura-de-yani-suu-futari-1040",
+      "title": "Super no Ura de Yani Suu Futari",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/smoking-behind-the-supermarket-with-you.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "super-no-ura-de-yani-suu-futari-dublado-1137",
+      "title": "Super no Ura de Yani Suu Futari (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/smoking-behind-the-supermarket-with-you1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "super-onze-dublado-1170",
+      "title": "Super Onze (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/super-onze.webp",
+      "genres": [
+        "Shōnen"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "sword-art-online-dublado-864",
+      "title": "Sword Art Online (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/sword-art-online-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "taimadou-gakuen-35-shiken-shoutai-1121",
+      "title": "Taimadou Gakuen 35 Shiken Shoutai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/anti-magic-academy-the-35th-test-platoon.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "taiyou-yori-mo-mabushii-hoshi-795",
+      "title": "Taiyou yori mo Mabushii Hoshi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/uma-estrela-mais-radiante-que-o-sol.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "takopii-no-genzai-749",
+      "title": "Takopii no Genzai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/takopi-s-original-sin.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tamon-kun-ima-docchi-893",
+      "title": "Tamon-kun Ima Docchi!?",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tamon-s-b-side.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tank-chair-1201",
+      "title": "TANK CHAIR",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tank-chair.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tantei-wa-mou-shindeiru-dublado-1216",
+      "title": "Tantei wa Mou, Shindeiru. (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-detective-is-already-dead.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tate-no-yuusha-no-nariagari-766",
+      "title": "Tate no Yuusha no Nariagari",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tate-no-yuusha-no-nariagari.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tate-no-yuusha-no-nariagari-dublado-191",
+      "title": "Tate no Yuusha no Nariagari (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tate-no-yuusha-no-nariagari-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tatsuki-fujimoto-17-26-857",
+      "title": "Tatsuki Fujimoto 17-26",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tatsuki-fujimoto-17-26.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tatsuki-fujimoto-17-26-dublado-858",
+      "title": "Tatsuki Fujimoto 17-26 (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tatsuki-fujimoto-17-26-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "tengen-toppa-gurren-lagann-596",
+      "title": "Tengen Toppa Gurren Lagann",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/gurren-lagann.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tengoku-daimakyou-570",
+      "title": "Tengoku Daimakyou",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tengoku-daimakyo-ilusao-celestial.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tenku-shinpan-sem-sa-da-dublado-971",
+      "title": "Tenku Shinpan - Sem Saída (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tenku-shinpan-sem-sa-da.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "tenmaku-no-jaadugar-1077",
+      "title": "Tenmaku no Jaadugar",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jaadugar-a-witch-in-mongolia.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tenmaku-no-jaadugar-dublado-1138",
+      "title": "Tenmaku no Jaadugar (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/jaadugar-a-witch-in-mongolia1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tensei-akujo-no-kuro-rekishi-808",
+      "title": "Tensei Akujo no Kuro Rekishi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tensei-akujo-no-kuro-rekishi.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tensei-goblin-dakedo-shitsumon-aru-1183",
+      "title": "Tensei Goblin dakedo Shitsumon Aru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/so-what-s-wrong-with-getting-reborn-as-a-goblin.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tensei-shita-daiseijo-wa-seijo-de-aru-koto-wo-hitakakusu-1167",
+      "title": "Tensei shita Daiseijo wa, Seijo de Aru Koto wo Hitakakusu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-tale-of-the-secret-saint.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tensei-shitara-dainana-ouji-756",
+      "title": "Tensei shitara Dainana Ouji",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-was-reincarnated-as-the-7th-prince-so-i-can-take-my-time-perfecting-my-magical-ability.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tensei-shitara-ken-deshita-962",
+      "title": "Tensei shitara Ken Deshita",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tensei-shitara-ken-deshita.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tensei-shitara-slime-datta-ken-466",
+      "title": "Tensei Shitara Slime Datta Ken",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/that-time-i-got-reincarnated-as-a-slime.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tensei-shitara-slime-datta-ken-dublado-722",
+      "title": "Tensei shitara Slime Datta Ken (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tensei-shitara-slime-datta-ken-dublado.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "teogonia-715",
+      "title": "Teogonia",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/teogonia.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tetsunabe-no-jan-1086",
+      "title": "Tetsunabe no Jan!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/iron-wok-jan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "texhnolyze-988",
+      "title": "Texhnolyze",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/texhnolyze.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-beginning-after-the-end-665",
+      "title": "The Beginning After the End",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-beginning-after-the-ends.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-beginning-after-the-end-dublado-1021",
+      "title": "The Beginning After the End (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-beginning-after-the-end1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "the-case-study-of-vanitas-dublado-956",
+      "title": "The Case Study of Vanitas (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-case-study-of-vanitas-dublado.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "the-fable-493",
+      "title": "The Fable",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-fable.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-fable-dublado-776",
+      "title": "The Fable (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-fable_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-midnight-gospel-428",
+      "title": "The Midnight Gospel",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-midnight-gospel.webp",
+      "genres": [
+        "Animação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-new-gate-489",
+      "title": "THE NEW GATE",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-new-gate.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "the-quintessential-quintuplets-532",
+      "title": "The Quintessential Quintuplets",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-quintessential-quintuplets.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "to-be-hero-x-736",
+      "title": "TO BE HERO X",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/to-be-hero-xx.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "to-be-hero-x-dublado-735",
+      "title": "TO BE HERO X (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/to-be-hero-x-dublado.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "to-love-ru-1204",
+      "title": "To LOVE-Ru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/to-love-ru.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "toaru-anbu-no-item-1187",
+      "title": "Toaru Anbu no ITEM",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-certain-dark-item.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "toaru-majutsu-no-index-1023",
+      "title": "Toaru Majutsu no Index",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/a-certain-magical-index1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tokidoki-bosotto-russia-go-de-dereru-tonari-no-alya-san-553",
+      "title": "Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/alya-sometimes-hides-her-feelings-in-russian.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tokidoki-bosotto-russia-go-de-dereru-tonari-no-alya-san-dublado-567",
+      "title": "Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/alya-sometimes-hides-her-feelings-in-russian_1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tokyo-ghoul-dublado-482",
+      "title": "Tokyo Ghoul (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tokyo-ghoul-dublado.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "tokyo-revengers-1166",
+      "title": "Tokyo Revengers",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tokyo-revengers1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tokyo-revengers-dublado-1169",
+      "title": "Tokyo Revengers (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tokyo-revengers2.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "tomb-raider-king-1094",
+      "title": "Tomb Raider King",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tomb-raider-king.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tomb-raider-king-dublado-1122",
+      "title": "Tomb Raider King (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tomb-raider-king2.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tomo-chan-wa-onnanoko-dublado-1119",
+      "title": "Tomo-chan wa Onnanoko! (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tomo-chan-is-a-girl.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tonari-no-youkai-san-492",
+      "title": "Tonari no Youkai-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tonari-no-yokai-san.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tondemo-skill-de-isekai-hourou-meshi-803",
+      "title": "Tondemo Skill de Isekai Hourou Meshi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tondemo-skill-de-isekai-hourou-meshi.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tougen-anki-746",
+      "title": "Tougen Anki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tougen-anki.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tougen-anki-dublado-748",
+      "title": "Tougen Anki (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tougen-anki-dublado.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "towa-no-yugure-821",
+      "title": "Towa no Yugure",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/towa-no-yugure.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "trigun-dublado-933",
+      "title": "Trigun (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/trigun-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "trigun-stampede-dublado-985",
+      "title": "TRIGUN STAMPEDE (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/trigun-stampede.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "trillion-game-613",
+      "title": "Trillion Game",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/trillion-game.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tsue-to-tsurugi-no-wistoria-1007",
+      "title": "Tsue to Tsurugi no Wistoria",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wistoria-wand-and-sword.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tsue-to-tsurugi-no-wistoria-dublado-1009",
+      "title": "Tsue to Tsurugi no Wistoria (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wistoria-wand-and-sword1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "tsuihou-sareta-tensei-juukishi-wa-game-chishiki-de-musou-suru-1068",
+      "title": "Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-exiled-heavy-knight-knows-how-to-game-the-system.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "tsuki-ga-michibiku-isekai-douchuu-450",
+      "title": "Tsuki ga Michibiku Isekai Douchuu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/tsukimichi-moonlit-fantasy.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tsuyokute-new-saga-757",
+      "title": "Tsuyokute New Saga",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/new-saga.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "tsuyokute-new-saga-dublado-761",
+      "title": "Tsuyokute New Saga (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/new-saga_1.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "ubel-blatt-738",
+      "title": "Ubel Blatt",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ubel-blatt.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "ubel-blatt-dublado-739",
+      "title": "Ubel Blatt (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/ubel-blatt-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "uchi-no-otouto-domo-ga-sumimasen-1072",
+      "title": "Uchi no Otouto-domo ga Sumimasen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/please-excuse-my-younger-brothers.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "uma-musume-pretty-derby-882",
+      "title": "Uma Musume Pretty Derby",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/uma-musume-pretty-derby.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "umineko-no-naku-koro-ni-939",
+      "title": "Umineko no Naku Koro ni",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/umineko-when-they-cry.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "undead-unluck-dublado-1014",
+      "title": "Undead Unluck (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/undead-unluck.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "uramichi-oniisan-dublado-888",
+      "title": "Uramichi Oniisan (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/uramichi-oniisan.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "uzumaki-dublado-649",
+      "title": "Uzumaki (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/uzumaki-dublado.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "vanquished-queens-1157",
+      "title": "Vanquished Queens",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/queen-s-blade-vanquished-queens.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "vertex-force-1175",
+      "title": "Vertex Force",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/vertex-force.webp",
+      "genres": [
+        "Fantasia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "vigilante-boku-no-hero-academia-illegals-685",
+      "title": "Vigilante: Boku no Hero Academia Illegals",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-hero-academia-vigilantes_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "vinland-saga-249",
+      "title": "Vinland Saga",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/vinland-saga.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "vinland-saga-dublado-543",
+      "title": "Vinland Saga (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/vinland-saga_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "violet-evergarden-dublado-487",
+      "title": "Violet Evergarden (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/violet-evergarden-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "wakfu-dublado-503",
+      "title": "Wakfu (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wakfu.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "wandance-807",
+      "title": "Wandance",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wandance.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "wandance-dublado-856",
+      "title": "Wandance (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wandance-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "watari-kun-no-xx-ga-houkai-sunzen-1178",
+      "title": "Watari-kun no xx ga Houkai Sunzen",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/watari-kun-s-is-about-to-collapse.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "watashi-ga-koibito-ni-nareru-wake-nai-jan-muri-muri-muri-ja-nakatta-1144",
+      "title": "Watashi ga Koibito ni Nareru Wake Nai jan, Muri Muri! (※Muri ja Nakatta!?)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/um-amor-imposs-vel-ou-n-o.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "watashi-ga-motenai-no-wa-dou-kangaetemo-244",
+      "title": "Watashi ga Motenai no wa Dou Kangaetemo",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/watashi-ga-motenai-no-wa-dou-kangaetemo.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "watashi-wo-tabetai-hitodenashi-812",
+      "title": "Watashi wo Tabetai, Hitodenashi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/watashi-wo-tabetai-hitodenashi.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "wind-breaker-674",
+      "title": "Wind Breaker",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wind-breaker.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "wind-breaker-dublado-711",
+      "title": "WIND BREAKER (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wind-breaker_1.webp",
+      "genres": [
+        "Ação"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "witch-hat-atelier-975",
+      "title": "Witch Hat Atelier",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/witch-hat-atelier.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "witch-hat-atelier-dublado-979",
+      "title": "Witch Hat Atelier (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/witch-hat-atelier_1.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "witch-watch-854",
+      "title": "WITCH WATCH",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/witch-watch.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "wonder-egg-priority-554",
+      "title": "Wonder Egg Priority",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/wonder-egg-priority.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yagate-kimi-ni-naru-654",
+      "title": "Yagate Kimi Ni Naru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yagate-kimi-ni-naru.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yahari-ore-no-seishun-love-comedy-wa-machigatteiru-1158",
+      "title": "Yahari Ore no Seishun Love Comedy wa Machigatteiru.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/my-teen-romantic-comedy-snafu.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yamada-kun-to-lv999-no-koi-wo-suru-1090",
+      "title": "Yamada-kun to Lv999 no Koi wo Suru",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/minha-hist-ria-de-amor-com-yamada-kun-n-vel-999.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yani-neko-1041",
+      "title": "Yani Neko",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chainsmoker-cat.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yani-neko-dublado-1097",
+      "title": "Yani Neko (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/chainsmoker-cat1.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yano-kun-no-futsuu-no-hibi-790",
+      "title": "Yano-kun no Futsuu no Hibi",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yano-kun-s-ordinary-days.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yarichin-bitch-bu-414",
+      "title": "Yarichin Bitch-bu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yarichin-bitch-bu.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yasei-no-last-boss-ga-arawareta-780",
+      "title": "Yasei no Last Boss ga Arawareta!",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yasei-no-last-boss-ga-arawareta.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yofukashi-no-uta-451",
+      "title": "Yofukashi no Uta",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yofukashi-no-uta.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yomi-no-tsugai-964",
+      "title": "Yomi no Tsugai",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yomi-no-tsugai.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yomi-no-tsugai-dublado-965",
+      "title": "Yomi no Tsugai (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yomi-no-tsugai-dublado.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yosuga-no-sora-516",
+      "title": "Yosuga no Sora",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yosuga-no-sora.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "youjo-senki-1079",
+      "title": "Youjo Senki",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/saga-of-tanya-the-evil.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "youjo-senki-dublado-190",
+      "title": "Youjo Senki (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/youjo-senki-dublado.webp",
+      "genres": [
+        "Guerra"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-472",
+      "title": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/classroom-of-the-elite.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-dublado-1128",
+      "title": "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/classroom-of-the-elite1.webp",
+      "genres": [
+        "Suspense"
+      ],
+      "audio": "dub",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "your-forma-662",
+      "title": "Your Forma",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/your-forma.webp",
+      "genres": [
+        "Sci-Fi"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yowayowa-sensei-977",
+      "title": "Yowayowa Sensei",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yowayowa-sensei.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yumemiru-danshi-wa-genjitsushugisha-1134",
+      "title": "Yumemiru Danshi wa Genjitsushugisha",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yumemiru-danshi-wa-genjitsushugisha.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "yuragi-sou-no-yuuna-san-664",
+      "title": "Yuragi-sou no Yuuna-san",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yuuna-and-the-haunted-hot-springs.webp",
+      "genres": [
+        "Comédia"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "yuusha-kei-ni-shosu-choubatsu-yuusha-9004-tai-keimu-kiroku-891",
+      "title": "Yuusha-kei ni Shosu: Choubatsu Yuusha 9004-tai Keimu Kiroku",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/yuusha-kei-ni-shosu-choubatsu-yuusha-9004-tai-keimu-kiroku.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    },
+    {
+      "slug": "zenshuu-634",
+      "title": "Zenshuu.",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/zenshu.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "zenshuu-dublado-635",
+      "title": "Zenshuu. (Dublado)",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/zenshuu-dublado.webp",
+      "genres": [
+        "Drama"
+      ],
+      "audio": "dub",
+      "quality": "HD"
+    },
+    {
+      "slug": "zero-no-tsukaima-830",
+      "title": "Zero no Tsukaima",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/the-familiar-of-zero.webp",
+      "genres": [
+        "Aventura"
+      ],
+      "audio": "leg",
+      "quality": "HD"
+    },
+    {
+      "slug": "zombie-sagashitemasu-1181",
+      "title": "Zombie Sagashitemasu",
+      "posterUrl": "https://sushianimes.com.br/public/upload/cover/i-m-looking-for-a-zombie.webp",
+      "genres": [
+        "Terror"
+      ],
+      "audio": "leg",
+      "quality": "FULLHD"
+    }
+  ],
+  "updatedAt": "2026-12-18T11:24:58.385Z"
 }
