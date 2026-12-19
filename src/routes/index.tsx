@@ -5,6 +5,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { HomeFootball } from "@/components/sports/HomeFootball";
 import { HeroSection } from "@/components/catalog/HeroSection";
+import { RainyWeekend } from "@/components/catalog/RainyWeekend";
 import { MediaRow } from "@/components/catalog/MediaRow";
 import { SkeletonRow } from "@/components/catalog/SkeletonRow";
 import { ContinueWatchingRow } from "@/components/catalog/ContinueWatchingRow";
@@ -234,6 +235,7 @@ function HomePage() {
       </div>
 
       <div className="ydo-catalog">
+        <RainyWeekend items={items} savedIds={savedIds} onToggleSaved={toggleSaved}/>
         {friday13 && friday13Movies.length > 0 && !loading && (
           <section className="zf-friday13-collection" aria-label="Maratona Sexta-feira 13">
             <MediaRow title="Não olhe para trás."
