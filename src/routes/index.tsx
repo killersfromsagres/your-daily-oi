@@ -4,7 +4,6 @@ import { selectFriday13Movies } from "@/lib/friday13-edition";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { HomeFootball } from "@/components/sports/HomeFootball";
-import { MobileCatalogFilters } from "@/components/catalog/MobileCatalogFilters";
 import { HeroSection } from "@/components/catalog/HeroSection";
 import { MediaRow } from "@/components/catalog/MediaRow";
 import { SkeletonRow } from "@/components/catalog/SkeletonRow";
@@ -235,7 +234,6 @@ function HomePage() {
       </div>
 
       <div className="ydo-catalog">
-        <MobileCatalogFilters kind={null} home/>
         {friday13 && friday13Movies.length > 0 && !loading && (
           <section className="zf-friday13-collection" aria-label="Maratona Sexta-feira 13">
             <MediaRow title="Não olhe para trás."
