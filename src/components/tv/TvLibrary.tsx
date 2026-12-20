@@ -12,28 +12,38 @@ const LEADS:Record<TvLibraryType,string>={
   a:"Todo o catálogo de animes. Explore por gênero.",
 };
 const MAX_PAGES=10000;
+// Last visited catalog is retained in memory across detail navigation (bounded).
+type LibrarySnapshot={type:TvLibraryType;genre:string;page:number;items:TvLibraryTile[];genres:TvLibraryResult["genres"];total:number;pageCount:number};
+let lastLibrary:LibrarySnapshot|undefined;
 interface Props{
   type:TvLibraryType;
   onOpen:(item:Pick<TvLibraryTile,"id"|"type">)=>void;
 }
 export function TvLibrary({type,onOpen}:Props){
   const columns=useTvGridColumns("library");
-  const [genre,setGenre]=useState("Todos");
-  const [page,setPage]=useState(1);
-  const [items,setItems]=useState<TvLibraryTile[]>([]);
-  const [genres,setGenres]=useState<TvLibraryResult["genres"]>([]);
-  const [total,setTotal]=useState(0);
-  const [pageCount,setPageCount]=useState(1);
+  const cached=useRef(lastLibrary?.type===type?lastLibrary:undefined).current;
+  const [genre,setGenre]=useState(cached?.genre??"Todos");
+  const [page,setPage]=useState(cached?.page??1);
+  const [items,setItems]=useState<TvLibraryTile[]>(cached?.items??[]);
+  const [genres,setGenres]=useState<TvLibraryResult["genres"]>(cached?.genres??[]);
+  const [total,setTotal]=useState(cached?.total??0);
+  const [pageCount,setPageCount]=useState(cached?.pageCount??1);
   const [busy,setBusy]=useState(false);
+  const settledPage=useRef(cached?.page??0);
   const [error,setError]=useState("");
   const [retry,setRetry]=useState(0);
-  const requestedPage=useRef(1);
+  const requestedPage=useRef(cached?.page??1);
+  const skipInitial=useRef(!!cached);
   const loadMore=()=>{
     if(busy||error||page>=pageCount||page>=MAX_PAGES||requestedPage.current>page)return;
-    requestedPage.current=page+1;setPage(page+1);
+    requestedPage.current=page+1;setPage(n=>n+1);
   };
-  useEffect(()=>{setGenre("Todos");setPage(1);setItems([]);setGenres([]);setTotal(0);},[type]);
   useEffect(()=>{
+    if(!busy&&!error&&settledPage.current===page&&items.length&&items.length<=420)lastLibrary={type,genre,page,items,genres,total,pageCount};
+    else if(items.length>420&&lastLibrary?.type===type)lastLibrary=undefined;
+  },[type,genre,page,items,genres,total,pageCount,busy,error]);
+  useEffect(()=>{
+    if(skipInitial.current){skipInitial.current=false;return;}
     const controller=new AbortController();
     setBusy(true);setError("");
     const params=new URLSearchParams({tv:"library",type,genre,page:String(page)});
@@ -44,12 +54,15 @@ export function TvLibrary({type,onOpen}:Props){
         if(!Array.isArray(body.items)||!Array.isArray(body.genres)||
           body.type!==type)throw new Error("Catálogo incompatível");
         if(controller.signal.aborted)return;
+        settledPage.current=page;
         setGenres(body.genres);
         setTotal(body.total);
         setPageCount(body.pageCount);
-        setItems(old=>page===1?body.items:[
-          ...old,...body.items.filter(item=>!old.some(seen=>seen.type===item.type&&seen.id===item.id))
-        ]);
+        setItems(old=>{
+          if(page===1)return body.items;
+          const seen=new Set(old.map(item=>item.type+":"+item.id));
+          return [...old,...body.items.filter(item=>!seen.has(item.type+":"+item.id))];
+        });
       })
       .catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Falha ao carregar títulos")})
       .finally(()=>{if(!controller.signal.aborted)setBusy(false)});
@@ -57,7 +70,7 @@ export function TvLibrary({type,onOpen}:Props){
   },[type,genre,page,retry]);
   const changeGenre=(value:string)=>{
     if(genre===value)return;
-    requestedPage.current=1;setGenre(value);setPage(1);setItems([]);
+    lastLibrary=undefined;settledPage.current=0;requestedPage.current=1;setGenre(value);setPage(1);setItems([]);
   };
   return <section className="zf-tv-library" aria-label={"Catálogo completo de "+TITLES[type]}>
     <header className="zf-tv-library-head">
@@ -83,9 +96,7 @@ export function TvLibrary({type,onOpen}:Props){
         data-tv-left-target={index%columns===0?"nav-"+type:undefined}
         onFocus={()=>{if(index>=items.length-columns*2)loadMore();}}
         onClick={()=>onOpen(item)} aria-label={"Ver "+item.title}>
-        {item.posterUrl
-          ?<img src={item.posterUrl} loading="lazy" decoding="async" width={210} height={315} alt=""/>
-          :<span className="zf-tv-library-poster-fallback">{item.title.slice(0,2)}</span>}
+        <LibraryPoster item={item}/>
         <strong title={item.title}>{item.title}</strong>
         <small>{item.genres.slice(0,2).join(" · ")||TITLES[type]}</small>
       </button>)}
@@ -102,4 +113,11 @@ export function TvLibrary({type,onOpen}:Props){
     </button>}
     <footer className="zf-tv-library-footer">{items.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")} títulos</footer>
   </section>;
+}
+
+
+function LibraryPoster({item}:{item:TvLibraryTile}){
+  const [failed,setFailed]=useState(false);
+  const src=item.posterUrl.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)(?:original|w\d+)\//i,"$1w342/");
+  return src&&!failed?<img src={src} loading="lazy" decoding="async" width={210} height={315} alt="" onError={()=>setFailed(true)}/>:<span className="zf-tv-library-poster-fallback">{item.title.slice(0,2)}</span>;
 }

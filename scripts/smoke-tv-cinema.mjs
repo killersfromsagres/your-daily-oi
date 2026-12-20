@@ -1,0 +1,129 @@
+// Exercise the real compiled React TV UI with deterministic catalog/EPG fixtures.
+// No third-party streams are opened; this is a UI/D-pad regression test.
+import {spawn,spawnSync} from "node:child_process";
+import {existsSync,readFileSync,mkdtempSync,mkdirSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import assert from "node:assert/strict";
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cmd=["google-chrome","google-chrome-stable","chromium","chromium-browser"].find(x=>spawnSync("which",[x]).status===0);
+if(!cmd)throw Error("Chrome not installed");
+const BASE="http://127.0.0.1:4238";
+const worker=spawn("bunx",["wrangler@4","--cwd",".output","dev","--local","--ip","127.0.0.1","--port","4238"],{stdio:["ignore","pipe","pipe"]});
+let workerLog="",chrome,ws,seq=0;
+const pending=new Map();
+for(const s of [worker.stdout,worker.stderr])s.on("data",d=>workerLog=(workerLog+String(d)).slice(-4000));
+function call(method,params={}){
+ const id=++seq;return new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{pending.delete(id);reject(Error(method+" timed out"));},25000);
+  pending.set(id,{resolve,reject,timeout});ws.send(JSON.stringify({id,method,params}));
+ });
+}
+async function evaluate(expression){
+ const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+ if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails).slice(0,900));
+ return r.result?.value;
+}
+async function until(expr,description){
+ for(let n=0;n<100;n++){let v;try{v=await evaluate(expr)}catch{}if(v)return v;await wait(150)}
+ throw Error("Timed out: "+description+" | "+await evaluate("location.href+' | '+document.body.innerText.slice(0,500)"));
+}
+const byId=id=>'document.querySelector('+JSON.stringify('[data-tv-focus="'+id+'"]')+')';
+const focused=()=>evaluate('document.activeElement?.dataset?.tvFocus||""');
+async function focus(id){await until('!!'+byId(id),id);await evaluate(byId(id)+'.focus()');assert.equal(await focused(),id)}
+async function key(k){const codes={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Enter:13,Escape:27};const params={key:k,code:k,windowsVirtualKeyCode:codes[k]};await call("Input.dispatchKeyEvent",{type:"keyDown",...params});await call("Input.dispatchKeyEvent",{type:"keyUp",...params});await wait(100)}
+async function ring(id){
+ const info=await evaluate('(()=>{const el='+byId(id)+';const s=getComputedStyle(el);const r=el.getBoundingClientRect();return {active:document.activeElement===el,marked:el.dataset.tvFocused,outline:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,visible:r.width>0&&r.height>0,scroll:document.documentElement.scrollWidth,viewport:innerWidth}})()');
+ assert.equal(info.active,true,id);assert.equal(info.marked,"true",id);assert.equal(info.outline,"solid",id);assert.ok(info.width>=3,id+" focus ring "+JSON.stringify(info));assert.equal(info.color,"rgb(255, 255, 255)",id);assert.ok(info.visible&&info.scroll<=info.viewport+2,JSON.stringify(info));
+}
+async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
+const archive=JSON.parse(readFileSync("src/data/zang-backup/catalog.json","utf8")).fichas.split("\n").map(line=>line.split("\t"));
+const items=Object.fromEntries(["f","s","a"].map(type=>[type,archive.filter(x=>x[0]===type&&x[3]).slice(0,18).map(([t,title,id,poster,genres])=>({id,type:t,title,posterUrl:"https://image.tmdb.org/t/p/w342"+poster,overview:"Descubra este título e continue assistindo de onde parou.",genres:genres?.split(",")||[],year:2024,rating:7.8}))]));
+const hero=items.f.find(x=>x.title.includes("Constantine"))||items.f[0];
+const rows=Object.entries(items).map(([type,items])=>({id:type,title:type==="f"?"Filmes em destaque":type==="s"?"Séries em destaque":"Animes em destaque",type,items}));
+const fixture={items,rows,hero,heroes:[hero,...items.f.filter(x=>x!==hero).slice(0,7)]};
+function installFixture(data){
+ const native=window.fetch.bind(window);
+ window.fetch=async function(input,options){
+  const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url,location.href);
+  const send=body=>new Response(JSON.stringify(body),{headers:{"content-type":"application/json"}});
+  if(url.origin!==location.origin)return native(input,options);
+  if(url.pathname==="/api/catalogo"){
+   if(url.searchParams.get("tv")==="library"){
+    const type=url.searchParams.get("type")||"f";const list=data.items[type];const genre=url.searchParams.get("genre")||"Todos";
+    return send({type,genre,page:1,pageSize:42,total:list.length,pageCount:1,items:list,genres:[{name:"Ação",count:list.length}]});
+   }
+   if(url.searchParams.get("suggest")==="1")return send({items:data.items.f.slice(0,6)});
+   if(url.searchParams.get("tv")==="1"){await new Promise(resolve=>setTimeout(resolve,250));return send({rows:data.rows,hero:data.hero,heroes:data.heroes});}
+  }
+  if(url.pathname==="/api/tv/build")return send({version:"2.9.1"});
+  if(url.pathname==="/api/item"){
+   const item=Object.values(data.items).flat().find(i=>i.id===url.searchParams.get("id"))||data.hero;
+   return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.posterUrl,voteAverage:7.8,cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
+  }
+  if(url.pathname==="/api/episodios")return send([]);
+  if(url.pathname==="/api/canais")return send({categorias:["Notícias","Esportes"],canais:["Canal de notícias","Canal de esportes","Canal cultural","Canal educativo","Canal público","Canal regional"].map((nome,index)=>({id:"test-"+index,nome,categoria:index===1?"Esportes":"Notícias",fontes:[]}))});
+  if(url.pathname==="/api/epg/agora")return send([]);
+  if(url.pathname.startsWith("/api/jogos"))return send([]);
+  return native(input,options);
+ };
+}
+try{
+ let online=false;
+ for(let n=0;n<100;n++){if(worker.exitCode!==null)throw Error(workerLog);try{if((await fetch(BASE+"/tv-home",{signal:AbortSignal.timeout(1000)})).ok){online=true;break}}catch{}await wait(300)}
+ assert.ok(online,workerLog);
+ const profile=mkdtempSync(join(tmpdir(),"zf-cinema-chrome-"));
+ chrome=spawn(cmd,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--remote-allow-origins=*","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+ const portFile=join(profile,"DevToolsActivePort");for(let n=0;n<100&&!existsSync(portFile);n++)await wait(120);
+ const port=Number(readFileSync(portFile,"utf8").split("\n")[0]);const targets=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+ ws=new WebSocket(targets.find(x=>x.type==="page").webSocketDebuggerUrl);
+ ws.addEventListener("message",e=>{const r=JSON.parse(e.data),p=pending.get(r.id);if(!p)return;clearTimeout(p.timeout);pending.delete(r.id);r.error?p.reject(Error(JSON.stringify(r.error))):p.resolve(r.result)});
+ await new Promise(resolve=>ws.addEventListener("open",resolve,{once:true}));
+ await call("Page.enable");await call("Runtime.enable");
+ await call("Network.setUserAgentOverride",{userAgent:"Mozilla/5.0 (Linux; Android 12; Smart TV) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36 ZangFlixTV/2.9.1"});
+ await call("Page.addScriptToEvaluateOnNewDocument",{source:"("+installFixture.toString()+")("+JSON.stringify(fixture)+")"});
+ mkdirSync("artifacts",{recursive:true});
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
+  await call("Page.navigate",{url:BASE+"/tv-home"});
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && document.querySelector('[data-tv-ui=cinema-1]')","home ready");
+  await focus("nav-all");await ring("nav-all");await key("ArrowRight");await ring("hero-play");
+  const first="poster-f-"+items.f[0].id,second="poster-f-"+items.f[1].id;
+  await focus(first);await ring(first);await key("ArrowRight");await ring(second);
+  assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
+  await shot("home-"+width);
+  await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","movie detail");
+  await focus("detail-play");await ring("detail-play");await shot("detail-"+width);
+  await key("Escape");await until("location.pathname==='/tv-home' && !!"+byId(second),"back");
+  await until("document.activeElement?.dataset?.tvFocus==="+JSON.stringify(second),"restore last movie");
+  await ring(second);
+  await focus("nav-f");await key("Enter");await until("!!document.querySelector('.zf-tv-library-card')","library");
+  const catalog="library-poster-f-"+items.f[0].id;
+  await focus(catalog);await ring(catalog);await key("ArrowRight");await ring("library-poster-f-"+items.f[1].id);
+  await shot("library-"+width);
+  await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","library detail");
+  await key("Escape");await until("location.pathname==='/tv-home' && document.activeElement?.dataset?.tvFocus==="+JSON.stringify("library-poster-f-"+items.f[1].id),"restore catalog and item");
+  await focus("nav-s");await key("Enter");await until("!!"+byId("library-poster-s-"+items.s[0].id),"series");
+  await focus("library-poster-s-"+items.s[0].id);await key("Enter");
+  await until("!!"+byId("ep-1-1"),"episodes");await focus("ep-1-1");await ring("ep-1-1");await key("ArrowRight");await ring("ep-1-2");await shot("episodes-"+width);
+  await key("Escape");await until("location.pathname==='/tv-home'","return from episodes");
+  await focus("open-search");await key("Enter");await until("document.activeElement?.dataset?.tvFocus==='search-input'","search input");
+  await call("Input.insertText",{text:"teste"});await until("!!document.querySelector('.zf-search-tile')","search suggestions");
+  await key("ArrowDown");const searchFocus=await focused();assert.ok(searchFocus.startsWith("suggestion-"),searchFocus);await ring(searchFocus);await shot("search-"+width);
+  await key("Escape");await until("!!"+byId("nav-live"),"close search");
+  await focus("nav-live");await key("Enter");await until("!!"+byId("channel-test-0"),"live channels");
+  await focus("channel-test-0");await ring("channel-test-0");await shot("live-"+width);
+  await key("Escape");await until("location.pathname==='/tv-home'","home from live");
+  await focus("nav-all");await key("Enter");
+  await key("Escape");await until("!!"+byId("exit-cancel"),"exit modal");await focus("exit-cancel");await ring("exit-cancel");await key("ArrowRight");await ring("exit-confirm");await key("Escape");
+  await evaluate("sessionStorage.removeItem('zf-tv-home-section');sessionStorage.removeItem('zf-tv-focus:home')");
+  console.log("PASS",width,height,"home, movie, catalog restore, series, search, live, modal and focus rings");
+ }
+ // TV stylesheet must not affect ordinary web UI even after direct navigation.
+ await call("Network.setUserAgentOverride",{userAgent:"Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36"});
+ await call("Page.navigate",{url:BASE+"/"});
+ await until("document.readyState==='complete'","ordinary home");
+ assert.equal(await evaluate("!!document.querySelector('[data-tv-design=cinema]')"),false);
+}finally{
+ try{ws?.close()}catch{}try{chrome?.kill("SIGTERM")}catch{}try{worker.kill("SIGTERM")}catch{}
+}

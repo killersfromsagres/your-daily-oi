@@ -1,0 +1,37 @@
+name: Verify dedicated TV Cinema redesign
+on:
+  push:
+    branches: [main, 'verify/tv-cinema-*']
+    paths:
+      - 'src/routes/tv-*.tsx'
+      - 'src/routes/__root.tsx'
+      - 'src/lib/tv-*.ts'
+      - 'src/components/tv/TvLibrary.tsx'
+      - 'src/styles/tv-cinema*.css'
+      - 'tests/tv-cinema-design.test.ts'
+      - 'scripts/smoke-tv-cinema.mjs'
+      - '.github/workflows/verify-tv-cinema.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: TV navigation and isolation tests
+        run: bun test tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts
+      - name: Production build
+        run: bun run build
+      - name: Test real TV UI and remote navigation
+        run: bun scripts/smoke-tv-cinema.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-cinema-visuals
+          path: artifacts/tv-cinema-*.png
+          if-no-files-found: warn
+          retention-days: 7

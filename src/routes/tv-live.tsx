@@ -1,8 +1,9 @@
+import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
 import tvReferenceCss from "../styles/tv-reference.css?url";
 import tvArenaCss from "../styles/tv-arena.css?url";
 import type {GradeItemAgora} from "@/lib/epg";
-import {TV_APP_BUILD} from "@/lib/tv-build";
+import {TV_APP_BUILD,TV_UI_REVISION} from "@/lib/tv-build";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Maximize2, Minimize2, Pause, Play, RefreshCw, Search, Tv2, Volume2, VolumeX, X } from "lucide-react";
@@ -36,7 +37,7 @@ const BASE_CATEGORIES=["Todos","Favoritos","Recentes"];
 export const Route=createFileRoute("/tv-live")({
   component:TvLive,
   validateSearch:(search:Record<string,unknown>):{channel?:string;from?:"sports"|"home"}=>({...(typeof search["channel"]==="string"?{channel:search["channel"]}:{}),...(search["from"]==="sports"?{from:"sports" as const}:search["from"]==="home"?{from:"home" as const}:{})}),
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
 });
 function TvLive(){
   const navigate=useNavigate();
@@ -284,7 +285,7 @@ function TvLive(){
     return()=>document.removeEventListener("keydown",handler,true);
   },[activeId,cinema]);
 
-  return <main className={"zf-tenfoot zf-tenfoot-live zf-tv-reference-inner"+(!active?" zf-tv-live-guide":"")+(cinema?" is-tv-cinema":"")} ref={root} data-tv-exclusive="true" data-tv-build={TV_APP_BUILD}>
+  return <main className={"zf-tenfoot zf-tenfoot-live zf-tv-reference-inner"+(!active?" zf-tv-live-guide":"")+(cinema?" is-tv-cinema":"")} ref={root} data-tv-exclusive="true" data-tv-design="cinema" data-tv-ui={TV_UI_REVISION} data-tv-build={TV_APP_BUILD}>
     {!active ? <>
       <header className="zf-live-top" data-tv-row="live-nav">
         <button type="button" data-tv-focus="live-back" data-tv-start onClick={returnHome}><ArrowLeft size={20}/> {from==="sports"?"Voltar aos jogos":"Voltar"}</button>
@@ -375,3 +376,4 @@ function TvLive(){
       </section>}
   </main>;
 }
+

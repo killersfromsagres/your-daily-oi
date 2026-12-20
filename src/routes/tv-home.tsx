@@ -1,3 +1,4 @@
+import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
 import tvReferenceCss from "../styles/tv-reference.css?url";
 import tvArenaCss from "../styles/tv-arena.css?url";
@@ -10,13 +11,14 @@ import { useLiveSuggestions } from "@/components/search/useLiveSuggestions";
 import { TvAnimeFrameIcon } from "@/components/icons/TvAnimeFrameIcon";
 import { TvLibrary } from "@/components/tv/TvLibrary";
 import { getProgress, getSavedList, toggleSaved } from "@/lib/storage";
-import { useTvFocus, tvReadFocus } from "@/lib/tv-focus";
+import { useTvFocus } from "@/lib/tv-focus";
 import { remoteKey } from "@/lib/tv-remote";
-import {TV_APP_BUILD} from "@/lib/tv-build";
+import {TV_APP_BUILD,TV_UI_REVISION} from "@/lib/tv-build";
 import {tvHeroesFromResponse} from "@/lib/tv-hero-client";
 import type { WatchProgress } from "@/lib/types";
 import { tvHistory, tvPercent, tvTime, tvRememberSession } from "@/lib/tv-watch-history";
 import { Clock } from "lucide-react";
+import {useTvGridColumns} from "@/lib/tv-grid";
 
 type MediaType = "f" | "s" | "a";
 interface TvItem { id:string; type:MediaType; title:string; posterUrl:string; backdropUrl?:string; overview?:string; year?:number|null; rating?:number|null }
@@ -31,16 +33,28 @@ const mediaLabel:Record<MediaType,string> = {f:"FILME",s:"SÉRIE",a:"ANIME"};
 export const Route=createFileRoute("/tv-home")({
   component:TvHome,
   validateSearch:(search:Record<string,unknown>):{section?:"sports"}=>search["section"]==="sports"?{section:"sports"}:{},
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss}],meta:[{title:"ZANG FLIX TV — Descubra seu próximo filme"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss}],meta:[{title:"ZANG FLIX TV — Descubra seu próximo filme"}]})
 });
 
 function TvHome(){
   const navigate=useNavigate();
   const root=useRef<HTMLElement>(null);
   const searchInput=useRef<HTMLInputElement>(null);
+  const searchColumns=useTvGridColumns("search");
   const requestedExtraArtwork=useRef(false);
   const initialSection=Route.useSearch().section;
   const [section,setSection]=useState<Section>(initialSection||"all");
+  useEffect(()=>{
+    if(initialSection)return;
+    try{
+      const last=sessionStorage.getItem("zf-tv-home-section") as Section|null;
+      if(last&&["all","f","s","a","saved","recent","settings","help","sports"].includes(last))setSection(last);
+    }catch{}
+  },[]);
+  const selectSection=useCallback((value:Section)=>{setSection(value);try{sessionStorage.setItem("zf-tv-home-section",value)}catch{}},[]);
+  const searchOrigin=useRef<HTMLElement|null>(null);
+  const showSearch=()=>{searchOrigin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSearchOpen(true);};
+  const closeSearch=useCallback(()=>{setSearchOpen(false);setQuery("");requestAnimationFrame(()=>{const old=searchOrigin.current;const id=old?.dataset["tvFocus"]||"open-search";root.current?.querySelector<HTMLElement>('[data-tv-focus="'+id+'"]')?.focus({preventScroll:true});});},[]);
   useEffect(()=>{if(initialSection==="sports")setSection("sports");},[initialSection]);
   const [rows,setRows]=useState<TvRow[]>([]);
   const [hero,setHero]=useState<TvItem|null>(null);
@@ -72,12 +86,12 @@ function TvHome(){
   const {suggestions,status}=useLiveSuggestions(query,searchOpen);
   const onBack=useCallback(()=>{
     if(exitOpen){closeExit();return;}
-    if(searchOpen){setSearchOpen(false);setQuery("");requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-tv-focus="open-search"]')?.focus());}
-    else if(section!=="all")setSection("all");
+    if(searchOpen){closeSearch();}
+    else if(section!=="all")selectSection("all");
     else {previousExitFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setExitOpen(true);}
-  },[searchOpen,section,exitOpen,closeExit]);
+  },[searchOpen,section,exitOpen,closeExit,closeSearch,selectSection]);
   useTvFocus({route:"home",root,onBack});
-  useEffect(()=>{if(searchOpen)return;const frame=requestAnimationFrame(()=>{const active=document.activeElement;if(!active||!root.current?.contains(active)){root.current?.querySelector<HTMLElement>('[data-tv-focus="nav-'+section+'"]')?.focus({preventScroll:true});}});return()=>cancelAnimationFrame(frame);},[section,searchOpen]);
+
 
   useEffect(()=>{
     tvRememberSession();
@@ -142,22 +156,8 @@ function TvHome(){
     return()=>cancelAnimationFrame(frame);
   },[searchOpen]);
 
-  // Shelves render after the compact API returns. Restore the last movie
-  // selection only when the user has not started navigating somewhere else.
-  useEffect(()=>{
-    if(loading||searchOpen)return;
-    const id=tvReadFocus("home");
-    if(!id.startsWith("poster-")&&!id.startsWith("history-"))return;
-    const frame=requestAnimationFrame(()=>{
-      const element=[...root.current?.querySelectorAll<HTMLElement>("[data-tv-focus]")||[]]
-        .find(node=>node.dataset["tvFocus"]===id);
-      if(element)element.focus({preventScroll:true});
-    });
-    return()=>cancelAnimationFrame(frame);
-  },[loading,searchOpen]);
-
   const allItems=useMemo(()=>rows.flatMap(r=>r.items),[rows]);
-  const uniqueSaved=useMemo(()=>allItems.filter((item,i)=>saved.includes(item.id)&&allItems.findIndex(other=>other.id===item.id)===i).slice(0,20),[allItems,saved]);
+  const uniqueSaved=useMemo(()=>{const ids=new Set(saved);const seen=new Set<string>();return allItems.filter(item=>{if(!ids.has(item.id)||seen.has(item.id))return false;seen.add(item.id);return true;}).slice(0,20);},[allItems,saved]);
   const watching=useMemo(()=>tvHistory(progress),[progress]);
   const recent=useMemo(()=>tvHistory(progress,false),[progress]);
   const shelves=useMemo(()=>{
@@ -183,19 +183,19 @@ function TvHome(){
   useEffect(()=>{
     if(!rotate||searchOpen||exitOpen||section!=="all"||heroes.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>{
-      if(document.visibilityState!=="visible" || document.activeElement?.closest(".zf-immersive-hero"))return;
+      if(document.visibilityState!=="visible" || document.activeElement?.closest("[data-tv-focus]") && !document.activeElement?.closest(".zf-tv-sidemenu"))return;
       setHeroIndex(n=>(n+1)%heroes.length);
-    },6000);
+    },8500);
     return()=>window.clearInterval(timer);
   },[heroes,searchOpen,section,rotate,exitOpen]);
   useEffect(()=>{
-    if(heroes.length<2 || typeof Image==="undefined")return;
+    if(heroes.length<2 || typeof Image==="undefined"||!rotate||searchOpen||exitOpen||section!=="all"||document.visibilityState!=="visible")return;
     const next=heroes[(heroIndex+1)%heroes.length];
     if(!next?.backdropUrl)return;
     const image=new Image();
     image.decoding="async";
     image.src=next.backdropUrl; // one next banner, not a whole-image preload batch
-  },[heroes,heroIndex]);
+  },[heroes,heroIndex,rotate,section,searchOpen,exitOpen]);
   const searchKeys=(event:KeyboardEvent<HTMLInputElement>)=>{
     const key=remoteKey(event.nativeEvent);
     if(key==="Enter"||key==="Select"){
@@ -206,35 +206,35 @@ function TvHome(){
   };
   const spotlight=heroes[heroIndex]??hero??shelves[0]?.items[0]??null;
 
-  return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference"+(searchOpen?" zf-ref-search-open":"")} ref={root} data-tv-exclusive="true" data-tv-build={TV_APP_BUILD}>
+  return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference"+(searchOpen?" zf-ref-search-open":"")} ref={root} data-tv-exclusive="true" data-tv-design="cinema" data-tv-ui={TV_UI_REVISION} data-tv-build={TV_APP_BUILD}>
     {exitOpen&&<div className="zf-tv-exit-scrim"><section role="dialog" aria-modal="true" aria-labelledby="zf-exit-title" data-tv-modal="true" className="zf-tv-exit-dialog"><img src="/brand/zang-mark.webp?v=2" alt="" width={48} height={48}/><h2 id="zf-exit-title">Sair do Zangflix?</h2><p>Você poderá continuar assistindo de onde parou.</p><div data-tv-row="exit-actions"><button type="button" data-tv-focus="exit-cancel" data-tv-start onClick={closeExit}>Continuar assistindo</button><button type="button" data-tv-focus="exit-confirm" onClick={confirmExit}>Sair do aplicativo</button></div></section></div>}
     {!searchOpen ? <>
       <aside className="zf-tv-sidemenu" aria-label="Navegação do Zang Flix TV">
-        <div className="zf-tv-glass-header"><button className="zf-tv-sidemenu-mark" type="button" data-tv-focus="brand-home" data-tv-down-target="nav-all" onClick={()=>setSection("all")} aria-label="Zang Flix — início"><img src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></button><time>{clock}</time></div>
+        <div className="zf-tv-glass-header"><button className="zf-tv-sidemenu-mark" type="button" data-tv-focus="brand-home" data-tv-down-target="nav-all" onClick={()=>selectSection("all")} aria-label="Zang Flix — início"><img src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></button><time>{clock}</time></div>
         <nav aria-label="Menu principal">
           <span className="zf-tv-menu-label">Menu</span>
           {navOptions.slice(0,4).map((option,index)=><div data-tv-row={"menu-"+index} key={option.key}>
             <button type="button" data-tv-focus={"nav-"+option.key} data-tv-start={option.key==="all"?"":undefined}
               data-tv-right-target={section==="all"?"hero-play":section==="saved"?(uniqueSaved[0]?"poster-saved-"+uniqueSaved[0].id:undefined):section==="recent"?(recent[0]?"history-"+recent[0].id:undefined):section==="settings"?"settings-rotation":section==="help"?"help-back":section==="sports"?"sports-filter-all":"library-genre-0"}
-              aria-pressed={section===option.key} className={section===option.key?"is-selected":""} onClick={()=>setSection(option.key)}>
+              aria-pressed={section===option.key} className={section===option.key?"is-selected":""} onClick={()=>selectSection(option.key)}>
               {option.key==="all"?<House size={22}/>:option.key==="f"?<Film size={22}/>:option.key==="s"?<Clapperboard size={22}/>:<TvAnimeFrameIcon size={22}/>}
               <span>{option.title}</span>
             </button>
           </div>)}
           <div data-tv-row="menu-live"><button type="button" data-tv-focus="nav-live" onClick={()=>void navigate({to:"/tv-live"})}><Tv2 size={22}/><span>TV ao vivo</span></button></div>
-          <div data-tv-row="menu-sports"><button type="button" data-tv-focus="nav-sports" data-tv-right-target="sports-filter-all" aria-pressed={section==="sports"} className={section==="sports"?"is-selected":""} onClick={()=>setSection("sports")}><Trophy size={22}/><span>Jogos de hoje</span></button></div>
+          <div data-tv-row="menu-sports"><button type="button" data-tv-focus="nav-sports" data-tv-right-target="sports-filter-all" aria-pressed={section==="sports"} className={section==="sports"?"is-selected":""} onClick={()=>selectSection("sports")}><Trophy size={22}/><span>Jogos de hoje</span></button></div>
           <div className="zf-ref-menu-divider" aria-hidden="true"/>
           <span className="zf-tv-menu-label">Biblioteca</span>
-          {navOptions.slice(4).map(option=><div data-tv-row={"menu-"+option.key} key={option.key}><button type="button" data-tv-focus={"nav-"+option.key} aria-pressed={section===option.key} className={section===option.key?"is-selected":""} data-tv-right-target={section==="saved"&&uniqueSaved[0]?"poster-saved-"+uniqueSaved[0].id:section==="recent"&&recent[0]?"history-"+recent[0].id:section==="all"?"hero-play":undefined} onClick={()=>setSection(option.key)}>{option.key==="saved"?<ListVideo size={22}/>:<Clock size={22}/>}<span>{option.title}</span></button></div>)}
+          {navOptions.slice(4).map(option=><div data-tv-row={"menu-"+option.key} key={option.key}><button type="button" data-tv-focus={"nav-"+option.key} aria-pressed={section===option.key} className={section===option.key?"is-selected":""} data-tv-right-target={section==="saved"&&uniqueSaved[0]?"poster-saved-"+uniqueSaved[0].id:section==="recent"&&recent[0]?"history-"+recent[0].id:section==="all"?"hero-play":undefined} onClick={()=>selectSection(option.key)}>{option.key==="saved"?<ListVideo size={22}/>:<Clock size={22}/>}<span>{option.title}</span></button></div>)}
           <div className="zf-ref-menu-divider" aria-hidden="true"/>
-          <div data-tv-row="menu-settings"><button type="button" data-tv-focus="nav-settings" aria-pressed={section==="settings"} className={section==="settings"?"is-selected":""} data-tv-right-target="settings-rotation" onClick={()=>setSection("settings")}><Settings size={22}/><span>Configurações</span></button></div>
-          <div data-tv-row="menu-help"><button type="button" data-tv-focus="nav-help" aria-pressed={section==="help"} className={section==="help"?"is-selected":""} data-tv-right-target="help-back" onClick={()=>setSection("help")}><CircleHelp size={22}/><span>Ajuda</span></button></div>
+          <div data-tv-row="menu-settings"><button type="button" data-tv-focus="nav-settings" aria-pressed={section==="settings"} className={section==="settings"?"is-selected":""} data-tv-right-target="settings-rotation" onClick={()=>selectSection("settings")}><Settings size={22}/><span>Configurações</span></button></div>
+          <div data-tv-row="menu-help"><button type="button" data-tv-focus="nav-help" aria-pressed={section==="help"} className={section==="help"?"is-selected":""} data-tv-right-target="help-back" onClick={()=>selectSection("help")}><CircleHelp size={22}/><span>Ajuda</span></button></div>
         </nav>
-        <div className="zf-ref-menu-bottom" data-tv-row="menu-bottom"><button type="button" data-tv-focus="open-search" onClick={()=>setSearchOpen(true)}><Search size={20}/><span>Buscar</span></button></div>
+        <div className="zf-ref-menu-bottom" data-tv-row="menu-bottom"><button type="button" data-tv-focus="open-search" onClick={showSearch}><Search size={20}/><span>Buscar</span></button></div>
       </aside>
       {section==="sports"?<TvSportsArena onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"sports"}})}/>:section==="settings"||section==="help"?<section className="zf-ref-utility" aria-label={section==="settings"?"Configurações":"Ajuda"}>
         <h1>{section==="settings"?"Configurações":"Ajuda"}</h1>
-        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>Versão: {TV_APP_BUILD}{serverOutdated?" · Hospedagem desatualizada":""}</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>setSection("all")}>Voltar ao início</button></>}
+        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>Versão: {TV_APP_BUILD}{serverOutdated?" · Hospedagem desatualizada":""}</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
       </section>:section!=="all"&&section!=="saved"&&section!=="recent"?<TvLibrary key={section} type={section} onOpen={openItem}/>:<>
       {section==="all"&&<div className="zf-home-feature-stack is-tv">
        <section className="zf-immersive-hero" aria-label="Destaques de filmes">
@@ -251,12 +251,13 @@ function TvHome(){
         <div className="zf-hero-shade" aria-hidden="true"/>
         <header className="zf-tv-headline" data-tv-row="home-top">
           <button type="button" className="zf-ref-top-icon" data-tv-focus="top-back" data-tv-left-target="nav-all" aria-label="Voltar" onClick={onBack}><ChevronLeft size={26}/></button>
-          <button type="button" className="zf-tv-top-search" data-tv-focus="top-search" data-tv-down-target="hero-play" onClick={()=>setSearchOpen(true)}><Search size={20}/> <span>Buscar</span></button>
-          <nav className="zf-ref-top-nav" aria-label="Acesso rápido"><button type="button" data-tv-focus="top-films" onClick={()=>setSection("f")}>Filmes</button><button type="button" data-tv-focus="top-live" onClick={()=>void navigate({to:"/tv-live"})}>TV ao vivo</button><button type="button" data-tv-focus="top-series" onClick={()=>setSection("s")}>Séries</button></nav>
-          <button type="button" className="zf-ref-top-icon zf-ref-status" data-tv-focus="top-status" onClick={()=>setSection("settings")} aria-label="Status e configurações"><Bell size={20}/>{serverOutdated&&<i/>}</button>
-          <button type="button" className="zf-ref-profile" data-tv-focus="top-list" onClick={()=>setSection("saved")} aria-label="Minha lista"><img src="/brand/zang-mark.webp?v=2" alt="" width={32} height={32}/></button>
+          <button type="button" className="zf-tv-top-search" data-tv-focus="top-search" data-tv-down-target="hero-play" onClick={showSearch}><Search size={20}/> <span>Buscar</span></button>
+          <nav className="zf-ref-top-nav" aria-label="Acesso rápido"><button type="button" data-tv-focus="top-films" onClick={()=>selectSection("f")}>Filmes</button><button type="button" data-tv-focus="top-live" onClick={()=>void navigate({to:"/tv-live"})}>TV ao vivo</button><button type="button" data-tv-focus="top-series" onClick={()=>selectSection("s")}>Séries</button></nav>
+          <button type="button" className="zf-ref-top-icon zf-ref-status" data-tv-focus="top-status" onClick={()=>selectSection("settings")} aria-label="Status e configurações"><Bell size={20}/>{serverOutdated&&<i/>}</button>
+          <button type="button" className="zf-ref-profile" data-tv-focus="top-list" onClick={()=>selectSection("saved")} aria-label="Minha lista"><img src="/brand/zang-mark.webp?v=2" alt="" width={32} height={32}/></button>
         </header>
         <div className="zf-hero-copy">
+          {spotlight&&<div className="zf-cinema-meta"><span className="zf-cinema-category">{mediaLabel[spotlight.type]}</span>{spotlight.year&&<span>{spotlight.year}</span>}{typeof spotlight.rating==="number"&&spotlight.rating>0&&<span className="zf-cinema-rating">★ {spotlight.rating.toFixed(1)}</span>}</div>}
           <h1>{spotlight?.title||"Seu próximo filme começa aqui"}</h1>
           <p>{spotlight?.overview||"Descubra filmes, séries e animes selecionados para você. Navegue com o controle remoto."}</p>
           <div className="zf-hero-actions" data-tv-row="hero">
@@ -276,8 +277,8 @@ function TvHome(){
         error?<p className="zf-tenfoot-notice" role="alert">Não foi possível carregar o catálogo. <button type="button" data-tv-focus="retry" data-tv-row="notice" onClick={()=>location.reload()}>Tentar novamente</button></p>:
         <div className={"zf-immersive-shelves"+(section!=="all"?" zf-tv-standalone-shelves":"")}>
           {((section==="all"&&watching.length>0)||section==="recent")&&<section className="zf-tenfoot-shelf" aria-label={section==="recent"?"Histórico":"Continue assistindo"}><div className="zf-shelf-heading"><h2>{section==="recent"?"Histórico":"Continue assistindo"}</h2></div><div className="zf-shelf-track" data-tv-row="history">{(section==="recent"?recent:watching).map((p,index)=>{const item=allItems.find(i=>i.id===(p.contentId||p.id)&&i.type===p.type);const artwork=item?.backdropUrl||p.posterUrl||item?.posterUrl;return <button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"history-"+p.id} data-tv-left-target={index===0?"nav-"+(section==="recent"?"recent":"all"):undefined} aria-label={(item?.title||p.title)+" — "+(p.type!=="f"?"temporada "+p.season+", episódio "+p.episode+", ":"")+tvTime(p.currentTime)} onClick={()=>openProgress(p)}><span className="zf-tv-history-art">{artwork?<TvReferenceArtwork primary={artwork} fallback={p.posterUrl||item?.posterUrl||""} title={item?.title||p.title}/>:<span className="zf-poster-blank">{p.title.slice(0,2)}</span>}<span className="zf-tv-progress"><i style={{width:tvPercent(p)+"%"}}/></span></span><span className="zf-ref-art-title">{item?.title||p.title}</span><small className="zf-ref-history-detail">{p.type!=="f"?"T"+p.season+" · E"+p.episode+" · ":""}{tvPercent(p)>=92?"Concluído":tvTime(p.currentTime)}</small></button>;})}</div>{!(section==="recent"?recent:watching).length&&<p className="zf-tv-history-empty">Seus títulos aparecem aqui quando você começa a assistir.</p>}</section>}
-          {shelves.map((shelf,index)=><section className="zf-tenfoot-shelf" key={shelf.id} aria-label={shelf.title}>
-            <div className="zf-shelf-heading"><h2>{shelf.title}</h2><span>{index===0?"SUA SELEÇÃO":""}</span></div>
+          {shelves.map(shelf=><section className="zf-tenfoot-shelf" key={shelf.id} aria-label={shelf.title}>
+            <div className="zf-shelf-heading"><h2>{shelf.title}</h2><span className="zf-cinema-shelf-count">{shelf.items.length} títulos</span></div>
             <div className="zf-shelf-track" data-tv-row={"shelf-"+shelf.id}>
               {shelf.items.map((item,position)=><button type="button" className="zf-poster-tile"
                  key={item.type+":"+item.id} data-tv-focus={"poster-"+shelf.id+"-"+item.id}
@@ -288,13 +289,13 @@ function TvHome(){
             </div>
           </section>)}
           {!shelves.length&&section!=="recent"&&<p className="zf-tenfoot-notice">Nenhum título encontrado nesta categoria.</p>}
-          {section==="all"&&<HomeFootball television onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"home"}})} onAgenda={()=>setSection("sports")}/>} 
+          {section==="all"&&<HomeFootball television onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"home"}})} onAgenda={()=>selectSection("sports")}/>} 
         </div>}
        </>}
     </>:<section className="zf-tenfoot-search" aria-label="Busca para TV">
       <header className="zf-search-heading"><div><span>BUSCA RÁPIDA</span><h1>O que vamos assistir?</h1></div>
         <button type="button" data-tv-focus="search-close" data-tv-row="search-top"
-          onClick={()=>{setSearchOpen(false);setQuery("")}}><X size={23}/> Fechar</button>
+          onClick={closeSearch}><X size={23}/> Fechar</button>
       </header>
       <div className="zf-search-input-row" data-tv-row="search-input">
         <Search size={24}/>
@@ -306,7 +307,7 @@ function TvHome(){
       {query.trim()&&<>
         <h2 className="zf-search-subtitle">{status==="loading"?"Buscando títulos…":"Sugestões para você"}</h2>
         <div className="zf-search-results">
-          {suggestions.map((item,index)=><div className="zf-search-result-row" data-tv-row={"search-"+Math.floor(index/4)} key={item.type+item.id}>
+          {suggestions.map((item,index)=><div className="zf-search-result-row" data-tv-row={"search-"+Math.floor(index/searchColumns)} key={item.type+item.id}>
             <button className="zf-search-tile" data-tv-focus={"suggestion-"+item.type+"-"+item.id} type="button"
               onClick={()=>openItem(item)}>
               {item.posterUrl?<img src={item.posterUrl} alt="" loading="lazy" decoding="async"/>:<span>{item.title.slice(0,2)}</span>}
@@ -326,3 +327,4 @@ function TvReferenceArtwork({primary,fallback,title}:{primary:string;fallback:st
   const image=[primary,fallback].find(url=>url&&!failed.includes(url));
   return image?<img src={image} alt="" width={320} height={180} loading="lazy" decoding="async" onError={()=>setFailed(old=>old.includes(image)?old:[...old,image])}/>:<span className="zf-poster-blank" aria-hidden="true">{title.slice(0,2)}</span>;
 }
+

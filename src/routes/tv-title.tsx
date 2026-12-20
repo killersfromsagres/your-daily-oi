@@ -1,6 +1,7 @@
+import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
 import tvReferenceCss from "../styles/tv-reference.css?url";
-import {TV_APP_BUILD} from "@/lib/tv-build";
+import {TV_APP_BUILD,TV_UI_REVISION} from "@/lib/tv-build";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Heart, Play, Tv2 } from "lucide-react";
@@ -19,7 +20,7 @@ export const Route=createFileRoute("/tv-title")({
     type:search["type"]==="s"||search["type"]==="a"?"s"===search["type"]?"s" as const:"a" as const:"f" as const,
   }),
   component:TvTitle,
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss}],meta:[{title:"ZANG FLIX TV — Detalhes"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss}],meta:[{title:"ZANG FLIX TV — Detalhes"}]})
 });
 function TvTitle(){
   const {id,type}=Route.useSearch();
@@ -78,9 +79,9 @@ function TvTitle(){
       if(fallbackRecord&&(!nextRecord||fallbackRecord.updatedAt>nextRecord.updatedAt))openEpisode({seasonNumber:fallbackRecord.season,episodeNumber:fallbackRecord.episode,streams:[]});else if(next)openEpisode(next);else openEpisode({seasonNumber:selectedSeason,episodeNumber:1,streams:[]});
     }
   };
-  return <main className="zf-tenfoot zf-tenfoot-detail zf-tv-reference-inner" data-tv-exclusive="true" data-tv-build={TV_APP_BUILD} ref={root}>
+  return <main className="zf-tenfoot zf-tenfoot-detail zf-tv-reference-inner" data-tv-exclusive="true" data-tv-design="cinema" data-tv-ui={TV_UI_REVISION} data-tv-build={TV_APP_BUILD} ref={root}>
     <header className="zf-detail-head" data-tv-row="detail-nav">
-      <button type="button" data-tv-focus="detail-back" data-tv-start onClick={back}><ArrowLeft size={23}/> Voltar</button>
+      <button type="button" data-tv-focus="detail-back" onClick={back}><ArrowLeft size={23}/> Voltar</button>
       <div className="zf-tenfoot-logo"><img className="zf-brand-word" src="/brand/zang-word.webp?v=3" alt="Zang Flix" width={256} height={82}/></div>
       <button type="button" data-tv-focus="detail-live" onClick={()=>void navigate({to:"/tv-live"})}><Tv2 size={20}/> TV ao vivo</button>
     </header>
@@ -98,7 +99,7 @@ function TvTitle(){
             <div style={{margin:"15px 0 16px"}}><VerifiedQualityBadge
               media={{type:item.type,id:item.id}} streams={item.streams}/></div>
             <div className="zf-detail-actions" data-tv-row="detail-actions">
-              <button className="zf-hero-play" type="button" data-tv-focus="detail-play" disabled={metaLoading&&!next&&!fallbackRecord&&item.type!=="f"} onClick={play}>
+              <button className="zf-hero-play" type="button" data-tv-focus="detail-play" data-tv-start disabled={metaLoading&&!next&&!fallbackRecord&&item.type!=="f"} onClick={play}>
                 <Play size={20} fill="currentColor"/> {getEpisodeStatus(nextRecord)==="started"||(movieRecord&&movieRecord.currentTime>4&&(!movieRecord.duration||movieRecord.currentTime/movieRecord.duration<.92))?"Continuar assistindo":next?"Assistir T"+next.seasonNumber+" · E"+next.episodeNumber:metaLoading&&item.type!=="f"?"Buscando episódios…":item.type!=="f"?"Tentar assistir":"Assistir"}
               </button>
               <button className="zf-hero-save" type="button" data-tv-focus="detail-save"
@@ -133,3 +134,4 @@ function TvTitle(){
       </>}
   </main>;
 }
+

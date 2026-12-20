@@ -1,0 +1,9 @@
+/* Only the TV app's on-demand playback routes. Web/mobile stay untouched. */
+html[data-zf-tv-app-watch="true"] :is(button,a[href],[role="button"],input,select,[tabindex]):focus{
+  outline:3px solid #fff!important;outline-offset:3px!important;
+  box-shadow:0 0 0 7px #101722,0 0 0 9px #ff4655a6!important;
+}
+html[data-zf-tv-app-watch="true"] .ydo-header,
+html[data-zf-tv-app-watch="true"] .zf-mobile-dock,
+html[data-zf-tv-app-watch="true"] .ambient-glow{display:none!important}
+html[data-zf-tv-app-watch="true"] :is(.ydo-player-container,.ydo-live-player-container){background:#070b10}

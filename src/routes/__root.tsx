@@ -39,6 +39,8 @@ import searchAutocompleteCss from "../styles/search-autocomplete.css?url";
 import minimalLiveControlsCss from "../styles/live-controls-minimal.css?url";
 import serverSelectorCss from "../styles/server-selector.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import tvCinemaFocusCss from "../styles/tv-cinema-focus.css?url";
+import { installTvRemoteNavigation } from "@/lib/tv-remote";
 import { Header } from "@/components/layout";
 
 function NotFoundComponent() {
@@ -117,6 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: tvExperienceCss },
       { rel: "stylesheet", href: tvAppPremiumCss },
       { rel: "stylesheet", href: tvHomeCss },
+      { rel: "stylesheet", href: tvCinemaFocusCss },
        { rel: "stylesheet", href: brandCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/brand/zang-icon.svg", type: "image/svg+xml" },
@@ -156,6 +159,7 @@ function RootComponent() {
     setTvWatch(isTv);
     if(!isTv)return;
     document.documentElement.dataset["zfTvAppWatch"]="true";
+    const removeRemote=installTvRemoteNavigation();
     const onBack=(event:KeyboardEvent)=>{
       if(event.key!=="BrowserBack" && ![10009,461,4].includes(event.keyCode))return;
       event.preventDefault();event.stopImmediatePropagation();
@@ -168,7 +172,7 @@ function RootComponent() {
       catch{void navigate({to:"/tv-home"})}
     };
     document.addEventListener("keydown",onBack,true);
-    return()=>{document.removeEventListener("keydown",onBack,true);delete document.documentElement.dataset["zfTvAppWatch"];};
+    return()=>{removeRemote();document.removeEventListener("keydown",onBack,true);delete document.documentElement.dataset["zfTvAppWatch"];};
   },[pathname,navigate]);
   return (
     <QueryClientProvider client={queryClient}>
@@ -180,3 +184,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+

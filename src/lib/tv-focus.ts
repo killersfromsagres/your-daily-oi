@@ -26,6 +26,7 @@ export function tvReadFocus(route: string) {
 
 function canFocus(el: HTMLElement) {
   if (!el.getClientRects().length || el.closest("[inert],[hidden],[aria-hidden='true']")) return false;
+  if (getComputedStyle(el).visibility === "hidden") return false;
   return true;
 }
 
@@ -58,15 +59,10 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
     const container = root.current;
     if (!container) return;
     let cached:HTMLElement[]|null=null;
-    const invalidate=()=>{cached=null;};
-    const observer=new MutationObserver(invalidate);
-    observer.observe(container,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","disabled","aria-hidden","inert","class","data-tv-row"]});
-    window.addEventListener("resize",invalidate);
-    const controlsFor=()=>{
-      const dialog=container.querySelector<HTMLElement>('[data-tv-modal="true"]');
-      if(dialog)return [...dialog.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus);
-      return cached??(cached=[...container.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus));
-    };
+    let remembered = tvReadFocus(route);
+    let pendingRestore = true;
+    let restoring = false;
+    let frame = 0;
     let marked:HTMLElement|null=null;
     const mark=(el:HTMLElement|null)=>{
       if(marked===el)return;
@@ -74,80 +70,140 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
       marked=el;
       marked?.setAttribute("data-tv-focused","true");
     };
-    const frame = requestAnimationFrame(() => {
-      const remembered = tvReadFocus(route);
-      const controls = controlsFor();
-      const target = controls.find(el => el.dataset["tvFocus"] === remembered) ??
-        controls.find(el => el.hasAttribute("data-tv-start")) ?? controls[0];
-      focusTarget(target);
-    });
+    const controlsFor=()=>{
+      const dialog=container.querySelector<HTMLElement>('[data-tv-modal="true"]');
+      if(dialog)return [...dialog.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus);
+      return cached??(cached=[...container.querySelectorAll<HTMLElement>(TV_FOCUS_SELECTOR)].filter(canFocus));
+    };
+    const initial=(controls:HTMLElement[])=>controls.find(el=>el.hasAttribute("data-tv-start"))??controls[0];
+    const restore=()=>{
+      frame=0;
+      if(playerOpenRef.current)return;
+      const controls=controlsFor();
+      const active=document.activeElement;
+      if(!controls.length)return;
+      const modal=container.querySelector('[data-tv-modal="true"]');
+      const target=!modal&&pendingRestore?(remembered?controls.find(el=>el.dataset["tvFocus"]===remembered):controls.find(el=>el.hasAttribute("data-tv-start"))):undefined;
+      if(target){pendingRestore=false;focusTarget(target);mark(target);return;}
+      // Keep the remembered card until async shelves/episodes arrive; never
+      // overwrite it with a temporary menu or loading-state focus.
+      if(active instanceof HTMLElement&&controls.includes(active)){mark(active);return;}
+      if(active instanceof HTMLElement&&container.contains(active)&&active.matches("video,iframe"))return;
+      restoring=true;focusTarget(initial(controls));restoring=false;
+    };
+    const invalidate=()=>{
+      cached=null;
+      if(!frame)frame=requestAnimationFrame(restore);
+    };
+    const observer=new MutationObserver(invalidate);
+    observer.observe(container,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","disabled","aria-hidden","inert","class","data-tv-row"]});
+    window.addEventListener("resize",invalidate);
+    frame=requestAnimationFrame(restore);
     const remember = (ev: FocusEvent) => {
-      if (ev.target instanceof HTMLElement && ev.target.dataset["tvFocus"]){
-        mark(ev.target);
-        if(!ev.target.closest('[data-tv-modal="true"]'))tvPersistFocus(route, ev.target.dataset["tvFocus"]!);
+      const node=ev.target;
+      if (node instanceof HTMLElement && node.dataset["tvFocus"]){
+        mark(node);
+        if(!restoring&&!node.closest('[data-tv-modal="true"]')){
+          pendingRestore=false;
+          remembered=node.dataset["tvFocus"];
+          // Temporary search/dialog controls do not replace the last catalog item.
+          if(!node.closest(".zf-tenfoot-search"))tvPersistFocus(route, remembered);
+        }
       }else mark(null);
     };
+    const loseFocus=(ev:FocusEvent)=>{
+      if(ev.target===marked)mark(null);
+    };
+    const pointer=()=>{pendingRestore=false;};
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
       const key = remoteKey(event);
-      if (key === "BrowserBack" || key === "Escape" ||
-        (key === "Backspace" && !(event.target instanceof HTMLInputElement))) {
+      const active = document.activeElement;
+      const editable=active instanceof HTMLElement&&active.matches("input,textarea,[contenteditable='true']");
+      if (key === "BrowserBack" || key === "Escape" || (key === "Backspace" && !editable)) {
         if (!onBackRef.current) return;
+        pendingRestore=false;
         event.preventDefault(); event.stopImmediatePropagation(); onBackRef.current();
         return;
       }
       if (playerOpenRef.current) return;
-      const active = document.activeElement;
-      if (active instanceof HTMLInputElement && (key === "Select" || key === "Enter")) return;
+      if (editable && (key === "Select" || key === "Enter")) return;
       if (key === "Select" || key === "Enter") {
-        if (active instanceof HTMLElement && container.contains(active)) {
-          event.preventDefault(); event.stopImmediatePropagation(); if(!event.repeat)active.click();
+        if (active instanceof HTMLElement && container.contains(active) && active.hasAttribute("data-tv-focus")) {
+          pendingRestore=false;
+          event.preventDefault(); event.stopImmediatePropagation(); if(!event.repeat&&!active.hasAttribute("disabled"))active.click();
         }
         return;
       }
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) return;
-      if (active instanceof HTMLElement && active.matches("input,textarea,[contenteditable='true']")) {
-        // TV keyboard owns horizontal arrows; Down can enter the suggestions list.
-        if (key !== "ArrowDown") return;
-      }
-      // Cached DOM rows are invalidated only by structural or visibility changes.
+      if (editable && (key==="ArrowLeft"||key==="ArrowRight")) return;
+      pendingRestore=false;
       const controls = controlsFor();
       if (!controls.length) return;
+      event.preventDefault(); event.stopImmediatePropagation();
       if (!(active instanceof HTMLElement) || !controls.includes(active)) {
-        event.preventDefault(); event.stopImmediatePropagation();
-        focusTarget(controls.find(el => el.hasAttribute("data-tv-start")) ?? controls[0]);
+        focusTarget(initial(controls));return;
+      }
+      const targetId=(id:string|undefined)=>controls.find(el=>id&&el.dataset["tvFocus"]===id);
+      const attribute = key==="ArrowRight"?"tvRightTarget":key==="ArrowLeft"?"tvLeftTarget":key==="ArrowUp"?"tvUpTarget":"tvDownTarget";
+      const directed=targetId(active.dataset[attribute]);
+      if(directed){focusTarget(directed);return;}
+      const rail=container.querySelector(".zf-tv-sidemenu");
+      const isMenu=(el:HTMLElement)=>!!rail?.contains(el);
+      const menu=controls.filter(isMenu);
+      const inMenu=isMenu(active);
+      const portrait=window.innerWidth<=650&&window.innerHeight>window.innerWidth;
+      const selectedMenu=menu.find(el=>el.getAttribute("aria-pressed")==="true")??menu.find(el=>el.hasAttribute("data-tv-start"))??menu[0];
+      const main=controls.filter(el=>!isMenu(el));
+      if(inMenu){
+        if(!portrait&&key==="ArrowRight"||portrait&&key==="ArrowUp"){
+          focusTarget(targetId("hero-play")??main[0]);return;
+        }
+        if((!portrait&&(key==="ArrowUp"||key==="ArrowDown"))||(portrait&&(key==="ArrowLeft"||key==="ArrowRight"))){
+          const i=menu.indexOf(active)+(key==="ArrowUp"||key==="ArrowLeft"?-1:1);
+          focusTarget(menu[Math.max(0,Math.min(menu.length-1,i))]);
+        }
         return;
       }
       const rows = new Map<string, HTMLElement[]>();
-      for (const element of controls) {
+      for (const element of main) {
         const name = element.closest<HTMLElement>("[data-tv-row]")?.dataset["tvRow"] ?? "header";
         if (!rows.has(name)) rows.set(name, []);
         rows.get(name)!.push(element);
       }
-      // TV-only rail menu may request a precise hand-off to the banner.
-      const attribute = key==="ArrowRight"?"tvRightTarget":
-        key==="ArrowLeft"?"tvLeftTarget":key==="ArrowUp"?"tvUpTarget":"tvDownTarget";
-      const directed=active.dataset[attribute];
-      if(directed){
-        const target=controls.find(el=>el.dataset["tvFocus"]===directed);
-        if(target){event.preventDefault();event.stopImmediatePropagation();focusTarget(target);return;}
-      }
       const groups = [...rows.values()];
       const currentRow = groups.findIndex(group => group.includes(active));
       if (currentRow < 0) return;
-      const position: TvPosition = { row: currentRow, column: groups[currentRow]!.indexOf(active) };
-      const next = tvNextPosition(position, groups.map(group => group.length), key as TvDirection);
-      const destination = groups[next.row]?.[next.column];
-      // Trap end-of-row: do not jump from a card to an unrelated menu item.
-      event.preventDefault(); event.stopImmediatePropagation();
+      const group=groups[currentRow]!;
+      const column=group.indexOf(active);
+      if(key==="ArrowLeft"||key==="ArrowRight"){
+        if(key==="ArrowLeft"&&column===0&&menu.length&&!portrait){focusTarget(selectedMenu);return;}
+        focusTarget(group[Math.max(0,Math.min(group.length-1,column+(key==="ArrowRight"?1:-1)))]);return;
+      }
+      const next=groups[currentRow+(key==="ArrowDown"?1:-1)];
+      if(!next){if(portrait&&key==="ArrowDown"&&menu.length)focusTarget(selectedMenu);return;}
+      // Adjacent rows can have different card widths, or independent scroll
+      // positions. Prefer the nearest horizontal screen position, not index.
+      const rect=active.getBoundingClientRect();
+      const center=rect.left+rect.width/2;
+      let destination=next[0],distance=Infinity;
+      for(const candidate of next){
+        const r=candidate.getBoundingClientRect();
+        const d=Math.abs(r.left+r.width/2-center);
+        if(d<distance){destination=candidate;distance=d;}
+      }
       focusTarget(destination);
     };
     container.addEventListener("focusin", remember);
+    container.addEventListener("focusout", loseFocus);
+    container.addEventListener("pointerdown",pointer,true);
     document.addEventListener("keydown", onKey, true);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();window.removeEventListener("resize",invalidate);mark(null);
       container.removeEventListener("focusin", remember);
+      container.removeEventListener("focusout",loseFocus);
+      container.removeEventListener("pointerdown",pointer,true);
       document.removeEventListener("keydown", onKey, true);
     };
   }, [route, root]);
