@@ -91,6 +91,7 @@
   background:linear-gradient(90deg,#090e15 0%,#090e15ed 16%,#090e15a6 42%,#090e1514 76%),
     linear-gradient(0deg,#090e15 0%,#090e15c4 12%,transparent 47%,#090e157a 100%);
 }
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork{background:#101b2a}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork-blur{opacity:.12;filter:none}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork-cover{
   right:10%;top:11%;height:70%;border-radius:14px;box-shadow:0 18px 50px #0008
@@ -313,7 +314,7 @@
    control; red selected state identifies the active section (not focus).
    Preserve native focus as fallback for older Android/Tizen/WebOS WebViews. */
 .zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] [data-tv-focus]:focus,
-.zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] [data-tv-focus][data-tv-focused="true"]:focus,
+.zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] [data-tv-focus][data-tv-focused="true"],
 .zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] .zf-poster-tile[data-tv-focus]:focus,
 .zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] .zf-tv-library-card[data-tv-focus]:focus,
 .zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] .zf-live-card[data-tv-focus]:focus,
@@ -334,7 +335,7 @@
 .zf-tenfoot[data-tv-design="cinema"] .zf-arena-match[data-tv-focus]:focus{background:var(--cin-panel-raised)!important}
 .zf-tenfoot[data-tv-design="cinema"] .zf-search-input-row input:focus,
 .zf-tenfoot[data-tv-design="cinema"] .zf-live-search input:focus{outline:0!important;box-shadow:none!important}
-.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu button[data-tv-focus]:focus{outline-offset:1px!important}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu button[data-tv-focus]:focus,.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu button[data-tv-focused="true"]{outline-offset:1px!important}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-banner-switch button[data-tv-focus]:focus{outline-offset:1px!important}
 .zf-tenfoot[data-tv-design="cinema"] .zf-shelf-track::-webkit-scrollbar,
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-genres::-webkit-scrollbar{display:none}
@@ -379,3 +380,17 @@
 }
 
 .zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] :is(.zf-search-input-row,.zf-live-search) input[data-tv-focus]:focus{outline:0!important;box-shadow:none!important}
+
+/* The explicit remote marker is independent of :focus-visible and the
+   window's native activation state (some TV WebViews do not expose :focus). */
+.zf-tenfoot[data-tv-design="cinema"][data-tv-exclusive="true"] [data-tv-focus][data-tv-focused="true"]{
+  outline-style:solid!important;outline-width:var(--tv-ring)!important;
+  outline-color:#fff!important;outline-offset:2px!important;
+  box-shadow:0 0 0 calc(var(--tv-ring) + 4px) #090e15,0 0 0 calc(var(--tv-ring) + 6px) #ff4655a6!important;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-poster-tile[data-tv-focused="true"],
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-card[data-tv-focused="true"],
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-card[data-tv-focused="true"],
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-episode[data-tv-focused="true"],
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-tile[data-tv-focused="true"]{background:var(--cin-panel-raised)!important}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu button[data-tv-focused="true"]{outline-offset:1px!important}

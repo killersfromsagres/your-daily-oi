@@ -33,7 +33,7 @@ const focused=()=>evaluate('document.activeElement?.dataset?.tvFocus||""');
 async function focus(id){await until('!!'+byId(id),id);await evaluate(byId(id)+'.focus()');assert.equal(await focused(),id)}
 async function key(k){const codes={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Enter:13,Escape:27};const params={key:k,code:k,windowsVirtualKeyCode:codes[k]};await call("Input.dispatchKeyEvent",{type:"keyDown",...params});await call("Input.dispatchKeyEvent",{type:"keyUp",...params});await wait(100)}
 async function ring(id){
- const info=await evaluate('(()=>{const el='+byId(id)+';const s=getComputedStyle(el);const r=el.getBoundingClientRect();return {active:document.activeElement===el,marked:el.dataset.tvFocused,outline:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,visible:r.width>0&&r.height>0,scroll:document.documentElement.scrollWidth,viewport:innerWidth}})()');
+ const info=await evaluate('(()=>{const el='+byId(id)+';const s=getComputedStyle(el);const r=el.getBoundingClientRect();return {active:document.activeElement===el,marked:el.dataset.tvFocused,outline:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,pseudo:el.matches(":focus"),focusedDocument:document.hasFocus(),visible:r.width>0&&r.height>0,scroll:document.documentElement.scrollWidth,viewport:innerWidth}})()');
  assert.equal(info.active,true,id);assert.equal(info.marked,"true",id);assert.equal(info.outline,"solid",id);assert.ok(info.width>=3,id+" focus ring "+JSON.stringify(info));assert.equal(info.color,"rgb(255, 255, 255)",id);assert.ok(info.visible&&info.scroll<=info.viewport+2,JSON.stringify(info));
 }
 async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
@@ -84,6 +84,7 @@ try{
  ws.addEventListener("message",e=>{const r=JSON.parse(e.data),p=pending.get(r.id);if(!p)return;clearTimeout(p.timeout);pending.delete(r.id);r.error?p.reject(Error(JSON.stringify(r.error))):p.resolve(r.result)});
  await new Promise(resolve=>ws.addEventListener("open",resolve,{once:true}));
  await call("Page.enable");await call("Runtime.enable");
+ await call("Emulation.setFocusEmulationEnabled",{enabled:true});
  await call("Network.setUserAgentOverride",{userAgent:"Mozilla/5.0 (Linux; Android 12; Smart TV) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36 ZangFlixTV/2.9.1"});
  await call("Page.addScriptToEvaluateOnNewDocument",{source:"("+installFixture.toString()+")("+JSON.stringify(fixture)+")"});
  mkdirSync("artifacts",{recursive:true});
