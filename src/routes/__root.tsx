@@ -14,7 +14,6 @@ import tvExperienceCss from "../styles/tv-experience.css?url";
 import tvAppPremiumCss from "../styles/tv-app-premium.css?url";
 import tvHomeCss from "../styles/tv-home.css?url";
 import friday13Css from "../styles/friday13-edition.css?url";
-import rainyWeekendCss from "../styles/rainy-weekend.css?url";
 import { Friday13EditionProvider } from "@/components/catalog/Friday13Edition";
 import mobileCatalogCss from "../styles/mobile-catalog-filters.css?url";
 import playerFullscreenCss from "../styles/player-fullscreen.css?url";
@@ -115,7 +114,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: playerFullscreenCss },
       { rel: "stylesheet", href: mobileCatalogCss },
       { rel: "stylesheet", href: friday13Css },
-      { rel: "stylesheet", href: rainyWeekendCss },
       { rel: "stylesheet", href: tvExperienceCss },
       { rel: "stylesheet", href: tvAppPremiumCss },
       { rel: "stylesheet", href: tvHomeCss },

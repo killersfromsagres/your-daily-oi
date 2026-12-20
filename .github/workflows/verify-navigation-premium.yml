@@ -6,10 +6,6 @@ on:
       - 'src/components/layout/**'
       - 'src/components/catalog/HeroSection.tsx'
       - 'src/components/catalog/Friday13Edition.tsx'
-      - 'src/components/catalog/RainyWeekend.tsx'
-      - 'src/lib/rainy-weekend.ts'
-      - 'src/styles/rainy-weekend.css'
-      - 'tests/rainy-weekend.test.ts'
       - 'src/components/catalog/ZangsPicks.tsx'
       - 'src/lib/horror-spotlight.ts'
       - 'src/styles/horror-spotlight.css'
@@ -66,7 +62,7 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
       - name: Verify genre matching and hero source selection
-        run: bun test tests/horror-spotlight.test.ts tests/media-carousel.test.ts tests/backdrop-selection.test.ts tests/zangs-picks.test.ts tests/friday13-edition.test.ts tests/rainy-weekend.test.ts tests/genre-matching.test.ts tests/hero-images.test.ts tests/catalog-client.test.ts tests/liquid-glass-nav.test.ts tests/apple-glass-nav.test.ts tests/reference-glass-dock.test.ts tests/mobile-catalog-filters.test.ts
+        run: bun test tests/horror-spotlight.test.ts tests/media-carousel.test.ts tests/backdrop-selection.test.ts tests/zangs-picks.test.ts tests/friday13-edition.test.ts tests/genre-matching.test.ts tests/hero-images.test.ts tests/catalog-client.test.ts tests/liquid-glass-nav.test.ts tests/apple-glass-nav.test.ts tests/reference-glass-dock.test.ts tests/mobile-catalog-filters.test.ts
       - name: Audit icon consistency across every application screen
         run: node scripts/audit-iconography.mjs
       - name: Build site for visual browser checks
