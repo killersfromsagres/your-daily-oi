@@ -41,6 +41,20 @@ const rect=(r:DOMRect):FocusRect=>({left:r.left,top:r.top,width:r.width,height:r
 const editable=(target:EventTarget|null)=>target instanceof HTMLElement && !!target.closest("input,textarea,select,[contenteditable='true'],[role='slider'],[data-native-arrows]");
 export function installTvRemoteNavigation(): () => void {
   let frame=0;
+  // The dedicated TV app can hide the website Header while playing a movie.
+  // Its controls still need a persistent, unambiguous D-pad focus marker.
+  const dedicatedWatch=document.documentElement.dataset["zfTvAppWatch"]==="true";
+  let focused:HTMLElement|null=null;
+  const mark=(node:EventTarget|null)=>{
+    if(!dedicatedWatch)return;
+    const next=node instanceof HTMLElement&&node.matches(SELECTOR)&&visibleElement(node)?node:null;
+    if(focused===next)return;
+    focused?.removeAttribute("data-tv-watch-focused");
+    focused=next;focused?.setAttribute("data-tv-watch-focused","true");
+  };
+  const focusIn=(event:FocusEvent)=>mark(event.target);
+  const focusOut=(event:FocusEvent)=>{if(event.target===focused)mark(null);};
+  if(dedicatedWatch){document.addEventListener("focusin",focusIn);document.addEventListener("focusout",focusOut);mark(document.activeElement);}
   const handler=(event:KeyboardEvent)=>{
     if(event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey)return;
     const key=remoteKey(event);
@@ -98,5 +112,6 @@ export function installTvRemoteNavigation(): () => void {
     else if(fullscreen||modal)event.preventDefault();
   };
   document.addEventListener("keydown",handler);
-  return()=>{cancelAnimationFrame(frame);document.removeEventListener("keydown",handler);};
+  return()=>{cancelAnimationFrame(frame);document.removeEventListener("keydown",handler);if(dedicatedWatch){document.removeEventListener("focusin",focusIn);document.removeEventListener("focusout",focusOut);mark(null);}};
 }
+

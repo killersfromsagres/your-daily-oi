@@ -13,6 +13,7 @@ describe("Dedicated TV cinema design",()=>{
   expect(root).not.toContain('href: tvCinemaDesignCss');
   expect(root).toContain('const removeRemote=installTvRemoteNavigation()');
   expect(read("../src/styles/tv-cinema-focus.css")).toContain('html[data-zf-tv-app-watch="true"]');
+  expect(read("../src/lib/tv-remote.ts")).toContain("data-tv-watch-focused");
  });
  test("every focused surface has a high contrast outline and no heavy transform",()=>{
   const css=read("../src/styles/tv-cinema-design.css");

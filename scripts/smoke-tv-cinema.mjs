@@ -99,9 +99,15 @@ try{
   await shot("home-"+width);
   await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","movie detail");
   await focus("detail-play");await ring("detail-play");await shot("detail-"+width);
+  await focus("detail-save");await ring("detail-save");await key("Enter");
   await key("Escape");await until("location.pathname==='/tv-home' && !!"+byId(second),"back");
   await until("document.activeElement?.dataset?.tvFocus==="+JSON.stringify(second),"restore last movie");
   await ring(second);
+  await focus("nav-saved");await key("Enter");const saved="poster-saved-"+items.f[1].id;
+  await focus(saved);await ring(saved);
+  await focus("nav-settings");await key("Enter");await focus("settings-rotation");await ring("settings-rotation");
+  await focus("nav-help");await key("Enter");await focus("help-back");await ring("help-back");
+  await focus("nav-sports");await key("Enter");await focus("sports-filter-all");await ring("sports-filter-all");await shot("sports-"+width);
   await focus("nav-f");await key("Enter");await until("!!document.querySelector('.zf-tv-library-card')","library");
   const catalog="library-poster-f-"+items.f[0].id;
   await focus(catalog);await ring(catalog);await key("ArrowRight");await ring("library-poster-f-"+items.f[1].id);
@@ -121,7 +127,7 @@ try{
   await key("Escape");await until("location.pathname==='/tv-home'","home from live");
   await focus("nav-all");await key("Enter");
   await key("Escape");await until("!!"+byId("exit-cancel"),"exit modal");await focus("exit-cancel");await ring("exit-cancel");await key("ArrowRight");await ring("exit-confirm");await key("Escape");
-  await evaluate("sessionStorage.removeItem('zf-tv-home-section');sessionStorage.removeItem('zf-tv-focus:home')");
+  await evaluate("sessionStorage.removeItem('zf-tv-home-section');sessionStorage.removeItem('zf-tv-focus:home');localStorage.clear()");
   console.log("PASS",width,height,"home, movie, catalog restore, series, search, live, modal and focus rings");
  }
  // TV stylesheet must not affect ordinary web UI even after direct navigation.

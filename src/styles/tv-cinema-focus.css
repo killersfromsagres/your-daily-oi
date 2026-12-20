@@ -1,5 +1,6 @@
 /* Only the TV app's on-demand playback routes. Web/mobile stay untouched. */
-html[data-zf-tv-app-watch="true"] :is(button,a[href],[role="button"],input,select,[tabindex]):focus{
+html[data-zf-tv-app-watch="true"] :is(button,a[href],[role="button"],input,select,[tabindex]):focus,
+html[data-zf-tv-app-watch="true"] [data-tv-watch-focused="true"]{
   outline:3px solid #fff!important;outline-offset:3px!important;
   box-shadow:0 0 0 7px #101722,0 0 0 9px #ff4655a6!important;
 }

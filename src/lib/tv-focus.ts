@@ -32,9 +32,8 @@ function canFocus(el: HTMLElement) {
 
 function focusTarget(el: HTMLElement | undefined) {
   if (!el) return false;
-  if(document.activeElement!==el){
-    try{el.focus({preventScroll:true});}catch{el.focus();}
-  }
+  if(document.activeElement===el)return true;
+  try{el.focus({preventScroll:true});}catch{el.focus();}
   // Synchronous, nonanimated scroll: no queued work for repeated D-pad events.
   if(document.activeElement===el){
     try{el.scrollIntoView({behavior:"auto",block:"nearest",inline:"nearest"});}

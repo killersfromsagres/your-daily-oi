@@ -394,3 +394,23 @@
 .zf-tenfoot[data-tv-design="cinema"] .zf-detail-episode[data-tv-focused="true"],
 .zf-tenfoot[data-tv-design="cinema"] .zf-search-tile[data-tv-focused="true"]{background:var(--cin-panel-raised)!important}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu button[data-tv-focused="true"]{outline-offset:1px!important}
+
+/* Film details make use of the full ten-foot viewport; series leave enough
+   space for episodes. A poster remains sharp over the backdrop. */
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-hero.is-film-detail{
+  min-height:72vh;display:flex;align-items:center;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-hero.is-film-detail .zf-detail-copy{
+  width:64%;max-width:64%;padding-block:5vh;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-cinema-detail-poster{
+  position:absolute;right:6%;top:50%;transform:translateY(-50%);
+  width:clamp(130px,19.5vw,400px);max-height:82%;aspect-ratio:2/3;
+  object-fit:cover;border:1px solid #ffffff30;border-radius:var(--cin-radius);
+  box-shadow:0 17px 45px #0008;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-card.is-offline[data-tv-focused="true"]{opacity:1}
+@media(max-width:650px) and (orientation:portrait){
+ .zf-tenfoot[data-tv-design="cinema"] .zf-cinema-detail-poster{display:none}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-detail-hero.is-film-detail .zf-detail-copy{width:100%;max-width:100%}
+}

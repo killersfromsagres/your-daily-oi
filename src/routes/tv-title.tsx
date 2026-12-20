@@ -88,12 +88,13 @@ function TvTitle(){
     {loading?<p className="zf-tenfoot-notice" role="status">Carregando detalhes…</p>:
       error||!item?<div className="zf-tenfoot-notice" role="alert">{error||"Título não encontrado"} <button type="button" data-tv-focus="detail-retry" data-tv-row="detail-retry" onClick={()=>setRetry(n=>n+1)}>Tentar novamente</button></div>:
       <>
-        <section className="zf-detail-hero">
+        <section className={"zf-detail-hero"+(item.type==="f"?" is-film-detail":"")}>
           {item.tmdb?.backdropUrl||item.posterUrl?
             <img src={item.tmdb?.backdropUrl||item.posterUrl} alt="" className="zf-detail-backdrop" decoding="async"/>:null}
           <div className="zf-detail-dim"/>
+          {item.type==="f"&&item.posterUrl&&<img className="zf-cinema-detail-poster" src={item.posterUrl} alt="" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/>}
           <div className="zf-detail-copy">
-            <span className="zf-tenfoot-rail-caption">{item.type==="f"?"FILME":item.type==="a"?"ANIME":"SÉRIE"} · ZANG FLIX TV</span>
+            <div className="zf-cinema-meta"><span className="zf-cinema-category">{item.type==="f"?"FILME":item.type==="a"?"ANIME":"SÉRIE"}</span>{item.tmdb?.releaseYear&&<span>{item.tmdb.releaseYear}</span>}{typeof item.tmdb?.voteAverage==="number"&&item.tmdb.voteAverage>0&&<span className="zf-cinema-rating">★ {item.tmdb.voteAverage.toFixed(1)}</span>}{item.genres?.slice(0,2).map(genre=><span key={genre}>{genre}</span>)}</div>
             <h1>{item.tmdb?.title||item.title}</h1>
             <p>{item.tmdb?.overview||"Selecione Assistir para começar."}</p>
             <div style={{margin:"15px 0 16px"}}><VerifiedQualityBadge
