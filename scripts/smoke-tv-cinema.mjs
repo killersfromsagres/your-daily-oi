@@ -38,8 +38,11 @@ async function ring(id){
 }
 async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
 const archive=JSON.parse(readFileSync("src/data/zang-backup/catalog.json","utf8")).fichas.split("\n").map(line=>line.split("\t"));
-const items=Object.fromEntries(["f","s","a"].map(type=>[type,archive.filter(x=>x[0]===type&&x[3]).slice(0,18).map(([t,title,id,poster,genres])=>({id,type:t,title,posterUrl:"https://image.tmdb.org/t/p/w342"+poster,overview:"Descubra este título e continue assistindo de onde parou.",genres:genres?.split(",")||[],year:2024,rating:7.8}))]));
-const hero=items.f.find(x=>x.title.includes("Constantine"))||items.f[0];
+const preferred=["Duna: Parte Dois","Constantine","Interestelar","Pânico na Floresta","O Nevoeiro","Batman","O Senhor dos Anéis","John Wick","Matrix"];
+const films=archive.filter(x=>x[0]==="f"&&x[3]);
+const sortedFilms=[...preferred.map(title=>films.find(x=>x[1]===title)).filter(Boolean),...films];
+const items=Object.fromEntries(["f","s","a"].map(type=>[type,(type==="f"?[...new Map(sortedFilms.map(x=>[x[2],x])).values()]:archive.filter(x=>x[0]===type&&x[3])).slice(0,18).map(([t,title,id,poster,genres])=>({id,type:t,title,posterUrl:"https://image.tmdb.org/t/p/w342"+poster,overview:"Descubra este título e continue assistindo de onde parou.",genres:genres?.split(",")||[],year:2024,rating:7.8}))]));
+const hero=items.f[0];
 const rows=Object.entries(items).map(([type,items])=>({id:type,title:type==="f"?"Filmes em destaque":type==="s"?"Séries em destaque":"Animes em destaque",type,items}));
 const fixture={items,rows,hero,heroes:[hero,...items.f.filter(x=>x!==hero).slice(0,7)]};
 function installFixture(data){
@@ -56,6 +59,7 @@ function installFixture(data){
    if(url.searchParams.get("suggest")==="1")return send({items:data.items.f.slice(0,6)});
    if(url.searchParams.get("tv")==="1"){await new Promise(resolve=>setTimeout(resolve,250));return send({rows:data.rows,hero:data.hero,heroes:data.heroes});}
   }
+  if(url.pathname==="/api/tv/featured"||url.pathname==="/api/destaques")return send({heroes:[]});
   if(url.pathname==="/api/tv/build")return send({version:"2.9.1"});
   if(url.pathname==="/api/item"){
    const item=Object.values(data.items).flat().find(i=>i.id===url.searchParams.get("id"))||data.hero;
@@ -86,7 +90,7 @@ try{
  for(const [width,height] of [[1280,720],[1920,1080]]){
   await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
   await call("Page.navigate",{url:BASE+"/tv-home"});
-  await until("document.querySelectorAll('.zf-poster-tile').length>3 && document.querySelector('[data-tv-ui=cinema-1]')","home ready");
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=cinema-1]')","home ready");
   await focus("nav-all");await ring("nav-all");await key("ArrowRight");await ring("hero-play");
   const first="poster-f-"+items.f[0].id,second="poster-f-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);
@@ -124,6 +128,9 @@ try{
  await call("Page.navigate",{url:BASE+"/"});
  await until("document.readyState==='complete'","ordinary home");
  assert.equal(await evaluate("!!document.querySelector('[data-tv-design=cinema]')"),false);
+}catch(error){
+ try{await shot("failure");console.log(await evaluate("JSON.stringify({focus:document.activeElement?.outerHTML?.slice(0,280),design:document.querySelector('[data-tv-design]')?.outerHTML?.slice(0,200),scroll:document.documentElement.scrollWidth,width:innerWidth})"))}catch{}
+ throw error;
 }finally{
  try{ws?.close()}catch{}try{chrome?.kill("SIGTERM")}catch{}try{worker.kill("SIGTERM")}catch{}
 }
