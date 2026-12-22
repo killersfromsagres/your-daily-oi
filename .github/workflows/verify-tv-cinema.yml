@@ -1,7 +1,7 @@
 name: Verify dedicated TV Cinema redesign
 on:
   push:
-    branches: [main, 'verify/tv-cinema-*', 'verify/tv-auto-update-*', 'verify/tv-premium-*']
+    branches: [main, 'verify/tv-cinema-*', 'verify/tv-auto-update-*', 'verify/tv-premium-*', 'verify/tv-framing-*']
     paths:
       - 'src/routes/tv-*.tsx'
       - 'src/routes/__root.tsx'
@@ -10,6 +10,7 @@ on:
       - 'src/components/player/TvStreamPlayer.tsx'
       - 'scripts/smoke-tv-live-premium.mjs'
       - 'tests/tv-premium-artwork.test.ts'
+      - 'tests/tv-live-framing.test.ts'
       - 'tests/fixtures/tv-live-*.b64'
       - 'src/styles/tv-cinema*.css'
       - 'tests/tv-cinema-design.test.ts'
@@ -30,7 +31,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: TV navigation and isolation tests
-        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts
+        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts tests/tv-live-framing.test.ts
       - name: Prepare native VOD regression fixture
         run: |
           mkdir -p public/zf-test
@@ -46,6 +47,7 @@ jobs:
           base64 -d tests/fixtures/tv-live-red-360p.mp4.b64 > artifacts/live-fixture-red.mp4
           base64 -d tests/fixtures/tv-live-hls-init.mp4.b64 > artifacts/live-fixture-init.mp4
           base64 -d tests/fixtures/tv-live-hls-red.m4s.b64 > artifacts/live-fixture-red.m4s
+          base64 -d tests/fixtures/tv-live-framing.mp4.b64 > artifacts/live-fixture-framing.mp4
       - name: Test visible live picture and fullscreen recovery
         run: bun scripts/smoke-tv-live-premium.mjs
       - name: Verify native VOD playback and dubbed fallback

@@ -62,7 +62,8 @@ function installFixture(){
   const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url,location.href);
   if(url.origin===location.origin&&url.pathname==="/api/canais")return send({categorias:["Notícias"],canais:[
    {id:"test-live",nome:"Canal de teste",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/black.mp4"},{url:"http://fixture.invalid/red.mp4"}]},
-   {id:"test-hls",nome:"Canal HLS",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/red.m3u8"}]}
+   {id:"test-hls",nome:"Canal HLS",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/red.m3u8"}]},
+   {id:"test-frame",nome:"Canal de enquadramento",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/framing.mp4"}]}
   ]});
   if(url.origin===location.origin&&url.pathname==="/api/epg/agora")return send([]);
   return native(input,options);
@@ -80,6 +81,7 @@ try{
  const port=Number(readFileSync(portFile,"utf8").split("\n")[0]);const targets=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();
  ws=new WebSocket(targets.find(x=>x.type==="page").webSocketDebuggerUrl);
  const black=readFileSync("artifacts/live-fixture-black.mp4"),red=readFileSync("artifacts/live-fixture-red.mp4");
+ const framing=readFileSync("artifacts/live-fixture-framing.mp4");
  const init=readFileSync("artifacts/live-fixture-init.mp4"),segment=readFileSync("artifacts/live-fixture-red.m4s");
  const manifest=Buffer.from('#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:30\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="/api/live-proxy?url=http%3A%2F%2Ffixture.invalid%2Finit.mp4"\n#EXTINF:30.0,\n/api/live-proxy?url=http%3A%2F%2Ffixture.invalid%2Fred.m4s\n#EXT-X-ENDLIST\n');
  let blackRequests=0,redRequests=0,hlsRequests=0;
@@ -94,6 +96,7 @@ try{
    if(url.searchParams.get("canal")==="test-hls"||target.endsWith("/red.m3u8")){body=manifest;contentType="application/vnd.apple.mpegurl";hlsRequests++}
    else if(target.endsWith("/init.mp4")){body=init;hlsRequests++}
    else if(target.endsWith("/red.m4s")){body=segment;contentType="video/iso.segment";hlsRequests++}
+   else if(url.searchParams.get("canal")==="test-frame"||target.endsWith("/framing.mp4")){body=framing;}
    else if(source)redRequests++;else blackRequests++;
    void call("Fetch.fulfillRequest",{requestId,responseCode:200,responseHeaders:[{name:"Content-Type",value:contentType},{name:"Content-Length",value:String(body.length)},{name:"Cache-Control",value:"no-store"}],body:body.toString("base64")});
    return;
@@ -133,6 +136,28 @@ try{
  const hlsBytes=Buffer.from(hlsShot.data,"base64");writeFileSync("artifacts/tv-cinema-live-hls.png",hlsBytes);
  const hlsRgb=pngPixel(hlsBytes,hlsRect.x,hlsRect.y);assert.ok(hlsRgb[0]>160&&hlsRgb[0]>hlsRgb[1]+60&&hlsRgb[0]>hlsRgb[2]+60,"HLS video is not red: "+hlsRgb);
  console.log("PASS HLS decoder and visible native video",hlsRgb);
+ // Different aspect ratio and a scrolled page: verify the decoded frame's
+ // top and bottom color bands, not merely a red center that could be cropped.
+ await call("Emulation.setDeviceMetricsOverride",{width:1280,height:800,mobile:false,deviceScaleFactor:1});
+ await call("Page.navigate",{url:BASE+"/tv-live?channel=test-frame"});
+ await until("(()=>{const v=document.querySelector('.zf-tv-stream-video');return v&&v.videoWidth===640&&v.currentTime>0.8&&document.querySelector('.zf-tv-stream').dataset.streamStage==='playing'})()","framing fixture",30000);
+ await evaluate("window.scrollTo(0,document.documentElement.scrollHeight);document.querySelector('[data-tv-focus=player-fullscreen]').click()");
+ await wait(2600);
+ const rect=await evaluate("(()=>{const v=document.querySelector('.zf-tv-stream-video'),r=v.getBoundingClientRect(),f=document.querySelector('.zf-tv-player-frame').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,fw:f.width,fh:f.height,scroll:scrollY,fit:getComputedStyle(v).objectFit,position:getComputedStyle(v).objectPosition}})()");
+ assert.ok(Math.abs(rect.x)<2&&Math.abs(rect.y-40)<2&&Math.abs(rect.w-1280)<2&&Math.abs(rect.h-720)<2,JSON.stringify(rect));
+ assert.equal(rect.scroll,0);assert.equal(rect.fit,"contain");assert.equal(rect.position,"50% 50%");
+ const framed=Buffer.from((await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false})).data,"base64");
+ writeFileSync("artifacts/tv-cinema-live-framing.png",framed);
+ const top=pngPixel(framed,640,60),bottom=pngPixel(framed,640,740),middle=pngPixel(framed,640,400),upper=pngPixel(framed,640,15),lower=pngPixel(framed,640,785);
+ assert.ok(top[1]>150&&top[1]>top[0]+60&&top[1]>top[2]+60,"Top edge must be green: "+top);
+ assert.ok(bottom[2]>150&&bottom[2]>bottom[0]+60&&bottom[2]>bottom[1]+60,"Bottom edge must be blue: "+bottom);
+ assert.ok(middle[0]>150&&middle[0]>middle[1]+60&&middle[0]>middle[2]+60,"Center must be red: "+middle);
+ assert.ok(Math.max(...upper)<18&&Math.max(...lower)<18,"Equal top/bottom letterbox bars: "+upper+" / "+lower);
+ await call("Emulation.setDeviceMetricsOverride",{width:1024,height:768,mobile:false,deviceScaleFactor:1});
+ await until("(()=>{const r=document.querySelector('.zf-tv-stream-video').getBoundingClientRect();return Math.abs(r.y-96)<2&&Math.abs(r.width-1024)<2&&Math.abs(r.height-576)<2})()","responsive centering");
+ await evaluate("document.querySelector('[data-tv-focus=player-fullscreen-exit]').click()");
+ await until("!document.documentElement.classList.contains('zf-live-cinema-lock')&&!document.querySelector('.is-tv-fullscreen')","exit restores document scrolling");
+ console.log("PASS fullscreen centered without top/bottom crop, scrolled entry, viewport resize and exit",rect,top,bottom);
 }catch(error){
  console.error(workerLog);
  try{const shot=await call("Page.captureScreenshot",{format:"png"});mkdirSync("artifacts",{recursive:true});writeFileSync("artifacts/tv-cinema-live-failure.png",Buffer.from(shot.data,"base64"))}catch{}

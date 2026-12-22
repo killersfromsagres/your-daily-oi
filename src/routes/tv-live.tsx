@@ -14,6 +14,7 @@ import { fetchCanaisFallbackClient } from "@/lib/canais";
 import { reuseUnchangedLiveChannels, retainLiveCatalogOnMetadataOutage } from "@/lib/tv-catalog-recovery";
 import { useTvFocus } from "@/lib/tv-focus";
 import { remoteKey } from "@/lib/tv-remote";
+import {mountTvLiveFraming} from "@/lib/tv-live-framing";
 import {useTvGridColumns} from "@/lib/tv-grid";
 
 
@@ -240,6 +241,11 @@ function TvLive(){
       el.removeEventListener("resize",sync);
     };
   },[activeId,status]);
+  // Fullscreen geometry follows the actual visible screen, not the scrolled page.
+  useEffect(()=>{
+    if(!cinema||!playerRef.current)return;
+    return mountTvLiveFraming(playerRef.current);
+  },[cinema]);
   // Fullscreen overlay disappears exactly 2s after it is exposed. It is
   // restored with any remote arrow/OK key, without remounting the decoder.
   useEffect(()=>{

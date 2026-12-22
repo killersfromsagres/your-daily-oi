@@ -186,7 +186,32 @@
  background:transparent!important;object-fit:contain!important;visibility:visible!important;
  border-radius:0!important;z-index:auto!important;animation:none!important;transition:none!important;
 }
-.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live .zf-tv-player-frame.is-tv-fullscreen{height:100vh!important;height:100dvh!important;min-height:0!important}
+/* Fullscreen is pixel-aligned to the visual viewport, with no crop even if
+   Android TV reports a scrolled layout viewport or a non-16:9 broadcast. */
+html.zf-live-cinema-lock,html.zf-live-cinema-lock body{
+ overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important;
+}
+.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live .zf-tv-player-frame.is-tv-fullscreen{
+ position:fixed!important;inset:auto!important;
+ top:var(--zf-live-view-y,0px)!important;left:var(--zf-live-view-x,0px)!important;
+ width:var(--zf-live-view-width,100vw)!important;
+ height:100vh!important;height:var(--zf-live-view-height,100vh)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:none!important;
+}
+.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live .zf-tv-player-frame.is-tv-fullscreen .zf-tv-stream{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;background:#000;aspect-ratio:auto!important;
+}
+.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live .zf-tv-player-frame.is-tv-fullscreen .zf-tv-stream-video{
+ position:absolute!important;inset:auto!important;
+ left:var(--zf-live-video-x,0px)!important;top:var(--zf-live-video-y,0px)!important;
+ width:var(--zf-live-video-width,100%)!important;height:var(--zf-live-video-height,100%)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;object-fit:contain!important;object-position:center center!important;
+ transform:none!important;filter:none!important;aspect-ratio:auto!important;
+}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-cinema-overlay.is-hidden{display:none!important}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-stream-status{background:#14171e;z-index:4;border:1px solid #ffffff14}
 .zf-tenfoot[data-tv-design="cinema"] .zf-tv-player-toolbar button,
