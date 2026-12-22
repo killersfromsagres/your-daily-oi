@@ -33,6 +33,7 @@ import {tvLibraryPage,type TvLibraryType} from "./lib/tv-library-catalog";
 import {mediaQualityApi} from "./server/vod-quality";
 import { rankSearchSuggestions } from "./lib/search-suggestions";
 import { playableVodSources, shortlistVodSources } from "./lib/vod-source-quality";
+import { checkTvProtection, handleTvAccess, isTvProtectedApi } from "./server/tv-access";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -2084,7 +2085,13 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const url = new URL(request.url);
-
+      if (url.pathname === "/api/tv/access") return await handleTvAccess(request, env);
+      const protectedTv = isTvProtectedApi(request, url);
+      if (protectedTv) {
+        const denied = await checkTvProtection(request, env);
+        if (denied) return denied;
+      }
+      const dispatch = async (): Promise<Response> => {
       if (url.pathname === "/api/catalogo") {
         return await handleCatalogoApi(url);
       }
@@ -2306,6 +2313,13 @@ export default {
         return new Response(normalized.body, { status: normalized.status, statusText: normalized.statusText, headers });
       }
       return normalized;
+      };
+      const result = await dispatch();
+      if (!protectedTv) return result;
+      const headers = new Headers(result.headers);
+      headers.set("Cache-Control", "private, no-store, max-age=0");
+      headers.append("Vary", "Cookie, User-Agent");
+      return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

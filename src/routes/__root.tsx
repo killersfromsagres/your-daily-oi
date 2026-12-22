@@ -43,6 +43,8 @@ import tvCinemaFocusCss from "../styles/tv-cinema-focus.css?url";
 import { installTvRemoteNavigation } from "@/lib/tv-remote";
 import { TV_APP_BUILD, TV_DEPLOYMENT_ID } from "@/lib/tv-build";
 import { Header } from "@/components/layout";
+import { TvAccessGate } from "@/components/tv/TvAccessGate";
+import tvAccessCss from "../styles/tv-access.css?url";
 
 function NotFoundComponent() {
   return (
@@ -122,6 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: tvAppPremiumCss },
       { rel: "stylesheet", href: tvHomeCss },
       { rel: "stylesheet", href: tvCinemaFocusCss },
+      { rel: "stylesheet", href: tvAccessCss },
        { rel: "stylesheet", href: brandCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/brand/zang-icon.svg", type: "image/svg+xml" },
@@ -152,7 +155,13 @@ function RootComponent() {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const navigate = useNavigate();
   const [tvWatch,setTvWatch] = useState(false);
+  const [tvSession,setTvSession] = useState(false);
   const isDedicatedTvHome = ["/tv-home", "/tv-live", "/tv-title"].includes(pathname);
+  useEffect(() => {
+    let installed = false;
+    try { installed = ["webos","tizen"].includes(sessionStorage.getItem("zf-installed-tv-app") || "") || sessionStorage.getItem("zf-dedicated-tv") === "1"; } catch {}
+    if (isDedicatedTvHome || installed || /ZangFlixTV\//i.test(navigator.userAgent)) setTvSession(true);
+  }, [isDedicatedTvHome, pathname]);
   useEffect(()=>{
     if(!pathname.startsWith("/assistir/")){setTvWatch(false);return;}
     let hosted=false;
@@ -179,10 +188,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Friday13EditionProvider>
+      <TvAccessGate required={isDedicatedTvHome || tvSession || tvWatch}>
       {!isDedicatedTvHome && !tvWatch && <div className="ambient-glow" aria-hidden />}
       {!isDedicatedTvHome && !tvWatch && <Header />}
       {tvWatch && <span hidden data-tv-build={TV_APP_BUILD} />}
       <Outlet />
+      </TvAccessGate>
       </Friday13EditionProvider>
     </QueryClientProvider>
   );
