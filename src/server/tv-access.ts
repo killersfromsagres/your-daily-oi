@@ -4,11 +4,16 @@ const INSTALL = "__Host-zf-tv-install";
 const ACCESS = "__Host-zf-tv-access";
 const YEAR = 365 * 24 * 60 * 60;
 const WINDOW = 300_000;
+const RENEW_BELOW_SECONDS = 90 * 24 * 60 * 60;
 const ID = /^[a-f0-9]{32}$/;
 const HEX = /^[a-f0-9]{64}$/;
 const encoder = new TextEncoder();
 type Env = Record<string, unknown>;
-type Policy = { active: boolean; generation: number };
+type Policy = { active: boolean; generation: number; requireFirstInstallation?: boolean };
+// A normal blocking operation never changes the approval generation.
+function accessRequired(policy: Policy, configured: boolean) {
+  return policy.active || (policy.requireFirstInstallation === true && configured);
+}
 const attempts = new Map<string, { from: number; count: number }>();
 let globalAttempts = { from: 0, count: 0 };
 
@@ -47,14 +52,15 @@ async function tokenFor(installation: string, key: string, policy: Policy) {
   const mac = await crypto.subtle.sign("HMAC", await signingKey(key), encoder.encode(payload));
   return payload + "." + hex(new Uint8Array(mac));
 }
-async function validToken(request: Request, key: string, policy: Policy) {
+async function validToken(request: Request, key: string, policy: Policy): Promise<{expires:number} | null> {
   const installation = cookie(request, INSTALL);
   const parts = cookie(request, ACCESS).split(".");
   if (!ID.test(installation) || parts.length !== 5 || parts[0] !== String(policy.generation) ||
       parts[1] !== installation || !/^\d{10}$/.test(parts[2] || "") ||
-      Number(parts[2]) <= Date.now() / 1000 || !ID.test(parts[3] || "") || !HEX.test(parts[4] || "")) return false;
+      Number(parts[2]) <= Date.now() / 1000 || !ID.test(parts[3] || "") || !HEX.test(parts[4] || "")) return null;
   const signature = new Uint8Array(parts[4]!.match(/../g)!.map(x => parseInt(x, 16)));
-  return crypto.subtle.verify("HMAC", await signingKey(key), signature, encoder.encode(parts.slice(0, 4).join(".")));
+  const valid = await crypto.subtle.verify("HMAC", await signingKey(key), signature, encoder.encode(parts.slice(0, 4).join(".")));
+  return valid ? {expires:Number(parts[2])} : null;
 }
 function permittedAttempt(id: string, now: number) {
   if (now - globalAttempts.from >= WINDOW) {
@@ -85,8 +91,8 @@ export function isTvProtectedApi(request: Request, url: URL) {
   } catch { return false; }
 }
 export async function checkTvProtection(request: Request, env: unknown, policy: Policy = TV_ACCESS_POLICY): Promise<Response | null> {
-  if (!policy.active) return null;
   const config = settings(env);
+  if (!accessRequired(policy, config.configured)) return null;
   if (!config.configured || !(await validToken(request, config.key, policy))) {
     return answer({error:"Acesso TV bloqueado", code:"TV_ACCESS_REQUIRED"}, 423);
   }
@@ -96,13 +102,18 @@ export async function handleTvAccess(request: Request, env: unknown, policy: Pol
   const config = settings(env);
   const existing = cookie(request, INSTALL);
   const installation = ID.test(existing) ? existing : randomId();
-  const cookies = [setCookie(INSTALL, installation)];
+  const cookies = ID.test(existing) ? [] : [setCookie(INSTALL, installation)];
+  const required = accessRequired(policy, config.configured);
   if (request.method === "GET") {
-    const authorized = !policy.active || (config.configured && await validToken(request, config.key, policy));
-    return answer({locked:!authorized, configured:config.configured}, 200, cookies);
+    const approved = config.configured ? await validToken(request, config.key, policy) : null;
+    // Approvals survive normal reblocking and are renewed during continued use.
+    if (approved && approved.expires - Math.floor(Date.now()/1000) <= RENEW_BELOW_SECONDS) {
+      cookies.push(setCookie(INSTALL, installation), setCookie(ACCESS, await tokenFor(installation, config.key, policy)));
+    }
+    return answer({locked:required && !approved, configured:config.configured, firstInstallationRequired:policy.requireFirstInstallation === true && config.configured}, 200, cookies);
   }
   if (request.method !== "POST") return answer({error:"Método inválido"},405);
-  if (!policy.active) return answer({locked:false},200,cookies);
+  if (!required) return answer({locked:false},200,cookies);
   if (!config.configured) return answer({locked:true,error:"Bloqueio ainda não configurado. Contate o administrador."},503,cookies);
   const origin = request.headers.get("origin");
   if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site") return answer({locked:true,error:"Solicitação inválida"},403);
@@ -118,6 +129,6 @@ export async function handleTvAccess(request: Request, env: unknown, policy: Pol
   if (!permittedAttempt(installation, Date.now())) return answer({locked:true,error:"Muitas tentativas. Aguarde cinco minutos."},429);
   if (!pinMatches(input, config.pin)) return answer({locked:true,error:"Código incorreto. Tente novamente."},403);
   attempts.delete(installation);
-  cookies.push(setCookie(ACCESS, await tokenFor(installation, config.key, policy)));
+  cookies.push(setCookie(INSTALL, installation), setCookie(ACCESS, await tokenFor(installation, config.key, policy)));
   return answer({locked:false},200,cookies);
 }

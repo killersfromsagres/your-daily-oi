@@ -1,22 +1,27 @@
-# Bloqueio Zangs — controlo da edição TV
+# Bloqueio Zangs — autorização de instalações de TV
 
-A política está **desativada por padrão**. O APK Android TV já carrega a interface hospedada em /tv-home; a interface nova entra em vigor após uma publicação normal da Lovable, sem reinstalar o APK compatível. A edição TV, incluindo reprodução via /assistir, consulta /api/tv/access a cada 10 segundos e ao voltar ao primeiro plano.
+A interface de segurança é hospedada na rota TV. O APK Android TV 2.9.3 já carrega a interface hospedada de /tv-home. O painel de vidro translúcido usa uma superfície ambiente própria (não expõe dados do catálogo enquanto bloqueado), indicadores mascarados redondos, teclado D-pad e validação automática ao digitar os seis números. Somente após confirmação do servidor aparece a animação verde de abertura.
 
-## Configuração segura obrigatória antes de ativar
-No ambiente **exclusivamente servidor** da hospedagem que serve zangflix.lovable.app, configure:
-- ZANGS_TV_PIN: o PIN de seis dígitos definido pelo proprietário.
-- ZANGS_TV_SIGNING_KEY: uma chave aleatória de no mínimo 32 caracteres (recomendável gerar 32 bytes criptograficamente aleatórios e codificar em hexadecimal).
+## Configuração obrigatória do ambiente
+Configure no ambiente **exclusivamente servidor** da hospedagem que serve zangflix.lovable.app:
+- ZANGS_TV_PIN: PIN de seis dígitos definido pelo proprietário.
+- ZANGS_TV_SIGNING_KEY: chave aleatória de no mínimo 32 caracteres; preferencialmente 32 bytes criptograficamente aleatórios codificados em hexadecimal.
 
-Não utilize VITE_ nem coloque esses valores em arquivos versionados, variáveis de frontend ou no APK. O repositório é público. A resposta GET /api/tv/access informa apenas o estado e se os segredos estão configurados. Confirme configured=true antes de ativar. Não habilite o serviço se a hospedagem não fornecer armazenamento de segredos no servidor.
+Não use VITE_, nem inclua os valores em arquivos versionados, variáveis de frontend ou no APK. O repositório é público. GET /api/tv/access retorna somente o estado, configured e firstInstallationRequired. A verificação inicial obrigatória inicia automaticamente quando ambos os segredos forem encontrados pelo servidor. Enquanto não estiverem configurados, a política preparada não interrompe os espectadores atuais.
 
-## Operação (apenas administrador do repositório)
-- "Bloqueio Zangs": altere src/server/tv-access-policy.ts para active: true **e incremente generation**. Publique a alteração. Todo cookie de autorização de gerações anteriores deixa de funcionar, inclusive os aparelhos que já tinham digitado o PIN.
-- "Desativar Bloqueio Zangs": active: false, mantendo generation. Publique a alteração. A próxima ativação sempre incrementa generation.
-- Nenhum endpoint público permite alterar a política. O PIN nunca é retornado nem incluído no bundle cliente.
+## Operação
+- Toda instalação sem autorização válida precisa do PIN para assistir, após configurar os segredos.
+- "Bloqueio Zangs": mantenha requireFirstInstallation=true; se desejar, altere active para true, **sem alterar generation**, e publique. Instalações previamente aprovadas continuam liberadas.
+- generation é uma versão criptográfica de emergência; não altere no bloqueio normal. Só incrementar com autorização explícita de revogação de todos os aparelhos.
+- Nenhum endpoint público altera a política. Não troque a chave de assinatura sem entender que isso invalida autorizações.
+- O servidor consulta o estado a cada 10 segundos e ao retornar ao primeiro plano. Com rede indisponível não é possível verificar o acesso.
 
-Cada instalação recebe um identificador aleatório numa cookie HttpOnly Secure SameSite Strict e outra cookie assinada HMAC, vinculada ao identificador e à geração. Não coletamos fingerprint, endereço MAC, identificador de hardware ou IP para identificar aparelhos. Limpar cookies/dados, reinstalar, compartilhar cookies ou mudar de origem pode exigir nova autorização. A autorização tem validade de 365 dias; o novo bloqueio revoga imediatamente no servidor publicado.
+## Identidade da instalação
+Uma identidade aleatória por instalação é guardada em cookie HttpOnly, Secure, SameSite Strict. Não usamos MAC, IP ou identificadores de hardware. O Android TV já usa android:allowBackup="false"; desinstalar ou limpar os dados do WebView normalmente remove as cookies. A reinstalação recebe outro identificador e o servidor exige novo PIN. Um token de outra instalação não valida. Alguns wrappers de TV que compartilham armazenamento com o navegador podem manter cookies fora do app; nesses ambientes, a limpeza do armazenamento também poderá ser necessária. Não há garantia antifraude absoluta contra um dispositivo comprometido ou clonagem de todo o armazenamento privado.
 
-A limitação de tentativas (5 por instalação e 120 globais em cinco minutos) é **por instância do servidor**, não distribuída. Para proteção forte contra tentativas distribuídas, adicionar rate limit persistente no gateway/armazenamento central antes da ativação pública. As APIs compartilhadas do site devem continuar acessíveis por navegadores comuns; portanto um APK adulterado pode imitar o navegador comum. Nenhum sistema baseado exclusivamente em um WebView e APIs web públicas dá garantia de bloqueio de hardware ou de impedir extração de fontes externas. Para impor licenciamento estrito seriam necessárias APIs autenticadas exclusivas da TV e, idealmente, atestação nativa e chaves por aparelho.
+Autorizações assinadas por HMAC são vinculadas ao identificador, chave e versão criptográfica. Têm 365 dias de validade, renovada no uso habitual quando faltar menos de 90 dias. Uma instalação sem uso por mais de um ano pode pedir novo código. É possível usar autenticação contínua sem guardar PIN no aparelho.
 
-## Teste
-`bun test tests/tv-access.test.ts`. Testa o estado inativo, PIN incorreto, liberação por instalação, assinatura adulterada, revogação por geração, limitação de tentativas e classificação de requisições. Faça smoke test de APK e publicação antes de habilitar o bloqueio na produção.
+A limitação de tentativas (5 por instalação e 120 globais em cinco minutos) é por instância, não distribuída. Para proteção forte contra tentativas distribuídas, utilizar rate limit persistente no gateway antes da ativação pública. As APIs compartilhadas com o site continuam acessíveis por navegadores comuns, e um APK adulterado pode imitar o navegador. Licenciamento estrito requer APIs exclusivas autenticadas e, idealmente, atestação nativa/chaves por instalação. O servidor rejeita acessos TV reconhecidos sem token válido.
+
+## Testes
+`bun test tests/tv-access.test.ts`. Verifica estado inativo sem configuração, instalação inicial obrigatória, liberação individual, preservação ao reativar bloqueio, reinstalação sem cookies, assinatura inválida, renovação e rate limit. Faça smoke test nas TVs físicas e de publicação antes de ativar em produção.

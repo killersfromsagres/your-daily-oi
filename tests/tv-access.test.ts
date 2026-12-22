@@ -13,10 +13,10 @@ const cookies = (r:Response) => r.headers.getSetCookie().map(s=>s.split(";")[0])
 describe("Zangs TV access", () => {
   test("disabled by default; absent secrets never lock inactive clients", async()=>{
     const r = await handleTvAccess(req(), {}, disabled);
-    expect(await r.json()).toEqual({locked:false,configured:false});
+    expect(await r.json()).toEqual({locked:false,configured:false,firstInstallationRequired:false});
     expect(await checkTvProtection(req(),{},disabled)).toBeNull();
   });
-  test("individual authorization, signature verification and global revocation", async()=>{
+  test("individual authorization, signature verification and explicit emergency revocation", async()=>{
     const a=await handleTvAccess(req(),env,enabled), b=await handleTvAccess(req(),env,enabled);
     const ca=cookies(a), cb=cookies(b);
     expect((await a.json()).locked).toBe(true);
@@ -34,6 +34,45 @@ describe("Zangs TV access", () => {
     expect((await checkTvProtection(req(session),{},enabled))?.status).toBe(423);
     expect(unlock.headers.get("cache-control")).toContain("no-store");
     expect(unlock.headers.get("set-cookie")).toContain("HttpOnly");
+  });
+  test("mandatory enrollment, approved installations survive reblocking, reinstall requires PIN", async()=>{
+    const enrollment = {active:false,generation:0,requireFirstInstallation:true};
+    const again = {...enrollment,active:true};
+    const unconfigured=await handleTvAccess(req(),{},enrollment);
+    expect(await unconfigured.json()).toEqual({locked:false,configured:false,firstInstallationRequired:false});
+    const first=await handleTvAccess(req(),env,enrollment);
+    expect(await first.json()).toEqual({locked:true,configured:true,firstInstallationRequired:true});
+    const original=cookies(first);
+    const unlocked=await handleTvAccess(req(original,env.ZANGS_TV_PIN),env,enrollment);
+    const approved=cookies(unlocked);
+    expect((await (await handleTvAccess(req(approved),env,again)).json()).locked).toBe(false);
+    expect(await checkTvProtection(req(approved),env,again)).toBeNull();
+    // Uninstall clears the installation's private cookie jar. Even a copied
+    // authorization cookie without its original installation cannot work.
+    const reinstall=await handleTvAccess(req(),env,enrollment);
+    const fresh=cookies(reinstall);
+    expect(fresh).not.toBe(original);
+    expect((await reinstall.json()).locked).toBe(true);
+    expect((await checkTvProtection(req(fresh),env,again))?.status).toBe(423);
+    const onlyAccess=approved.split("; ").find(c=>c.startsWith("__Host-zf-tv-access="))!;
+    expect((await checkTvProtection(req(fresh+"; "+onlyAccess),env,again))?.status).toBe(423);
+  });
+  test("rolling authorization renews during continued use", async()=>{
+    const policy={active:true,generation:0,requireFirstInstallation:true};
+    const start=await handleTvAccess(req(),env,policy);
+    const approved=cookies(await handleTvAccess(req(cookies(start),env.ZANGS_TV_PIN),env,policy));
+    const realNow=Date.now;
+    const now=realNow();
+    try {
+      Date.now=()=>now+300*86400000;
+      const refresh=await handleTvAccess(req(approved),env,policy);
+      expect((await refresh.json()).locked).toBe(false);
+      const renewed=cookies(refresh);
+      expect(renewed).not.toBe(approved);
+      Date.now=()=>now+370*86400000;
+      expect(await checkTvProtection(req(renewed),env,policy)).toBeNull();
+      expect((await checkTvProtection(req(approved),env,policy))?.status).toBe(423);
+    } finally { Date.now=realNow; }
   });
   test("rate limit and rejection of unconfigured active lock", async()=>{
     const setup=await handleTvAccess(req(),env,enabled);
