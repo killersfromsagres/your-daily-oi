@@ -21,14 +21,14 @@ import android.webkit.WebSettings;
 public final class MainActivity extends Activity {
   private WebView web;
   private boolean tvEdition;
-  private static final String TV_RUNTIME_VERSION = BuildConfig.TV_EDITION ? BuildConfig.VERSION_NAME : "2.9.2";
+  private static final String TV_RUNTIME_VERSION = BuildConfig.TV_EDITION ? BuildConfig.VERSION_NAME : "2.9.3";
   private View customView;
   private int previousOrientation;
   private int previousSystemUi;
   private int previousWindowFlags;
   private WebChromeClient.CustomViewCallback customCallback;
   private static final String HOME = "https://zangflix.lovable.app/";
-  private static final String TV_HOME = "https://zangflix.lovable.app/tv-home?zf-tv-app=androidtv&tvVersion=292";
+  private static final String TV_HOME = "https://zangflix.lovable.app/tv-home?zf-tv-app=androidtv&tvVersion=293";
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
     UiModeManager mode=(UiModeManager)getSystemService(UI_MODE_SERVICE);
@@ -69,6 +69,14 @@ public final class MainActivity extends Activity {
     web.getSettings().setAllowFileAccess(false);
     web.getSettings().setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient() {
+      @Override public void onPageCommitVisible(WebView view, String url) {
+        super.onPageCommitVisible(view,url);
+        ensureNativeTvVideo(view);
+      }
+      @Override public void onPageFinished(WebView view, String url) {
+        super.onPageFinished(view,url);
+        ensureNativeTvVideo(view);
+      }
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
         if(tvEdition && request.isForMainFrame() && "zangflix".equals(uri.getScheme()) && "exit".equals(uri.getHost())){
@@ -108,6 +116,23 @@ public final class MainActivity extends Activity {
     // Bypass a stale launch document without clearing local storage or cached assets.
     web.loadUrl(television ? TV_HOME + "&zf-launch=" + System.currentTimeMillis() : HOME);
   }
+  /**
+   * Keep the decoded WebView video surface visible even when an older hosted
+   * UI still contains an HQ canvas or filter. The style is scoped to VOD
+   * inside the TV edition, never to the mobile APK or external web origins.
+   * The hosted player independently disables the GPU copies and ranks sources.
+   */
+  private void ensureNativeTvVideo(WebView view) {
+    if (!tvEdition || web != view || isFinishing() || view.getUrl() == null) return;
+    Uri current = Uri.parse(view.getUrl());
+    if (!"https".equals(current.getScheme()) || !"zangflix.lovable.app".equals(current.getHost())) return;
+    String js = "(function(){if(location.origin!=='https://zangflix.lovable.app'||!document.documentElement)return;"
+      + "var id='zf-native-tv-video-293';if(document.getElementById(id))return;"
+      + "var s=document.createElement('style');s.id=id;"
+      + "s.textContent='.ydo-player-container video.ydo-player-video{opacity:1!important;visibility:visible!important;filter:none!important;-webkit-filter:none!important;transform:none!important;transition:none!important;will-change:auto!important;background:#000!important}.ydo-player-container canvas.ydo-hq-canvas{display:none!important}.ydo-player-container .ydo-controls-wrapper,.ydo-player-container .ydo-controls,.ydo-player-container .ydo-player-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';"
+      + "(document.head||document.documentElement).appendChild(s);})()";
+    try { view.evaluateJavascript(js,null); } catch (Exception ignored) {}
+  }
   @Override public void onBackPressed() {
     if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
     if(web==null){super.onBackPressed();return;}
@@ -142,7 +167,10 @@ public final class MainActivity extends Activity {
     super.onResume();
     if(web!=null){
       web.onResume();
-      if(tvEdition)web.evaluateJavascript("window.dispatchEvent(new Event('zf-tv-resume'))",null);
+      if(tvEdition){
+        ensureNativeTvVideo(web);
+        web.evaluateJavascript("window.dispatchEvent(new Event('zf-tv-resume'))",null);
+      }
     }
   }
   @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }

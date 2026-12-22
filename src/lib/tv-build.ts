@@ -1,7 +1,7 @@
 /** TV-only deployment compatibility contract. Keep the runtime stable for compatible hosted UI updates; native 2.9.1 checks this exact value. */
 export const TV_APP_BUILD = "2.9.1";
 /** Native APK release distributed by the site, independent of the legacy compatibility marker. */
-export const TV_APK_RELEASE = "2.9.2";
+export const TV_APK_RELEASE = "2.9.3";
 export const TV_APP_PROTOCOL = 3;
 
 

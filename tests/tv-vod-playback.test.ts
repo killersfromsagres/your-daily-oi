@@ -44,6 +44,17 @@ describe("Native TV video and expedited dubbed selection",()=>{
      expect(legacy({now:20000,time:20,width:1280,height:720,frames,active:true})).toBe(false);
    }
  });
+ test("APK 2.9.3 retains the native visible video guard for older hosted builds",()=>{
+   const java=readFileSync(new URL("../android/app/src/main/java/com/zangflix/app/MainActivity.java",import.meta.url),"utf8");
+   const gradle=readFileSync(new URL("../android/app/build.gradle.kts",import.meta.url),"utf8");
+   expect(gradle).toContain('versionCode = 17');
+   expect(gradle).toContain('versionName = "2.9.3"');
+   expect(java).toContain("ensureNativeTvVideo(view)");
+   expect(java).toContain("!tvEdition || web != view");
+   expect(java).toContain("location.origin!=='https://zangflix.lovable.app'");
+   expect(java).toContain("opacity:1!important;visibility:visible!important;filter:none!important");
+   expect(java).toContain("canvas.ydo-hq-canvas{display:none!important}");
+ });
  test("TV only uses the native surface; desktop/mobile retain optional HQ",()=>{
    const player=readFileSync(new URL("../src/components/player/OwnPlayer.tsx",import.meta.url),"utf8");
    const css=readFileSync(new URL("../src/styles/tv-cinema-focus.css",import.meta.url),"utf8");

@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/television/debug/app-television-debug.apk dist/ZANG-FLIX-TV.apk
-          "${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging dist/ZANG-FLIX-TV.apk | grep -F "package: name='com.zangflix.tv' versionCode='16' versionName='2.9.2'"
+          "${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging dist/ZANG-FLIX-TV.apk | grep -F "package: name='com.zangflix.tv' versionCode='17' versionName='2.9.3'"
           "${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging dist/ZANG-FLIX-TV.apk | grep -F 'leanback-launchable-activity'
           "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose dist/ZANG-FLIX-TV.apk
           (cd dist && sha256sum ZANG-FLIX-TV.apk > SHA256SUMS-TV.txt)
@@ -63,7 +63,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ZANG-FLIX-TV-2.9.2
+          name: ZANG-FLIX-TV-2.9.3
           path: dist/
           if-no-files-found: error
       - name: Publish separate TV release
@@ -72,8 +72,8 @@ jobs:
         run: |
           if gh release view tv-latest >/dev/null 2>&1; then
             gh release upload tv-latest dist/ZANG-FLIX-TV.apk dist/SHA256SUMS-TV.txt --clobber
-            gh release edit tv-latest --title "ZANG FLIX TV 2.9.2 — TCL Android TV / Google TV" --notes "Aplicativo exclusivo para TV Android/Google TV. Atualização automática da interface hospedada, sem avisos de versão nem reinstalação para mudanças web. APK de depuração; a instalação sobre um APK anterior depende de assinatura compatível."
+            gh release edit tv-latest --title "ZANG FLIX TV 2.9.3 — TCL Android TV / Google TV" --notes "Aplicativo exclusivo para TV Android/Google TV. Proteção nativa contra tela cinza no player da TV e abertura sem cache obsoleto. A nova seleção rápida de fontes dubladas e o player nativo são fornecidos pela interface publicada no Lovable. Atualizações web automáticas. APK de depuração; a instalação sobre um APK anterior depende de assinatura compatível."
           else
-            gh release create tv-latest dist/ZANG-FLIX-TV.apk dist/SHA256SUMS-TV.txt --title "ZANG FLIX TV 2.9.2 — TCL Android TV / Google TV" --notes "Aplicativo exclusivo para TV Android/Google TV. Atualização automática da interface hospedada, sem avisos de versão nem reinstalação para mudanças web. APK de depuração; a instalação sobre um APK anterior depende de assinatura compatível."
+            gh release create tv-latest dist/ZANG-FLIX-TV.apk dist/SHA256SUMS-TV.txt --title "ZANG FLIX TV 2.9.3 — TCL Android TV / Google TV" --notes "Aplicativo exclusivo para TV Android/Google TV. Proteção nativa contra tela cinza no player da TV e abertura sem cache obsoleto. A nova seleção rápida de fontes dubladas e o player nativo são fornecidos pela interface publicada no Lovable. Atualizações web automáticas. APK de depuração; a instalação sobre um APK anterior depende de assinatura compatível."
           fi
           gh release view tv-latest --json assets --jq '.assets[].name' | grep -Fx 'ZANG-FLIX-TV.apk'
