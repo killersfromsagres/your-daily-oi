@@ -5,3 +5,9 @@ export const TV_APP_PROTOCOL = 3;
 
 /** Hosted cinema UI revision, independent of the native compatibility version. */
 export const TV_UI_REVISION = "cinema-1";
+
+
+// Injected at build time by Vite, identically in the hosted UI and API.
+// Direct source/test execution has no deployed revision and must not auto-reload.
+declare const __ZF_TV_DEPLOYMENT__: string;
+export const TV_DEPLOYMENT_ID = typeof __ZF_TV_DEPLOYMENT__ === "string" ? __ZF_TV_DEPLOYMENT__ : "";

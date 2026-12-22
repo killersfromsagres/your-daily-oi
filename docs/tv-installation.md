@@ -50,3 +50,12 @@ Fontes Samsung: https://developer.samsung.com/smarttv/develop/getting-started/us
 - TCL Roku OS não executa APK Android e requer outro aplicativo SceneGraph/BrightScript; não disponibilizar um instalador Roku inexistente.
 - Os APKs de CI são assinados com chave debug. Distribuição e atualizações permanentes exigem uma assinatura de release estável.
 - Compatibilidade de vídeo e DRM deve ser validada em dispositivos reais; este projeto não garante reprodução de toda fonte.
+
+
+## Atualização automática da interface hospedada
+
+- O APK é um shell: a interface, catálogo, correções de layout e recursos web vêm diretamente de `zangflix.lovable.app`. Publique no Lovable normalmente; não é necessário gerar outro APK para mudanças web.
+- Cada build recebe automaticamente um identificador distinto, servido por `/api/tv/build` e pelo HTML publicado. A TV consulta esse identificador ao entrar no catálogo, ao voltar ao primeiro plano e aproximadamente a cada 60 segundos enquanto o catálogo está aberto.
+- A nova versão só é aplicada depois de confirmar que o HTML publicado corresponde ao identificador e que o catálogo está ocioso. Busca, diálogos e reprodução de filmes, séries e canais não são interrompidos; a atualização é retomada no catálogo. Se a rede falhar, o app permanece na versão atual, sem alertas de publicação.
+- A compatibilidade nativa `2.9.1` permanece estável. A primeira publicação deste mecanismo pode exigir fechar e reabrir o aplicativo já instalado uma vez para carregar o atualizador. Histórico, preferências e favoritos não são apagados.
+- Mudanças no código Android nativo (permissões, WebView, ícone ou integração com o sistema) não são atualizações web: elas ainda precisam de um APK assinado de forma compatível. A atualização automática descrita aqui não instala arquivos APK.

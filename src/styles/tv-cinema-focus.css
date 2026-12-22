@@ -8,3 +8,7 @@ html[data-zf-tv-app-watch="true"] .ydo-header,
 html[data-zf-tv-app-watch="true"] .zf-mobile-dock,
 html[data-zf-tv-app-watch="true"] .ambient-glow{display:none!important}
 html[data-zf-tv-app-watch="true"] :is(.ydo-player-container,.ydo-live-player-container){background:#070b10}
+
+/* This ID belongs exclusively to the obsolete native TV 2.9.1 warning.
+   Keep already installed APKs quiet even if the old check runs before hydration. */
+#zf-host-version-warning { display: none !important; }

@@ -1,7 +1,7 @@
 name: Verify dedicated TV Cinema redesign
 on:
   push:
-    branches: [main, 'verify/tv-cinema-*']
+    branches: [main, 'verify/tv-cinema-*', 'verify/tv-auto-update-*']
     paths:
       - 'src/routes/tv-*.tsx'
       - 'src/routes/__root.tsx'
@@ -9,6 +9,9 @@ on:
       - 'src/components/tv/TvLibrary.tsx'
       - 'src/styles/tv-cinema*.css'
       - 'tests/tv-cinema-design.test.ts'
+      - 'tests/tv-auto-update.test.ts'
+      - 'src/server.ts'
+      - 'vite.config.ts'
       - 'scripts/smoke-tv-cinema.mjs'
       - '.github/workflows/verify-tv-cinema.yml'
   workflow_dispatch:
@@ -23,7 +26,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: TV navigation and isolation tests
-        run: bun test tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts
+        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts
       - name: Production build
         run: bun run build
       - name: Test real TV UI and remote navigation

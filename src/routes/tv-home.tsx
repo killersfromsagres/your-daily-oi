@@ -14,6 +14,7 @@ import { getProgress, getSavedList, toggleSaved } from "@/lib/storage";
 import { useTvFocus } from "@/lib/tv-focus";
 import { remoteKey } from "@/lib/tv-remote";
 import {TV_APP_BUILD,TV_UI_REVISION} from "@/lib/tv-build";
+import { installTvAutoUpdate } from "@/lib/tv-auto-update";
 import {tvHeroesFromResponse} from "@/lib/tv-hero-client";
 import type { WatchProgress } from "@/lib/types";
 import { tvHistory, tvPercent, tvTime, tvRememberSession } from "@/lib/tv-watch-history";
@@ -61,7 +62,6 @@ function TvHome(){
   const [heroes,setHeroes]=useState<TvItem[]>([]);
   const [heroIndex,setHeroIndex]=useState(0);
   const [failedBackdrops,setFailedBackdrops]=useState<string[]>([]);
-  const [serverOutdated,setServerOutdated]=useState(false);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
@@ -112,16 +112,8 @@ function TvHome(){
       .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
     return()=>{controller.abort();window.removeEventListener("focus",refresh);};
   },[]);
-  useEffect(()=>{
-    // The native APK may be newer than the web service at its configured host.
-    // Report a version mismatch instead of silently showing an empty banner.
-    const controller=new AbortController();
-    void fetch("/api/tv/build",{signal:controller.signal,cache:"no-store"})
-      .then(async response=>response.ok?response.json():null)
-      .then(data=>{if(!controller.signal.aborted)setServerOutdated(!data||data.version!==TV_APP_BUILD)})
-      .catch(()=>{if(!controller.signal.aborted)setServerOutdated(true)});
-    return()=>controller.abort();
-  },[]);
+  // The hosted TV UI refreshes only on an idle catalog, never inside a player.
+  useEffect(()=>installTvAutoUpdate(),[]);
   useEffect(()=>{
     if(loading||heroes.length>=8||requestedExtraArtwork.current)return;
     requestedExtraArtwork.current=true;
@@ -234,7 +226,7 @@ function TvHome(){
       </aside>
       {section==="sports"?<TvSportsArena onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"sports"}})}/>:section==="settings"||section==="help"?<section className="zf-ref-utility" aria-label={section==="settings"?"Configurações":"Ajuda"}>
         <h1>{section==="settings"?"Configurações":"Ajuda"}</h1>
-        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>Versão: {TV_APP_BUILD}{serverOutdated?" · Hospedagem desatualizada":""}</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
+        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>Versão do aplicativo: {TV_APP_BUILD} · Atualizações automáticas</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
       </section>:section!=="all"&&section!=="saved"&&section!=="recent"?<TvLibrary key={section} type={section} onOpen={openItem}/>:<>
       {section==="all"&&<div className="zf-home-feature-stack is-tv">
        <section className="zf-immersive-hero" aria-label="Destaques de filmes">
@@ -253,7 +245,7 @@ function TvHome(){
           <button type="button" className="zf-ref-top-icon" data-tv-focus="top-back" data-tv-left-target="nav-all" aria-label="Voltar" onClick={onBack}><ChevronLeft size={26}/></button>
           <button type="button" className="zf-tv-top-search" data-tv-focus="top-search" data-tv-down-target="hero-play" onClick={showSearch}><Search size={20}/> <span>Buscar</span></button>
           <nav className="zf-ref-top-nav" aria-label="Acesso rápido"><button type="button" data-tv-focus="top-films" onClick={()=>selectSection("f")}>Filmes</button><button type="button" data-tv-focus="top-live" onClick={()=>void navigate({to:"/tv-live"})}>TV ao vivo</button><button type="button" data-tv-focus="top-series" onClick={()=>selectSection("s")}>Séries</button></nav>
-          <button type="button" className="zf-ref-top-icon zf-ref-status" data-tv-focus="top-status" onClick={()=>selectSection("settings")} aria-label="Status e configurações"><Bell size={20}/>{serverOutdated&&<i/>}</button>
+          <button type="button" className="zf-ref-top-icon zf-ref-status" data-tv-focus="top-status" onClick={()=>selectSection("settings")} aria-label="Status e configurações"><Bell size={20}/></button>
           <button type="button" className="zf-ref-profile" data-tv-focus="top-list" onClick={()=>selectSection("saved")} aria-label="Minha lista"><img src="/brand/zang-mark.webp?v=2" alt="" width={32} height={32}/></button>
         </header>
         <div className="zf-hero-copy">
@@ -272,7 +264,6 @@ function TvHome(){
         </div>}
       </section>
       </div>}
-      {serverOutdated&&<div className="zf-tv-update-warning" role="status">A versão publicada da TV está desatualizada. Os banners HD e os canais podem não funcionar até atualizar a hospedagem.</div>}
       {loading?<p className="zf-tenfoot-notice" role="status">Carregando sua experiência de TV…</p>:
         error?<p className="zf-tenfoot-notice" role="alert">Não foi possível carregar o catálogo. <button type="button" data-tv-focus="retry" data-tv-row="notice" onClick={()=>location.reload()}>Tentar novamente</button></p>:
         <div className={"zf-immersive-shelves"+(section!=="all"?" zf-tv-standalone-shelves":"")}>

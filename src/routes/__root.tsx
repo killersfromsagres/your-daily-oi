@@ -41,6 +41,7 @@ import serverSelectorCss from "../styles/server-selector.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import tvCinemaFocusCss from "../styles/tv-cinema-focus.css?url";
 import { installTvRemoteNavigation } from "@/lib/tv-remote";
+import { TV_APP_BUILD, TV_DEPLOYMENT_ID } from "@/lib/tv-build";
 import { Header } from "@/components/layout";
 
 function NotFoundComponent() {
@@ -79,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#090909" },
+      { name: "zf-tv-deployment", content: TV_DEPLOYMENT_ID },
       { name: "application-name", content: "ZANG FLIX" },
       { name: "apple-mobile-web-app-title", content: "ZANG FLIX" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -179,6 +181,7 @@ function RootComponent() {
       <Friday13EditionProvider>
       {!isDedicatedTvHome && !tvWatch && <div className="ambient-glow" aria-hidden />}
       {!isDedicatedTvHome && !tvWatch && <Header />}
+      {tvWatch && <span hidden data-tv-build={TV_APP_BUILD} />}
       <Outlet />
       </Friday13EditionProvider>
     </QueryClientProvider>

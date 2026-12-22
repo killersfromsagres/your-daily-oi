@@ -60,7 +60,9 @@ function installFixture(data){
    if(url.searchParams.get("tv")==="1"){await new Promise(resolve=>setTimeout(resolve,250));return send({rows:data.rows,hero:data.hero,heroes:data.heroes});}
   }
   if(url.pathname==="/api/tv/featured"||url.pathname==="/api/destaques")return send({heroes:[]});
-  if(url.pathname==="/api/tv/build")return send({version:"2.9.1"});
+  if(url.pathname==="/api/tv/build" && window.__zfTestDeployment)return send({version:"2.9.1",protocol:3,deployment:window.__zfTestDeployment});
+  if(url.pathname==="/tv-home" && url.searchParams.has("zf-tv-check") && window.__zfTestDeployment)
+   return new Response('<html><head><meta name="zf-tv-deployment" content="'+window.__zfTestDeployment+'"></head></html>',{headers:{"content-type":"text/html"}});
   if(url.pathname==="/api/item"){
    const item=Object.values(data.items).flat().find(i=>i.id===url.searchParams.get("id"))||data.hero;
    return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.posterUrl,voteAverage:7.8,cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
@@ -76,6 +78,14 @@ try{
  let online=false;
  for(let n=0;n<100;n++){if(worker.exitCode!==null)throw Error(workerLog);try{if((await fetch(BASE+"/tv-home",{signal:AbortSignal.timeout(1000)})).ok){online=true;break}}catch{}await wait(300)}
  assert.ok(online,workerLog);
+ // Validate that the actual built server and document agree on the automatically injected revision.
+ const versionResponse=await fetch(BASE+"/api/tv/build?verify=1");
+ const version=await versionResponse.json();
+ assert.match(version.deployment,/^[a-f0-9-]{36}$/);
+ assert.match(versionResponse.headers.get("cache-control"),/no-store/);
+ const htmlResponse=await fetch(BASE+"/tv-home?verify=1");const html=await htmlResponse.text();
+ assert.match(htmlResponse.headers.get("cache-control"),/no-store/);
+ assert.ok(html.includes(version.deployment), "SSR document does not match the deployment endpoint");
  const profile=mkdtempSync(join(tmpdir(),"zf-cinema-chrome-"));
  chrome=spawn(cmd,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--remote-allow-origins=*","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
  const portFile=join(profile,"DevToolsActivePort");for(let n=0;n<100&&!existsSync(portFile);n++)await wait(120);
@@ -130,6 +140,25 @@ try{
   await evaluate("sessionStorage.removeItem('zf-tv-home-section');sessionStorage.removeItem('zf-tv-focus:home');localStorage.clear()");
   console.log("PASS",width,height,"home, movie, catalog restore, series, search, live, modal and focus rings");
  }
+ // Simulate the actual polling protocol across a hosted deployment while the old APK is installed.
+ await call("Page.navigate",{url:BASE+"/tv-home"});
+ await until("!!document.querySelector('[data-tv-build=\\'2.9.1\\']') && !!document.querySelector('[data-tv-focus=open-search]')","TV compatibility marker");
+ assert.equal(await evaluate("document.querySelector('meta[name=zf-tv-deployment]').content"),version.deployment);
+ await evaluate("(()=>{const n=document.createElement('div');n.id='zf-host-version-warning';n.style.cssText='display:block;position:fixed;z-index:2147483647';n.textContent='Aviso antigo';document.body.appendChild(n)})()");
+ assert.equal(await evaluate("getComputedStyle(document.getElementById('zf-host-version-warning')).display"),"none");
+ await focus("open-search");await key("Enter");await until("!!document.querySelector('.zf-ref-search-open')","update deferral search");
+ const oldDocument=await evaluate("performance.timeOrigin");
+ const nextDeployment="99999999-9999-4999-8999-999999999999";
+ await evaluate("window.__zfTestDeployment="+JSON.stringify(nextDeployment));
+ await wait(5500);await evaluate("window.dispatchEvent(new Event('zf-tv-resume'))");
+ await wait(17000);
+ assert.equal(await evaluate("performance.timeOrigin"),oldDocument,"update must not reload during search");
+ await key("Escape");await until("!document.querySelector('.zf-ref-search-open')","close search before update");
+ for(let n=0;n<100;n++){try{if(await evaluate("performance.timeOrigin!=="+oldDocument+" && document.readyState==='complete'"))break}catch{}await wait(300)}
+ assert.notEqual(await evaluate("performance.timeOrigin"),oldDocument,"idle TV should automatically reload");
+ assert.ok((await evaluate("sessionStorage.getItem('zf-tv-update-attempt')")).startsWith(nextDeployment+"."));
+ await until("!!document.querySelector('[data-tv-build=\\'2.9.1\\']')","updated TV compatibility marker");
+ console.log("PASS automatic deployment check, legacy warning suppression, idle reload and search protection");
  // TV stylesheet must not affect ordinary web UI even after direct navigation.
  await call("Network.setUserAgentOverride",{userAgent:"Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36"});
  await call("Page.navigate",{url:BASE+"/"});

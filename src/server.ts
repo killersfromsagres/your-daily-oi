@@ -28,7 +28,7 @@ import { selectRotatingHero, HERO_ROTATION_MS } from "./lib/hero-rotation";
 import { selectTvFeatured } from "./lib/tv-featured";
 import { selectTvHeroCandidates } from "./lib/tv-featured-candidates";
 import { getTvHeroArt } from "./lib/tv-hero-art";
-import { TV_APP_BUILD, TV_APP_PROTOCOL } from "./lib/tv-build";
+import { TV_APP_BUILD, TV_APP_PROTOCOL, TV_DEPLOYMENT_ID } from "./lib/tv-build";
 import {tvLibraryPage,type TvLibraryType} from "./lib/tv-library-catalog";
 import {mediaQualityApi} from "./server/vod-quality";
 import { rankSearchSuggestions } from "./lib/search-suggestions";
@@ -2089,7 +2089,7 @@ export default {
         return await handleCatalogoApi(url);
       }
       if (url.pathname === "/api/tv/build") {
-        return jsonResponse({version:TV_APP_BUILD,protocol:TV_APP_PROTOCOL,
+        return jsonResponse({version:TV_APP_BUILD,protocol:TV_APP_PROTOCOL,deployment:TV_DEPLOYMENT_ID,
           features:["tv-hero-hd","tv-stream-finite","tv-only-interface"]},
           200,"no-cache, no-store, must-revalidate");
       }
@@ -2296,7 +2296,16 @@ export default {
 
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      // Always revalidate TV documents, including the launch URL of already installed APKs.
+      // Hashed JS/CSS assets keep their normal long-lived caching.
+      if (["/tv-home", "/tv-title", "/tv-live"].includes(url.pathname) &&
+          normalized.headers.get("content-type")?.includes("text/html")) {
+        const headers = new Headers(normalized.headers);
+        headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+        return new Response(normalized.body, { status: normalized.status, statusText: normalized.statusText, headers });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

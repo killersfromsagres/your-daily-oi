@@ -69,12 +69,6 @@ public final class MainActivity extends Activity {
     web.getSettings().setAllowFileAccess(false);
     web.getSettings().setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient() {
-      @Override public void onPageFinished(WebView view,String url){
-        super.onPageFinished(view,url);
-        if(tvEdition && url!=null && url.startsWith("https://zangflix.lovable.app/")){
-          view.postDelayed(()->checkPublishedTvVersion(view),7000);
-        }
-      }
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
         if(tvEdition && request.isForMainFrame() && "zangflix".equals(uri.getScheme()) && "exit".equals(uri.getHost())){
@@ -111,22 +105,8 @@ public final class MainActivity extends Activity {
       }
     });
     setContentView(web);
-    web.loadUrl(television ? TV_HOME : HOME);
-  }
-  /** The APK is a WebView shell and does not contain the hosted web bundles. */
-  private void checkPublishedTvVersion(WebView view){
-    if(web!=view || isFinishing())return;
-    String js="(function(){"
-      +"var ok=document.querySelector('[data-tv-build=\\\"2.9.1\\\"]');"
-      +"if(ok){var old=document.getElementById('zf-host-version-warning');if(old)old.remove();return 'ready';}"
-      +"if(!document.body)return 'no-body';"
-      +"if(document.getElementById('zf-host-version-warning'))return 'already';"
-      +"var w=document.createElement('div');w.id='zf-host-version-warning';"
-      +"w.textContent='ATENÇÃO: esta TV está abrindo uma versão antiga do site. Publique a atualização 2.9.1 no Lovable para acessar o novo guia de TV, jogos e correções de episódios.';"
-      +"w.style.cssText='position:fixed;z-index:2147483647;left:8%;right:8%;bottom:3%;padding:16px 20px;border-radius:12px;background:#171717;color:#fff;border:2px solid #e32930;font:600 16px system-ui;line-height:1.4;box-shadow:0 10px 30px #0009';"
-      +"document.body.appendChild(w);return 'old';"
-      +"})()";
-    try{view.evaluateJavascript(js,null);}catch(Exception ignored){}
+    // Bypass a stale launch document without clearing local storage or cached assets.
+    web.loadUrl(television ? TV_HOME + "&zf-launch=" + System.currentTimeMillis() : HOME);
   }
   @Override public void onBackPressed() {
     if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
@@ -158,6 +138,12 @@ public final class MainActivity extends Activity {
     if(web!=null){web.evaluateJavascript("document.querySelectorAll('video').forEach(v=>v.pause())",null);web.onPause();}
     super.onPause();
   }
-  @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
+  @Override protected void onResume(){
+    super.onResume();
+    if(web!=null){
+      web.onResume();
+      if(tvEdition)web.evaluateJavascript("window.dispatchEvent(new Event('zf-tv-resume'))",null);
+    }
+  }
   @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }
