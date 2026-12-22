@@ -264,3 +264,5 @@
  .zf-tenfoot[data-tv-design="cinema"].zf-tv-reference .zf-poster-tile:not(.zf-history-tile)[data-tv-focus]:focus{flex-basis:calc((100% - var(--cin-gap))/2)}
  .zf-tenfoot[data-tv-design="cinema"] .zf-search-tile{grid-template-columns:minmax(48px,40%) minmax(0,1fr);gap:4px 7px}
 }
+
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus]{scroll-margin:12px}

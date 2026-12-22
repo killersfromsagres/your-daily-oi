@@ -10,7 +10,7 @@ on:
       - 'src/components/player/TvStreamPlayer.tsx'
       - 'scripts/smoke-tv-live-premium.mjs'
       - 'tests/tv-premium-artwork.test.ts'
-      - 'tests/fixtures/tv-live-*.mp4.b64'
+      - 'tests/fixtures/tv-live-*.b64'
       - 'src/styles/tv-cinema*.css'
       - 'tests/tv-cinema-design.test.ts'
       - 'tests/tv-auto-update.test.ts'
@@ -31,6 +31,10 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: TV navigation and isolation tests
         run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts
+      - name: Prepare native VOD regression fixture
+        run: |
+          mkdir -p public/zf-test
+          base64 -d tests/fixtures/tv-red-360p.mp4.b64 > public/zf-test/red-1080p.mp4
       - name: Production build
         run: bun run build
       - name: Test real TV UI and remote navigation
@@ -40,12 +44,18 @@ jobs:
           mkdir -p artifacts
           base64 -d tests/fixtures/tv-live-black-360p.mp4.b64 > artifacts/live-fixture-black.mp4
           base64 -d tests/fixtures/tv-live-red-360p.mp4.b64 > artifacts/live-fixture-red.mp4
+          base64 -d tests/fixtures/tv-live-hls-init.mp4.b64 > artifacts/live-fixture-init.mp4
+          base64 -d tests/fixtures/tv-live-hls-red.m4s.b64 > artifacts/live-fixture-red.m4s
       - name: Test visible live picture and fullscreen recovery
         run: bun scripts/smoke-tv-live-premium.mjs
+      - name: Verify native VOD playback and dubbed fallback
+        run: bun scripts/smoke-tv-vod-native.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tv-cinema-visuals
-          path: artifacts/tv-cinema-*.png
+          path: |
+            artifacts/tv-cinema-*.png
+            artifacts/tv-vod-*.png
           if-no-files-found: warn
           retention-days: 7

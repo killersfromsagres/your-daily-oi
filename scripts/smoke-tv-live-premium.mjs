@@ -61,7 +61,8 @@ function installFixture(){
  window.fetch=async function(input,options){
   const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url,location.href);
   if(url.origin===location.origin&&url.pathname==="/api/canais")return send({categorias:["Notícias"],canais:[
-   {id:"test-live",nome:"Canal de teste",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/black.mp4"},{url:"http://fixture.invalid/red.mp4"}]}
+   {id:"test-live",nome:"Canal de teste",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/black.mp4"},{url:"http://fixture.invalid/red.mp4"}]},
+   {id:"test-hls",nome:"Canal HLS",categoria:"Notícias",fontes:[{url:"http://fixture.invalid/red.m3u8"}]}
   ]});
   if(url.origin===location.origin&&url.pathname==="/api/epg/agora")return send([]);
   return native(input,options);
@@ -79,15 +80,22 @@ try{
  const port=Number(readFileSync(portFile,"utf8").split("\n")[0]);const targets=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json();
  ws=new WebSocket(targets.find(x=>x.type==="page").webSocketDebuggerUrl);
  const black=readFileSync("artifacts/live-fixture-black.mp4"),red=readFileSync("artifacts/live-fixture-red.mp4");
- let blackRequests=0,redRequests=0;
+ const init=readFileSync("artifacts/live-fixture-init.mp4"),segment=readFileSync("artifacts/live-fixture-red.m4s");
+ const manifest=Buffer.from('#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:30\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="/api/live-proxy?url=http%3A%2F%2Ffixture.invalid%2Finit.mp4"\n#EXTINF:30.0,\n/api/live-proxy?url=http%3A%2F%2Ffixture.invalid%2Fred.m4s\n#EXT-X-ENDLIST\n');
+ let blackRequests=0,redRequests=0,hlsRequests=0;
  ws.addEventListener("message",e=>{
   const r=JSON.parse(e.data);
   if(r.method==="Fetch.requestPaused"){
    const {requestId,request}=r.params;
    const url=new URL(request.url);
-   const source=url.searchParams.get("fonte")==="1"||String(url.searchParams.get("url")).includes("/red.mp4");
-   const body=source?red:black;if(source)redRequests++;else blackRequests++;
-   void call("Fetch.fulfillRequest",{requestId,responseCode:200,responseHeaders:[{name:"Content-Type",value:"video/mp4"},{name:"Content-Length",value:String(body.length)},{name:"Cache-Control",value:"no-store"}],body:body.toString("base64")});
+   const target=String(url.searchParams.get("url"));
+   const source=url.searchParams.get("fonte")==="1"||target.includes("/red.mp4");
+   let body=source?red:black,contentType="video/mp4";
+   if(url.searchParams.get("canal")==="test-hls"||target.endsWith("/red.m3u8")){body=manifest;contentType="application/vnd.apple.mpegurl";hlsRequests++}
+   else if(target.endsWith("/init.mp4")){body=init;hlsRequests++}
+   else if(target.endsWith("/red.m4s")){body=segment;contentType="video/iso.segment";hlsRequests++}
+   else if(source)redRequests++;else blackRequests++;
+   void call("Fetch.fulfillRequest",{requestId,responseCode:200,responseHeaders:[{name:"Content-Type",value:contentType},{name:"Content-Length",value:String(body.length)},{name:"Cache-Control",value:"no-store"}],body:body.toString("base64")});
    return;
   }
   const p=pending.get(r.id);if(!p)return;clearTimeout(p.timeout);pending.delete(r.id);r.error?p.reject(Error(JSON.stringify(r.error))):p.resolve(r.result);
@@ -117,6 +125,14 @@ try{
  const fullbytes=Buffer.from(fullshot.data,"base64");writeFileSync("artifacts/tv-cinema-live-fullscreen.png",fullbytes);
  const center=pngPixel(fullbytes,640,360);assert.ok(center[0]>160&&center[0]>center[1]+60&&center[0]>center[2]+60,"Fullscreen video must be red: "+center);
  console.log("PASS real live player rejects black frames, switches source, displays video in normal and full screen",rgb,center);
+ await call("Page.navigate",{url:BASE+"/tv-live?channel=test-hls"});
+ await until("(()=>{const v=document.querySelector('.zf-tv-stream-video');return v&&v.currentTime>0.8&&v.videoWidth===640&&document.querySelector('.zf-tv-stream').dataset.streamStage==='playing'})()","HLS picture",30000);
+ assert.ok(hlsRequests>=3,"HLS must request manifest, init and media");
+ const hlsRect=await evaluate("(()=>{const r=document.querySelector('.zf-tv-stream-video').getBoundingClientRect();return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}})()");
+ const hlsShot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+ const hlsBytes=Buffer.from(hlsShot.data,"base64");writeFileSync("artifacts/tv-cinema-live-hls.png",hlsBytes);
+ const hlsRgb=pngPixel(hlsBytes,hlsRect.x,hlsRect.y);assert.ok(hlsRgb[0]>160&&hlsRgb[0]>hlsRgb[1]+60&&hlsRgb[0]>hlsRgb[2]+60,"HLS video is not red: "+hlsRgb);
+ console.log("PASS HLS decoder and visible native video",hlsRgb);
 }catch(error){
  console.error(workerLog);
  try{const shot=await call("Page.captureScreenshot",{format:"png"});mkdirSync("artifacts",{recursive:true});writeFileSync("artifacts/tv-cinema-live-failure.png",Buffer.from(shot.data,"base64"))}catch{}
