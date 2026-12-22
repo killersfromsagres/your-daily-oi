@@ -1,8 +1,8 @@
 /* ZangFlix Panorama: only catalog/detail TV surfaces, never a video surface. */
 .zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"]{
- --cin-bg:oklch(.145 .025 235);--cin-panel:oklch(.21 .025 235);--cin-panel-raised:oklch(.28 .025 235);
- --cin-text:oklch(.97 .005 235);--cin-muted:oklch(.76 .022 235);--cin-accent:oklch(.68 .21 24);
- --cin-focus:oklch(.98 .012 215);--cin-line:oklch(.95 .012 215 / .16);--cin-shadow:oklch(.08 .01 235 / .65);
+ --cin-bg:#101922;--cin-panel:#1b2731;--cin-panel-raised:#303d47;
+ --cin-text:#f4f5f6;--cin-muted:#c0cbd1;--cin-accent:#ea5453;
+ --cin-focus:#ffffff;--cin-line:rgba(255,255,255,.16);--cin-shadow:rgba(0,0,0,.65);
  --cin-gutter:4vw;--cin-gap:1.4vw;--tv-ring:2px;--rail:0px;
  padding:0 0 4vh;margin:0;min-height:100vh;background:var(--cin-bg);color:var(--cin-text);overflow-x:clip;
  font-size:clamp(18px,1.45vw,28px);scroll-padding-top:19vh;
@@ -21,7 +21,7 @@
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-home-feature-stack{padding:0;margin:0;position:relative}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-immersive-hero{width:100%;height:41vh;min-height:0;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--cin-bg)}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 35%;z-index:0;animation:none;filter:none}
-.zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--cin-bg) 0%,color-mix(in oklch,var(--cin-bg) 89%,transparent) 22%,transparent 80%),linear-gradient(0deg,var(--cin-bg),transparent 70%)}
+.zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--cin-bg) 0%,rgba(16,25,34,.89) 22%,transparent 80%),linear-gradient(0deg,var(--cin-bg),transparent 70%)}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-copy{left:var(--cin-gutter);top:auto;bottom:4vh;width:52%;max-width:52%;z-index:2}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-copy h1{font-size:clamp(38px,3.5vw,68px);font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:1vh 0 1.4vh;max-height:2.2em}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-hero-copy p{font-size:clamp(18px,1.42vw,28px);line-height:1.4;max-width:43vw;margin:0;color:var(--cin-muted);-webkit-line-clamp:2}
@@ -59,7 +59,7 @@
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-hero,
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-hero.is-film-detail{margin:0;width:100%;min-height:62vh;border:0;border-radius:0;background:var(--cin-bg)}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 30%;opacity:1;filter:none}
-.zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-dim{background:linear-gradient(90deg,var(--cin-bg),color-mix(in oklch,var(--cin-bg) 85%,transparent) 38%,transparent 90%),linear-gradient(0deg,var(--cin-bg),transparent 95%)}
+.zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-dim{background:linear-gradient(90deg,var(--cin-bg),rgba(16,25,34,.85) 38%,transparent 90%),linear-gradient(0deg,var(--cin-bg),transparent 95%)}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-copy,
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-hero.is-film-detail .zf-detail-copy{position:relative;width:65%;max-width:65%;padding:5vh 0 5vh var(--cin-gutter);margin:0;z-index:2}
 .zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] .zf-detail-copy h1{font-size:clamp(40px,3.7vw,72px);line-height:1.1}
@@ -68,8 +68,24 @@
 .zf-tv-panorama .zf-tv-cast strong{color:var(--cin-text);margin-right:1vw}
 .zf-tv-panorama .zf-detail-episodes{padding:3vh var(--cin-gutter)}
 .zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus]:focus,
-.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus][data-tv-focused="true"]{outline:2px solid var(--cin-focus)!important;outline-offset:4px!important;box-shadow:0 0 0 5px var(--cin-shadow)!important;transform:none!important}
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus][data-tv-focused="true"]{outline:3px solid var(--cin-focus)!important;outline-offset:4px!important;box-shadow:0 0 0 5px var(--cin-shadow)!important;transform:none!important}
 .zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-poster-tile,.zf-tv-library-card):focus,
 .zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-poster-tile,.zf-tv-library-card)[data-tv-focused="true"]{transform:translateY(-3px)!important}
 .zf-tv-panorama [data-tv-focus]{scroll-margin:19vh .9vw 2vh}
 @media(prefers-reduced-motion:reduce){.zf-tenfoot.zf-tv-panorama[data-tv-design="cinema"] *{animation:none!important;transition:none!important}.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-poster-tile,.zf-tv-library-card):focus{transform:none!important}}
+
+/* Stable TV focus: older layouts expanded a focused poster to 125%, shifting the
+ * adjacent titles and the viewport. Keep the 7-card rail geometrically stable. */
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile),
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile)[data-tv-focus]:focus,
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile)[data-tv-focused="true"]{
+ flex:0 0 calc((100% - 6 * var(--cin-gap))/7)!important;width:auto!important;min-width:0!important;max-width:none!important;
+ background:transparent!important;box-shadow:none;border:0;overflow:visible;border-radius:5px;
+}
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile)[data-tv-focus]:focus,
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile)[data-tv-focused="true"]{
+ box-shadow:0 0 0 5px var(--cin-shadow)!important
+}
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-poster-tile:not(.zf-history-tile) .zf-home-poster-art{width:100%!important;height:auto!important;aspect-ratio:2/3}
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-tv-rotation{top:auto;bottom:8vh;right:var(--cin-gutter);z-index:3}
+.zf-tenfoot.zf-tv-panorama[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-ref-art-title{background:transparent!important}

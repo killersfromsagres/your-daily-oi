@@ -24,3 +24,14 @@ describe("TV ranking com dados legítimos",()=>{
   expect([b,a].sort(compareTvLibrary).map(i=>i.id)).toEqual([a,b].sort(compareTvLibrary).map(i=>i.id));
  });
 });
+
+test("metadata externa real e catálogo canônico são cruzados antes de paginar",()=>{
+ const catalog=new Map<string,CatalogItem>();
+ for(let i=1;i<=30;i++)catalog.set(String(i),{id:String(i),tmdbId:i,type:"f",title:"Título "+i,genres:["Terror"],streams:[]});
+ const ranked=[{id:30,rating:8.7,votes:1200,popularity:20,backdropUrl:"",overview:"",year:2024}];
+ const first=tvLibraryPage(catalog,"f","Terror",1,12,ranked);
+ expect(first.items[0]?.id).toBe("30");
+ expect(first.items[0]?.rating).toBe(8.7);
+ expect(first.rankedCount).toBe(1);
+ expect(first.total).toBe(30);
+});

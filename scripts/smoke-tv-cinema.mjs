@@ -38,10 +38,11 @@ async function ring(id){
 }
 async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
 const archive=JSON.parse(readFileSync("src/data/zang-backup/catalog.json","utf8")).fichas.split("\n").map(line=>line.split("\t"));
-const preferred=["Duna: Parte Dois","Constantine","Interestelar","Pânico na Floresta","O Nevoeiro","Batman","O Senhor dos Anéis","John Wick","Matrix"];
+const preferred=["Constantine","Interestelar","Duna: Parte Dois","Pânico na Floresta","O Nevoeiro","Batman","O Senhor dos Anéis","John Wick","Matrix"];
 const films=archive.filter(x=>x[0]==="f"&&x[3]);
 const sortedFilms=[...preferred.map(title=>films.find(x=>x[1]===title)).filter(Boolean),...films];
 const items=Object.fromEntries(["f","s","a"].map(type=>[type,(type==="f"?[...new Map(sortedFilms.map(x=>[x[2],x])).values()]:archive.filter(x=>x[0]===type&&x[3])).slice(0,18).map(([t,title,id,poster,genres])=>({id,type:t,title,posterUrl:"https://image.tmdb.org/t/p/w342"+poster,overview:"Descubra este título e continue assistindo de onde parou.",genres:genres?.split(",")||[],year:2024,rating:7.8}))]));
+for(const item of items.f)if(item.title==="Interestelar")item.backdropUrl="https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg";
 const hero=items.f[0];
 const rows=Object.entries(items).map(([type,items])=>({id:type,title:type==="f"?"Filmes em destaque":type==="s"?"Séries em destaque":"Animes em destaque",type,items}));
 const fixture={items,rows,hero,heroes:[hero,...items.f.filter(x=>x!==hero).slice(0,7)]};
@@ -65,7 +66,7 @@ function installFixture(data){
    return new Response('<html><head><meta name="zf-tv-deployment" content="'+window.__zfTestDeployment+'"></head></html>',{headers:{"content-type":"text/html"}});
   if(url.pathname==="/api/item"){
    const item=Object.values(data.items).flat().find(i=>i.id===url.searchParams.get("id"))||data.hero;
-   return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.posterUrl,voteAverage:7.8,cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
+   return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.backdropUrl||null,voteAverage:7.8,cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
   }
   if(url.pathname==="/api/episodios")return send([]);
   if(url.pathname==="/api/canais")return send({categorias:["Notícias","Esportes"],canais:["Canal de notícias","Canal de esportes","Canal cultural","Canal educativo","Canal público","Canal regional"].map((nome,index)=>({id:"test-"+index,nome,categoria:index===1?"Esportes":"Notícias",fontes:[]}))});
@@ -106,6 +107,7 @@ try{
   const first="poster-featured-"+items.f[0].id,second="poster-featured-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);
   assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
+  await until("document.querySelector('.zf-hero-copy h1')?.textContent==="+JSON.stringify(items.f[1].title),"focused poster updates cinematic title");
   await shot("home-"+width);
   await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","movie detail");
   await focus("detail-play");await ring("detail-play");await shot("detail-"+width);

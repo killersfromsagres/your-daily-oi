@@ -14,7 +14,7 @@ const LEADS:Record<TvLibraryType,string>={
 };
 const MAX_PAGES=10000;
 // Last visited catalog is retained in memory across detail navigation (bounded).
-type LibrarySnapshot={type:TvLibraryType;genre:string;page:number;items:TvLibraryTile[];genres:TvLibraryResult["genres"];total:number;pageCount:number};
+type LibrarySnapshot={type:TvLibraryType;genre:string;page:number;items:TvLibraryTile[];genres:TvLibraryResult["genres"];total:number;pageCount:number;rankedCount:number};
 let lastLibrary:LibrarySnapshot|undefined;
 interface Props{
   type:TvLibraryType;
@@ -29,6 +29,7 @@ export function TvLibrary({type,onOpen}:Props){
   const [genres,setGenres]=useState<TvLibraryResult["genres"]>(cached?.genres??[]);
   const [total,setTotal]=useState(cached?.total??0);
   const [pageCount,setPageCount]=useState(cached?.pageCount??1);
+  const [rankedCount,setRankedCount]=useState(cached?.rankedCount??0);
   const [busy,setBusy]=useState(false);
   const settledPage=useRef(cached?.page??0);
   const [error,setError]=useState("");
@@ -40,9 +41,9 @@ export function TvLibrary({type,onOpen}:Props){
     requestedPage.current=page+1;setPage(n=>n+1);
   };
   useEffect(()=>{
-    if(!busy&&!error&&settledPage.current===page&&items.length&&items.length<=420)lastLibrary={type,genre,page,items,genres,total,pageCount};
+    if(!busy&&!error&&settledPage.current===page&&items.length&&items.length<=420)lastLibrary={type,genre,page,items,genres,total,pageCount,rankedCount};
     else if(items.length>420&&lastLibrary?.type===type)lastLibrary=undefined;
-  },[type,genre,page,items,genres,total,pageCount,busy,error]);
+  },[type,genre,page,items,genres,total,pageCount,rankedCount,busy,error]);
   useEffect(()=>{
     if(skipInitial.current){skipInitial.current=false;return;}
     const controller=new AbortController();
@@ -59,6 +60,7 @@ export function TvLibrary({type,onOpen}:Props){
         setGenres(body.genres);
         setTotal(body.total);
         setPageCount(body.pageCount);
+        setRankedCount(body.rankedCount??0);
         setItems(old=>{
           if(page===1)return body.items;
           const seen=new Set(old.map(item=>item.type+":"+item.id));
@@ -71,7 +73,7 @@ export function TvLibrary({type,onOpen}:Props){
   },[type,genre,page,retry]);
   const changeGenre=(value:string)=>{
     if(genre===value)return;
-    lastLibrary=undefined;settledPage.current=0;requestedPage.current=1;setGenre(value);setPage(1);setItems([]);
+    lastLibrary=undefined;settledPage.current=0;requestedPage.current=1;setGenre(value);setPage(1);setItems([]);setRankedCount(0);
   };
   return <section className="zf-tv-library" aria-label={"Catálogo completo de "+TITLES[type]}>
     <header className="zf-tv-library-head">
@@ -90,7 +92,7 @@ export function TvLibrary({type,onOpen}:Props){
           {value}{index>0&&<small>{genres[index-1]?.count.toLocaleString("pt-BR")}</small>}
         </button>)}
     </nav>
-    <p className="zf-tv-library-ranking">Populares e bem avaliados · classificação com metadados disponíveis. Títulos sem nota permanecem no catálogo.</p>
+    <p className="zf-tv-library-ranking">{rankedCount>0?"Populares e bem avaliados · notas e votos disponíveis":"Catálogo por título"}</p>
     <div className="zf-tv-library-grid" aria-busy={busy&&page===1}>
       {items.map((item,index)=><button type="button" key={item.type+":"+item.id}
         className="zf-tv-library-card" data-tv-focus={"library-poster-"+item.type+"-"+item.id}

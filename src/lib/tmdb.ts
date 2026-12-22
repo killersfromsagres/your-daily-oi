@@ -165,3 +165,37 @@ export async function getTmdbHeroLite(tmdbId:number):Promise<{
     return await parse(r);
   }catch{return null}
 }
+
+/** Only the TV catalog calls these bounded discover queries. Results are cached,
+ * with request deadlines, so genre navigation never hydrates thousands of titles. */
+import {parseTvRankedTitles,tvDiscoverGenre,type TvRankedTitle} from "./tv-ranked-titles";
+const tvRankCache=new Map<string,{until:number;promise:Promise<TvRankedTitle[]>}>();
+export function getTvRankedTitles(type:"f"|"s"|"a",genre="Todos"):Promise<TvRankedTitle[]>{
+  const withGenres=tvDiscoverGenre(type,genre);
+  const key=type+":"+withGenres,now=Date.now(),old=tvRankCache.get(key);
+  if(old&&old.until>now)return old.promise;
+  if(tvRankCache.size>=64)tvRankCache.delete(tvRankCache.keys().next().value!);
+  const path=type==="f"?"movie":"tv";
+  const fetchPage=async(sort:string,page:number)=>{
+    const params=new URLSearchParams({language:"pt-BR",include_adult:"false",sort_by:sort,page:String(page),"vote_count.gte":type==="f"?"100":"35"});
+    if(withGenres)params.set("with_genres",withGenres);
+    const uri=BASE+"/discover/"+path+"?"+params;
+    try{
+      const response=await fetch(uri,{headers:{Authorization:"Bearer "+TOKEN},signal:AbortSignal.timeout(2000)});
+      if(response.ok)return parseTvRankedTitles(await response.json());
+    }catch{}
+    try{
+      const response=await fetch(uri+"&api_key="+encodeURIComponent(API_KEY),{signal:AbortSignal.timeout(1200)});
+      if(response.ok)return parseTvRankedTitles(await response.json());
+    }catch{}
+    return [];
+  };
+  const record={until:now+4*60*60*1000,promise:Promise.resolve([] as TvRankedTitle[])};
+  record.promise=Promise.all([fetchPage("popularity.desc",1),fetchPage("popularity.desc",2),fetchPage("vote_average.desc",1),fetchPage("vote_average.desc",2)]).then(pages=>{
+    const results=[...new Map(pages.flat().map(title=>[title.id,title] as const)).values()];
+    if(!results.length)record.until=Date.now()+120000;
+    return results;
+  });
+  tvRankCache.set(key,record);
+  return record.promise;
+}

@@ -5,14 +5,15 @@
  */
 import type {CatalogItem} from "./types";
 import {cleanDisplayTitle} from "./catalog";
+import type {TvRankedTitle} from "./tv-ranked-titles";
 
 export type TvLibraryType="f"|"s"|"a";
 export interface TvLibraryTile{
-  id:string;type:TvLibraryType;title:string;posterUrl:string;genres:string[];rating?:number;voteCount?:number;popularity?:number;
+  id:string;type:TvLibraryType;title:string;posterUrl:string;genres:string[];tmdbId?:number;rating?:number;voteCount?:number;popularity?:number;
 }
 export interface TvLibraryResult{
   type:TvLibraryType;genre:string;page:number;pageSize:number;
-  total:number;pageCount:number;items:TvLibraryTile[];
+  total:number;pageCount:number;items:TvLibraryTile[];rankedCount?:number;
   genres:Array<{name:string;count:number}>;
 }
 const INDEX=new WeakMap<Map<string,CatalogItem>,Record<TvLibraryType,TvLibraryTile[]>>();
@@ -44,6 +45,7 @@ export function indexTvLibrary(catalog:Map<string,CatalogItem>):Record<TvLibrary
     const popularity=metric(meta&&"popularity" in meta?meta.popularity:undefined);
     data[item.type].push({
       id:item.id,type:item.type,title:cleanDisplayTitle(item.title),
+      ...(item.tmdbId?{tmdbId:item.tmdbId}:{}),
       posterUrl:(item.posterUrl||"").replace(
         /^https:\/\/image\.tmdb\.org\/t\/p\/(?:original|w\d+)\//i,
         "https://image.tmdb.org/t/p/w500/"),
@@ -56,7 +58,7 @@ export function indexTvLibrary(catalog:Map<string,CatalogItem>):Record<TvLibrary
   return data;
 }
 export function tvLibraryPage(catalog:Map<string,CatalogItem>,type:TvLibraryType,
-  genre:string,page:number,pageSize=42):TvLibraryResult{
+  genre:string,page:number,pageSize=42,ranked:readonly TvRankedTitle[]=[]):TvLibraryResult{
   const all=indexTvLibrary(catalog)[type];
   const counts=new Map<string,{name:string;count:number}>();
   for(const item of all)for(const label of new Set(item.genres.map(n))){
@@ -68,11 +70,16 @@ export function tvLibraryPage(catalog:Map<string,CatalogItem>,type:TvLibraryType
   const genres=[...counts.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"pt-BR"));
   const safeGenre=genre&&genre!=="Todos"&&counts.has(n(genre))
     ?counts.get(n(genre))!.name:"Todos";
-  const match=safeGenre==="Todos"?all:all.filter(item=>item.genres.some(g=>n(g)===n(safeGenre)));
+  const filtered=safeGenre==="Todos"?all:all.filter(item=>item.genres.some(g=>n(g)===n(safeGenre)));
+  const remote=new Map(ranked.map(item=>[item.id,item] as const));
+  const match=ranked.length?filtered.map(item=>{
+    const m=item.tmdbId?remote.get(item.tmdbId):undefined;
+    return m?{...item,rating:m.rating,voteCount:m.votes,popularity:m.popularity}:item;
+  }).sort(compareTvLibrary):filtered;
   const safeSize=Math.min(60,Math.max(12,Math.floor(pageSize)||42));
   const pages=Math.max(1,Math.ceil(match.length/safeSize));
   const safePage=Math.max(1,Math.min(pages,Math.floor(page)||1));
   return {type,genre:safeGenre,page:safePage,pageSize:safeSize,
-    total:match.length,pageCount:pages,
+    total:match.length,pageCount:pages,rankedCount:match.filter(item=>metric(item.rating,10)!==undefined).length,
     items:match.slice((safePage-1)*safeSize,safePage*safeSize),genres};
 }

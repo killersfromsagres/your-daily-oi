@@ -131,7 +131,7 @@ function TvHome(){
   // The hosted TV UI refreshes only on an idle catalog, never inside a player.
   useEffect(()=>installTvAutoUpdate(),[]);
   useEffect(()=>{
-    if(loading||heroes.length>=8||requestedExtraArtwork.current)return;
+    if(loading||requestedExtraArtwork.current)return;
     requestedExtraArtwork.current=true;
     const controller=new AbortController();
     const timer=window.setTimeout(()=>controller.abort(),19000);
@@ -150,13 +150,16 @@ function TvHome(){
       }
       if(controller.signal.aborted)return;
       setHeroes(current=>{
-        const unique=new Map(current.map(item=>[item.id,item] as const));
-        for(const item of selection)if(!unique.has(item.id))unique.set(item.id,item);
-        return [...unique.values()].slice(0,8);
+        if(!selection.length)return current;
+        const active=typeof document!=="undefined"?document.activeElement?.getAttribute("data-tv-focus"):null;
+        const focused=current.find(item=>active==="poster-featured-"+item.id);
+        const first=focused||current[0];
+        const unique=new Map([...(first?[first]:[]),...selection,...current].map(item=>[item.type+":"+item.id,item] as const));
+        return [...unique.values()].slice(0,10);
       });
     })().finally(()=>window.clearTimeout(timer));
     return()=>{controller.abort();window.clearTimeout(timer)};
-  },[loading,heroes.length]);
+  },[loading]);
 
   useEffect(()=>{
     if(!searchOpen)return;
@@ -169,11 +172,15 @@ function TvHome(){
   const watching=useMemo(()=>tvHistory(progress),[progress]);
   const recent=useMemo(()=>tvHistory(progress,false),[progress]);
   const shelves=useMemo(()=>{
-    const base=section==="all"?rows:section==="saved"||section==="recent"?[]:rows.filter(row=>row.type===section);
+    const base=section==="all"?rows.map(row=>{
+      if(row.id==="featured")return row;
+      const highlighted=heroes.filter(item=>item.type===row.type);
+      return highlighted.length?{...row,items:[...new Map([...highlighted,...row.items].map(item=>[item.type+":"+item.id,item] as const)).values()].slice(0,26)}:row;
+    }):section==="saved"||section==="recent"?[]:rows.filter(row=>row.type===section);
     const leading:TvRow[]=[];
     if((section==="saved"||section==="all")&&uniqueSaved.length)leading.push({id:"saved",title:"Minha lista",type:"f",items:uniqueSaved});
     return [...leading,...base];
-  },[rows,section,uniqueSaved]);
+  },[rows,section,uniqueSaved,heroes]);
 
   const openItem=useCallback((item:Pick<TvItem,"id"|"type">)=>{
     void navigate({to:"/tv-title",search:{id:item.id,type:item.type}});
@@ -296,7 +303,7 @@ function TvHome(){
         </div>
         <button type="button" className="zf-tv-rotation" data-tv-focus="banner-rotation" data-tv-row="banner-controls" onClick={toggleRotate}>{rotate?"Pausar destaques":"Retomar destaques"}</button>
         {heroes.length>1&&<div className="zf-tv-banner-switch" data-tv-row="banner-controls" aria-label="Escolher destaque">
-          {heroes.map((item,index)=><button key={item.id} type="button" data-tv-focus={"banner-"+index} aria-label={"Destaque "+(index+1)+": "+item.title} aria-pressed={heroIndex===index} className={heroIndex===index?"is-current":""} onClick={()=>{setRotate(false);setFocusedHero(null);setHeroIndex(index);}}><span/></button>)}
+          {heroes.map((item,index)=><button key={item.id} type="button" data-tv-focus={"banner-"+index} aria-label={"Destaque "+(index+1)+": "+item.title} aria-pressed={spotlight?.id===item.id&&spotlight?.type===item.type} className={spotlight?.id===item.id&&spotlight?.type===item.type?"is-current":""} onClick={()=>{setRotate(false);setFocusedHero(null);setHeroIndex(index);}}><span/></button>)}
         </div>}
       </section>
       {featured.length>0&&<div className="zf-tv-featured-rail">{renderShelf({id:"featured",title:"Em destaque",type:"f",items:featured},true)}</div>}

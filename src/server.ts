@@ -4,7 +4,7 @@ import { findCatalogItem } from "./lib/movie-source-identity";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { loadCatalog, getGenres, searchItems, getStreamsForItem, getSeasonsForSeries, cleanDisplayTitle, normalizeTitle, getCatalogSourceStatus } from "./lib/catalog";
-import { getTmdbData, getTmdbSeasonEpisodes, type TmdbEpisodeItem } from "./lib/tmdb";
+import { getTmdbData, getTmdbSeasonEpisodes, getTvRankedTitles, type TmdbEpisodeItem } from "./lib/tmdb";
 import { getAniListMetadata } from "./lib/anilist";
 import { getSushiCatalog, searchSushiAnimes, getSushiAnime, resolveSushiEpisodeStream } from "./lib/sushianimes";
 import { loadCanais, loadRadios } from "./lib/canais";
@@ -192,7 +192,22 @@ async function getHeroCollections(items: CatalogItem[], highlights: HighlightRow
 async function handleTvFeaturedApi():Promise<Response> {
   try {
     const {items,highlights}=await loadCatalog();
-    const pool=uniqueCatalogItems(items).filter(item=>item.type==="f"&&Boolean(item.posterUrl));
+    const all=uniqueCatalogItems(items).filter(item=>Boolean(item.posterUrl));
+    const [filmRanks,seriesRanks]=await Promise.all([getTvRankedTitles("f"),getTvRankedTitles("s")]);
+    const realSelection=(type:"f"|"s",ranked:Awaited<ReturnType<typeof getTvRankedTitles>>)=>{
+      const catalogByTmdb=new Map(all.filter(i=>i.type===type&&i.tmdbId).map(i=>[i.tmdbId,i] as const));
+      return ranked.flatMap(meta=>{
+        const item=catalogByTmdb.get(meta.id);
+        return item&&meta.backdropUrl?[{id:item.id,type,title:cleanDisplayTitle(item.title),posterUrl:item.posterUrl!,
+          backdropUrl:meta.backdropUrl,overview:meta.overview,year:meta.year,rating:meta.rating}]:[];
+      }).slice(0,4);
+    };
+    const films=realSelection("f",filmRanks),series=realSelection("s",seriesRanks);
+    if(films.length+series.length>=4&&series.length){
+      const heroes=Array.from({length:4},(_,i)=>[films[i],series[i]]).flat().filter(Boolean);
+      return jsonResponse({heroes,tvBuild:TV_APP_BUILD},200,"private, max-age=240");
+    }
+    const pool=all.filter(item=>item.type==="f");
     const candidates=selectTvHeroCandidates(pool,highlights,POPULAR_HD_BACKDROPS,
       TOP_BLOCKBUSTERS,18);
     const hydrated=await Promise.all(candidates.map(async item=>{
@@ -219,8 +234,9 @@ async function handleTvFeaturedApi():Promise<Response> {
       heroArtworkCache.set(item.id,{data:enriched,expires:Date.now()+86400000});
       return enriched;
     }));
-    const heroes=selectTvFeatured(hydrated,highlights,
+    const fallback=selectTvFeatured(hydrated,highlights,
       POPULAR_HD_BACKDROPS,TOP_BLOCKBUSTERS,Date.now(),8);
+    const heroes=[...new Map([...films,...series,...fallback].map(item=>[item.type+":"+item.id,item] as const)).values()].slice(0,8);
     return jsonResponse({heroes,tvBuild:TV_APP_BUILD},200,"private, max-age=240");
   }catch(error){
     console.error("[TvFeatured] Falha nos banners:",error);
@@ -258,9 +274,10 @@ async function handleCatalogoApi(url: URL): Promise<Response> {
       if(!["f","s","a"].includes(input))
         return jsonResponse({error:"Tipo inválido"},400);
       const {items}=await loadCatalog();
-      const result=tvLibraryPage(items,input as TvLibraryType,
-        (url.searchParams.get("genre")||"Todos").slice(0,90),
-        Number(url.searchParams.get("page")||"1"),42);
+      const genre=(url.searchParams.get("genre")||"Todos").slice(0,90);
+      const ranked=await getTvRankedTitles(input as TvLibraryType,genre);
+      const result=tvLibraryPage(items,input as TvLibraryType,genre,
+        Number(url.searchParams.get("page")||"1"),42,ranked);
       return jsonResponse(result,200,"private, max-age=90");
     }
     // Fast TV-only feed: fixed-sized metadata payload without streams, full
