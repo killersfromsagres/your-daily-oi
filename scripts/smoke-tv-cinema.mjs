@@ -119,7 +119,7 @@ try{
   assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
   await until("document.querySelector('.zf-hero-copy h1')?.textContent==="+JSON.stringify(items.f[1].title),"focused poster updates cinematic title");
   await until("!!document.querySelector('.zf-hero-copy .zf-studio-score .is-imdb') && !!document.querySelector('.zf-hero-backdrop')","real-source score and panoramic artwork");
-  await until(byId(second)+"?.querySelector('.zf-studio-rating .is-imdb')","discreet cover rating");
+  await until("!!"+byId(second)+"?.querySelector('.zf-studio-rating .is-imdb')","discreet cover rating");
   assert.equal(await evaluate(byId(first)+".querySelector('.zf-studio-rating-source')?.textContent"),"TMDB");
   assert.equal(await evaluate(byId(second)+".querySelector('.zf-studio-rating-source')?.textContent"),"IMDb");
   await wait(300);await shot("home-"+width);
