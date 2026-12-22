@@ -80,6 +80,8 @@ function TvHome(){
   const [progress,setProgress]=useState<WatchProgress[]>([]);
   const [rotate,setRotate]=useState(true);
   const [clock,setClock]=useState("");
+  const [nativeVersion,setNativeVersion]=useState("");
+  useEffect(()=>{setNativeVersion(navigator.userAgent.match(/ZangFlixTV\/([\d.]+)/i)?.[1]||"")},[]);
   useEffect(()=>{const update=()=>setClock(new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));update();const timer=window.setInterval(update,30000);return()=>window.clearInterval(timer);},[]);
   useEffect(()=>{try{setRotate(localStorage.getItem("zf-tv-rotate")!=="off")}catch{}},[]);
   const toggleRotate=()=>{const next=!rotate;setRotate(next);try{localStorage.setItem("zf-tv-rotate",next?"on":"off")}catch{}};
@@ -226,7 +228,7 @@ function TvHome(){
       </aside>
       {section==="sports"?<TvSportsArena onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"sports"}})}/>:section==="settings"||section==="help"?<section className="zf-ref-utility" aria-label={section==="settings"?"Configurações":"Ajuda"}>
         <h1>{section==="settings"?"Configurações":"Ajuda"}</h1>
-        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>Versão do aplicativo: {TV_APP_BUILD} · Atualizações automáticas</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
+        {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>{nativeVersion?`Versão do aplicativo: ${nativeVersion} · `:""}Atualizações automáticas</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
       </section>:section!=="all"&&section!=="saved"&&section!=="recent"?<TvLibrary key={section} type={section} onOpen={openItem}/>:<>
       {section==="all"&&<div className="zf-home-feature-stack is-tv">
        <section className="zf-immersive-hero" aria-label="Destaques de filmes">

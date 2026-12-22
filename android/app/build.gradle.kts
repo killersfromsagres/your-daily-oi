@@ -23,8 +23,8 @@ android {
       applicationId = "com.zangflix.tv"
       buildConfigField("boolean", "TV_EDITION", "true")
       manifestPlaceholders["appLabel"] = "ZANG FLIX TV"
-      versionCode = 15
-      versionName = "2.9.1"
+      versionCode = 16
+      versionName = "2.9.2"
     }
   }
   buildFeatures { buildConfig = true }

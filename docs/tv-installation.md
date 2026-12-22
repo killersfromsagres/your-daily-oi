@@ -2,7 +2,7 @@
 
 ## TCL com Google TV / Android TV
 
-- O APK exclusivo para Android TV (identificador com.zangflix.tv) está no release https://github.com/killersfromsagres/your-daily-oi/releases/tag/android-latest, no arquivo `ZANG-FLIX-TV.apk`.
+- O APK exclusivo para Android TV (identificador com.zangflix.tv) está no release https://github.com/killersfromsagres/your-daily-oi/releases/tag/tv-latest, no arquivo `ZANG-FLIX-TV.apk`.
 - Baixe do repositório, transfira à TV via USB ou ferramenta de transferência e autorize a instalação de apps externos para o gerenciador de arquivos escolhido.
 - Abra o app pelo menu de aplicativos. O novo APK TV é uma variante Gradle independente do app móvel e inicia em /tv-home, com foco destacado e busca selecionável por controle.
 - Esse APK é uma distribuição assinada com chave de depuração em CI, não publicada na Play Store. Uma assinatura estável de release será necessária para atualizações oficiais.
@@ -57,5 +57,5 @@ Fontes Samsung: https://developer.samsung.com/smarttv/develop/getting-started/us
 - O APK é um shell: a interface, catálogo, correções de layout e recursos web vêm diretamente de `zangflix.lovable.app`. Publique no Lovable normalmente; não é necessário gerar outro APK para mudanças web.
 - Cada build recebe automaticamente um identificador distinto, servido por `/api/tv/build` e pelo HTML publicado. A TV consulta esse identificador ao entrar no catálogo, ao voltar ao primeiro plano e aproximadamente a cada 60 segundos enquanto o catálogo está aberto.
 - A nova versão só é aplicada depois de confirmar que o HTML publicado corresponde ao identificador e que o catálogo está ocioso. Busca, diálogos e reprodução de filmes, séries e canais não são interrompidos; a atualização é retomada no catálogo. Se a rede falhar, o app permanece na versão atual, sem alertas de publicação.
-- A compatibilidade nativa `2.9.1` permanece estável. A primeira publicação deste mecanismo pode exigir fechar e reabrir o aplicativo já instalado uma vez para carregar o atualizador. Histórico, preferências e favoritos não são apagados.
+- O APK 2.9.2 elimina a checagem obsoleta e mantém o marcador de compatibilidade `2.9.1` para instalações antigas. A primeira publicação deste mecanismo pode exigir fechar e reabrir o aplicativo já instalado uma vez para carregar o atualizador. Histórico, preferências e favoritos não são apagados.
 - Mudanças no código Android nativo (permissões, WebView, ícone ou integração com o sistema) não são atualizações web: elas ainda precisam de um APK assinado de forma compatível. A atualização automática descrita aqui não instala arquivos APK.

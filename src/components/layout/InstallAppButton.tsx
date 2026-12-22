@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Download, Smartphone, TvMinimal as Tv, Info, X } from "lucide-react";
 import { detectInstalledZangFlixRuntime } from "@/lib/app-runtime";
+import { TV_APK_RELEASE } from "@/lib/tv-build";
 
 // Keep the install button downloading the real Android APK; the APK itself
 // opens https://zangflix.lovable.app/ while Vercel hosting is paused.
@@ -92,7 +93,7 @@ export function InstallAppButton() {
           className="zf-header-apk zf-tv-apk-download"
           href={TV_APK_URL}
           aria-label="Baixar aplicativo ZANG FLIX para Android TV e Google TV em APK"
-          title="Baixar o APK para Android TV e Google TV"
+          title={`Baixar o APK ${TV_APK_RELEASE} para Android TV e Google TV`}
         >
           <Tv size={17} strokeWidth={1.9} aria-hidden="true" />
           <span>Baixar TV</span>

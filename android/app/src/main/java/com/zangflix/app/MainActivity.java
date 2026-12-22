@@ -21,14 +21,14 @@ import android.webkit.WebSettings;
 public final class MainActivity extends Activity {
   private WebView web;
   private boolean tvEdition;
-  private static final String TV_RUNTIME_VERSION = "2.9.1";
+  private static final String TV_RUNTIME_VERSION = BuildConfig.TV_EDITION ? BuildConfig.VERSION_NAME : "2.9.2";
   private View customView;
   private int previousOrientation;
   private int previousSystemUi;
   private int previousWindowFlags;
   private WebChromeClient.CustomViewCallback customCallback;
   private static final String HOME = "https://zangflix.lovable.app/";
-  private static final String TV_HOME = "https://zangflix.lovable.app/tv-home?zf-tv-app=androidtv&tvVersion=291";
+  private static final String TV_HOME = "https://zangflix.lovable.app/tv-home?zf-tv-app=androidtv&tvVersion=292";
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
     UiModeManager mode=(UiModeManager)getSystemService(UI_MODE_SERVICE);
@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
     web.getSettings().setLoadWithOverviewMode(true);
     web.getSettings().setUseWideViewPort(true);
     // Identify the actual installed Android APK, not a Chrome PWA shortcut.
-    web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " ZangFlixAndroid/2.0" + (television?" ZangFlixTV/2.9.1":""));
+    web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " ZangFlixAndroid/2.0" + (television?" ZangFlixTV/"+TV_RUNTIME_VERSION:""));
     web.getSettings().setDomStorageEnabled(true);
     web.getSettings().setMediaPlaybackRequiresUserGesture(false);
     web.getSettings().setAllowFileAccess(false);

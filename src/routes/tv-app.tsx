@@ -3,6 +3,7 @@ import {useEffect,useRef,useState, type KeyboardEvent} from "react";
 import {TvMinimal as Tv,Download,ArrowRight,Cast,ChevronLeft,Check,MonitorPlay,ShieldCheck,ExternalLink,Smartphone,Info,Globe,Gamepad2} from "lucide-react";
 import {detectDeviceProfile} from "@/lib/device-profile";
 import {detectTvInstallPlatform, type TvInstallPlatform} from "@/lib/tv-install";
+import {TV_APK_RELEASE} from "@/lib/tv-build";
 
 
 export const Route=createFileRoute("/tv-app")({
@@ -139,8 +140,8 @@ function TvAppPage(){
     {selected==="tcl-android"&&<div>
       <div className="zf-tv-install-type"><ShieldCheck size={17}/> APK Android TV compatível</div>
       <h3>TCL Google TV / Android TV</h3>
-      <p>Uma edição exclusiva para TCL com Google TV ou Android TV, separada do aplicativo de celular. Ela inicia na interface TV, com navegação por setas, categorias compactas e busca com foco visível. Instalação manual, fora da Play Store.</p>
-      <a data-tv-initial-focus className="zf-tv-install-cta" href={TV_APK_URL}><Download size={18}/> Baixar APK para TV <ArrowRight size={17}/></a>
+      <p>Uma edição exclusiva para TCL com Google TV ou Android TV, separada do aplicativo de celular. Ela inicia na interface TV, com navegação por setas, categorias compactas e busca com foco visível. Instalação manual, fora da Play Store. A interface recebe novas publicações automaticamente, sem precisar baixar outro APK para mudanças no site.</p>
+      <a data-tv-initial-focus className="zf-tv-install-cta" href={TV_APK_URL}><Download size={18}/> Baixar APK para TV · {TV_APK_RELEASE} <ArrowRight size={17}/></a>
       <ol><li>Baixe o APK no celular ou computador, usando o link acima.</li>
        <li>Envie o arquivo à TV por pendrive ou transferência na mesma rede.</li>
        <li>Na TV, autorize a instalação de aplicativos externos para o gerenciador de arquivos e abra o APK.</li>
