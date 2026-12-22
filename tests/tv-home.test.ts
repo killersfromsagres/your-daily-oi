@@ -37,7 +37,8 @@ describe("TV-only cinematic experience",()=>{
     const css=read("../src/styles/tv-cinema.css");
     expect(s).toContain("spotlight?.backdropUrl");
     expect(s).toContain("heroes[heroIndex]");
-    expect(s).toContain("zf-tv-sidemenu");
+    expect(s).toContain("zf-tv-topmenu");
+    expect(s).not.toContain("<aside");
     expect(css).toContain(".zf-immersive-hero");
     expect(css).toContain(".zf-tv-sidemenu:focus-within");
     expect(css).toContain(".zf-poster-tile[data-tv-focus]:focus");

@@ -31,13 +31,13 @@ export function selectTvFeatured(
     .filter(item=>item.type==="f").map(item=>normalizeHeroTitle(item.title)));
   const collected=new Set<string>();
   const choices=items.flatMap(item=>{
-    if(item.type!=="f"||!item.posterUrl)return [];
+    if(!item.posterUrl)return [];
     const title=normalizeHeroTitle(item.title);
     if(!title||collected.has(item.id))return [];
     collected.add(item.id);
     const index=important.findIndex(query=>title.includes(query));
-    const fallback=Object.entries(knownHdBackdrops).find(([key])=>
-      title===normalizeHeroTitle(key)||title.startsWith(normalizeHeroTitle(key)+" "))?.[1];
+    const fallback=item.type==="f"?Object.entries(knownHdBackdrops).find(([key])=>
+      title===normalizeHeroTitle(key))?.[1]:undefined;
     const image=item.tmdb?.backdropUrl||fallback;
     // Never stretch portrait posters into the cinematic hero.
     if(!image||!/^https:\/\//i.test(image))return [];

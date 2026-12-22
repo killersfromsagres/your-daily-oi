@@ -8,7 +8,7 @@ import {cleanDisplayTitle} from "./catalog";
 
 export type TvLibraryType="f"|"s"|"a";
 export interface TvLibraryTile{
-  id:string;type:TvLibraryType;title:string;posterUrl:string;genres:string[];
+  id:string;type:TvLibraryType;title:string;posterUrl:string;genres:string[];rating?:number;voteCount?:number;popularity?:number;
 }
 export interface TvLibraryResult{
   type:TvLibraryType;genre:string;page:number;pageSize:number;
@@ -17,6 +17,18 @@ export interface TvLibraryResult{
 }
 const INDEX=new WeakMap<Map<string,CatalogItem>,Record<TvLibraryType,TvLibraryTile[]>>();
 const n=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR").trim();
+const metric=(value:unknown,max=Infinity):number|undefined=>typeof value==="number"&&Number.isFinite(value)&&value>0&&value<=max?value:undefined;
+export function tvLibraryScore(item:TvLibraryTile):number{
+  const rating=metric(item.rating,10);
+  if(rating===undefined)return -1;
+  const votes=metric(item.voteCount);
+  // Bayesian shrinkage only when a legitimate vote count is present.
+  const confidence=votes===undefined?rating:(votes*rating+200*6)/(votes+200);
+  return confidence+(Math.log1p(metric(item.popularity)??0)*.05);
+}
+export function compareTvLibrary(a:TvLibraryTile,b:TvLibraryTile):number{
+  return tvLibraryScore(b)-tvLibraryScore(a)||(metric(b.popularity)??0)-(metric(a.popularity)??0)||(metric(b.voteCount)??0)-(metric(a.voteCount)??0)||a.title.localeCompare(b.title,"pt-BR",{sensitivity:"base"})||a.id.localeCompare(b.id);
+}
 export function indexTvLibrary(catalog:Map<string,CatalogItem>):Record<TvLibraryType,TvLibraryTile[]>{
   const old=INDEX.get(catalog);if(old)return old;
   const data:Record<TvLibraryType,TvLibraryTile[]>={f:[],s:[],a:[]};
@@ -26,17 +38,20 @@ export function indexTvLibrary(catalog:Map<string,CatalogItem>):Record<TvLibrary
     const key=item.type+":"+item.id;
     if(seen.has(key))continue;
     seen.add(key);
+    const meta=item.tmdb;
+    const rating=metric(meta?.voteAverage,10);
+    const votes=metric(meta&&"voteCount" in meta?meta.voteCount:undefined);
+    const popularity=metric(meta&&"popularity" in meta?meta.popularity:undefined);
     data[item.type].push({
       id:item.id,type:item.type,title:cleanDisplayTitle(item.title),
       posterUrl:(item.posterUrl||"").replace(
         /^https:\/\/image\.tmdb\.org\/t\/p\/(?:original|w\d+)\//i,
         "https://image.tmdb.org/t/p/w500/"),
       genres:(item.genres||[]).filter(Boolean),
+      ...(rating!==undefined?{rating}:{}),...(votes!==undefined?{voteCount:votes}:{}),...(popularity!==undefined?{popularity}:{}),
     });
   }
-  const sort=(a:TvLibraryTile,b:TvLibraryTile)=>
-    a.title.localeCompare(b.title,"pt-BR",{sensitivity:"base"})||a.id.localeCompare(b.id);
-  data.f.sort(sort);data.s.sort(sort);data.a.sort(sort);
+  data.f.sort(compareTvLibrary);data.s.sort(compareTvLibrary);data.a.sort(compareTvLibrary);
   INDEX.set(catalog,data);
   return data;
 }

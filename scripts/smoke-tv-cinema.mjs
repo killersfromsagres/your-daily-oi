@@ -34,7 +34,7 @@ async function focus(id){await until('!!'+byId(id),id);await evaluate(byId(id)+'
 async function key(k){const codes={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Enter:13,Escape:27};const params={key:k,code:k,windowsVirtualKeyCode:codes[k]};await call("Input.dispatchKeyEvent",{type:"keyDown",...params});await call("Input.dispatchKeyEvent",{type:"keyUp",...params});await wait(100)}
 async function ring(id){
  const info=await evaluate('(()=>{const el='+byId(id)+';const s=getComputedStyle(el);const r=el.getBoundingClientRect();return {active:document.activeElement===el,marked:el.dataset.tvFocused,outline:s.outlineStyle,width:parseFloat(s.outlineWidth),color:s.outlineColor,pseudo:el.matches(":focus"),focusedDocument:document.hasFocus(),visible:r.width>0&&r.height>0,scroll:document.documentElement.scrollWidth,viewport:innerWidth}})()');
- assert.equal(info.active,true,id);assert.equal(info.marked,"true",id);assert.equal(info.outline,"solid",id);assert.ok(info.width>=3,id+" focus ring "+JSON.stringify(info));assert.equal(info.color,"rgb(255, 255, 255)",id);assert.ok(info.visible&&info.scroll<=info.viewport+2,JSON.stringify(info));
+ assert.equal(info.active,true,id);assert.equal(info.marked,"true",id);assert.equal(info.outline,"solid",id);assert.ok(info.width>=2,id+" focus ring "+JSON.stringify(info));assert.ok(info.color === "rgb(255, 255, 255)" || info.color.startsWith("oklch(0.98"),id+" luminous focus "+info.color);assert.ok(info.visible&&info.scroll<=info.viewport+2,JSON.stringify(info));
 }
 async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
 const archive=JSON.parse(readFileSync("src/data/zang-backup/catalog.json","utf8")).fichas.split("\n").map(line=>line.split("\t"));
@@ -101,9 +101,9 @@ try{
  for(const [width,height] of [[1280,720],[1920,1080]]){
   await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
   await call("Page.navigate",{url:BASE+"/tv-home"});
-  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=premium-2]')","home ready");
-  await focus("nav-all");await ring("nav-all");await key("ArrowRight");await ring("hero-play");
-  const first="poster-f-"+items.f[0].id,second="poster-f-"+items.f[1].id;
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=panorama-3]')","home ready");
+  await focus("nav-all");await ring("nav-all");await key("ArrowDown");await ring("hero-play");
+  const first="poster-featured-"+items.f[0].id,second="poster-featured-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);
   assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
   await shot("home-"+width);

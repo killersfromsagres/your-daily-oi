@@ -84,22 +84,23 @@ export function TvLibrary({type,onOpen}:Props){
     <nav className="zf-tv-library-genres" data-tv-row="library-genres" aria-label={"Gêneros de "+TITLES[type]}>
       {["Todos",...genres.map(g=>g.name)].map((value,index)=>
         <button type="button" key={value} data-tv-focus={"library-genre-"+index}
-          data-tv-left-target={index===0?"nav-"+type:undefined}
+          data-tv-up-target={"nav-"+type}
           aria-pressed={genre===value} className={genre===value?"is-active":""}
           onClick={()=>changeGenre(value)}>
           {value}{index>0&&<small>{genres[index-1]?.count.toLocaleString("pt-BR")}</small>}
         </button>)}
     </nav>
+    <p className="zf-tv-library-ranking">Populares e bem avaliados · classificação com metadados disponíveis. Títulos sem nota permanecem no catálogo.</p>
     <div className="zf-tv-library-grid" aria-busy={busy&&page===1}>
       {items.map((item,index)=><button type="button" key={item.type+":"+item.id}
         className="zf-tv-library-card" data-tv-focus={"library-poster-"+item.type+"-"+item.id}
         data-tv-row={"library-row-"+Math.floor(index/columns)}
-        data-tv-left-target={index%columns===0?"nav-"+type:undefined}
+        data-tv-up-target={index<columns?"library-genre-0":undefined}
         onFocus={()=>{if(index>=items.length-columns*2)loadMore();}}
         onClick={()=>onOpen(item)} aria-label={"Ver "+item.title}>
         <LibraryPoster item={item}/>
         <strong title={item.title}>{item.title}</strong>
-        <small>{item.genres.slice(0,2).join(" · ")||TITLES[type]}</small>
+        <small>{typeof item.rating==="number"?"★ "+item.rating.toFixed(1)+" · ":""}{item.genres.slice(0,2).join(" · ")||TITLES[type]}</small>
       </button>)}
     </div>
     {busy&&<p className="zf-tv-library-message" role="status"><Loader2 size={18}/> Carregando títulos…</p>}

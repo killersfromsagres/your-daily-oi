@@ -33,6 +33,6 @@ describe("Dedicated TV cinema design",()=>{
  });
  test("compatible hosted UI stays usable with installed Android TV runtime",()=>{
   const build=read("../src/lib/tv-build.ts");
-  expect(build).toContain('"2.9.1"');expect(build).toContain('"premium-2"');
+  expect(build).toContain('"2.9.1"');expect(build).toContain('"panorama-3"');
  });
 });
