@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {AlertCircle,Play,RefreshCw} from "lucide-react";
 import type {CanalTV} from "@/lib/canais";
-import {createPictureWatchdog,nativeLivePictureReady,classifyPicture,type PictureSample} from "@/lib/live-picture-health";
+import {createPictureWatchdog,nativeLivePictureReady,classifyPicture,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureSample} from "@/lib/live-picture-health";
 import {adjustTvQuality,tvBufferedSeconds,tvCatchupAction,tvSeekableEnd} from "@/lib/tv-playback-optimizer";
 import {
   tvFailureMessage,tvPlaybackPlan,tvSkipSameSource,
@@ -29,7 +29,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
   const [attempt,setAttempt]=useState(0);
   const [reason,setReason]=useState("");
   const [requiresGesture,setRequiresGesture]=useState(false);
-  const plan=useMemo(()=>tvPlaybackPlan(canal,9),[canal.id,canal.fontes]);
+  const plan=useMemo(()=>prioritizePictureSource(canal.id,tvPlaybackPlan(canal,9),candidate=>candidate.id),[canal.id,canal.fontes]);
 
   useEffect(()=>{
     const video=videoRef.current;
@@ -101,6 +101,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           video.removeEventListener("timeupdate",onTime);
           video.removeEventListener("error",onVideoError);
           video.removeEventListener("stalled",onStall);
+          video.removeEventListener("ended",onEnded);
           try{hls?.destroy()}catch{}
           try{mpeg?.unload?.();mpeg?.destroy()}catch{}
           try{void shaka?.destroy()}catch{}
@@ -115,6 +116,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         const finish=(reason:TvConnectionReason,status:number|null=null)=>{
           if(done||cancelled)return;
           done=true;
+          forgetPictureSource(canal.id,candidate.id);
           cleanup();
           resolve({failure:{reason,status}});
         };
@@ -126,6 +128,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           lastFrames=frames();
           setRequiresGesture(false);
           setReason("");
+          rememberPictureSource(canal.id,candidate.id);
           report("playing");
         };
         const onPlaying=()=>{
@@ -144,6 +147,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           const evidence=sawFrame?Math.max(0,count-startFrames):currentPicture==="visible"?1:null;
           if(nativeLivePictureReady({dimensions,readyState:video.readyState,progress:video.currentTime-beginTime,paused:video.paused,seeking:video.seeking,frameCounter:evidence,picture:currentPicture}))successful();
         };
+        const onEnded=()=>finish("no-progress");
         const onStall=()=>{
           // The progress clock handles normal HLS buffering without retries.
         };
@@ -242,6 +246,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         video.addEventListener("timeupdate",onTime);
         video.addEventListener("error",onVideoError);
         video.addEventListener("stalled",onStall);
+        video.addEventListener("ended",onEnded);
         setAttempt(index+1);
         setRequiresGesture(false);
         setReason("");

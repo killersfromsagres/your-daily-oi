@@ -67,6 +67,7 @@ function TvLive(){
   const [status,setStatus]=useState<"connecting"|"playing"|"unavailable">("connecting");
   const [muted,setMuted]=useState(false);
   const [paused,setPaused]=useState(false);
+  const [resolution,setResolution]=useState(0);
   const [cinemaControls,setCinemaControls]=useState(false);
   const [hudActivity,setHudActivity]=useState(0);
   // TV-only theater viewport. Never changes desktop or mobile player layouts.
@@ -140,7 +141,7 @@ function TvLive(){
   const onPlaybackStatus=useCallback((id:string,next:"connecting"|"playing"|"unavailable")=>{
     if(activeIdRef.current!==id)return;
     if(next==="playing")playingIdRef.current=id;
-    if(next!=="playing")playingIdRef.current="";
+    if(next!=="playing"){playingIdRef.current="";setResolution(0);}
     setStatus(next);
   },[]);
 
@@ -226,15 +227,17 @@ function TvLive(){
     if(!activeId)return;
     const el=video();
     if(!el)return;
-    const sync=()=>{setMuted(el.muted);setPaused(el.paused)};
+    const sync=()=>{setMuted(el.muted);setPaused(el.paused);if(status==="playing")setResolution(el.videoHeight||0)};
     el.addEventListener("volumechange",sync);
     el.addEventListener("pause",sync);
     el.addEventListener("playing",sync);
+    el.addEventListener("resize",sync);
     sync();
     return()=>{
       el.removeEventListener("volumechange",sync);
       el.removeEventListener("pause",sync);
       el.removeEventListener("playing",sync);
+      el.removeEventListener("resize",sync);
     };
   },[activeId,status]);
   // Fullscreen overlay disappears exactly 2s after it is exposed. It is
@@ -318,9 +321,7 @@ function TvLive(){
             {visible.map((ch,i)=><button type="button" className={"zf-live-card"+(ch.fontes.length?"":" is-offline")}
               key={ch.id} onFocus={()=>{if(i>=visible.length-columns*2&&limit<filtered.length)setLimit(n=>Math.min(n+40,filtered.length));}} data-tv-channel={ch.id} data-tv-focus={"channel-"+ch.id} data-tv-row={"channel-row-"+Math.floor(i/columns)}
               onClick={()=>choose(ch)} aria-label={"Selecionar "+ch.nome}>
-              <span className="zf-live-card-image"><span className="zf-live-card-favorite" aria-hidden="true">{favorites.includes(ch.id)&&<Heart size={16} fill="currentColor"/>}</span>{ch.logo&&/^https:\/\//i.test(ch.logo)
-                ?<img src={ch.logo} alt="" loading="lazy" decoding="async" onError={e=>e.currentTarget.style.display="none"}/>
-                :<strong>{ch.nome.slice(0,3)}</strong>}</span>
+              <span className="zf-live-card-image"><span className="zf-live-card-favorite" aria-hidden="true">{favorites.includes(ch.id)&&<Heart size={16} fill="currentColor"/>}</span><ChannelLogo channel={ch}/></span>
               <span className="zf-live-card-copy"><strong>{ch.nome}</strong><small>{guide[normalize(ch.nome)]?.atual?.titulo||ch.categoria}</small></span>
               <span className={ch.fontes.length?"zf-live-status":"zf-live-status is-unavailable"}>{ch.fontes.length?<><Play size={12} fill="currentColor"/> Assistir</>:"Indisponível"}</span>
             </button>)}
@@ -332,7 +333,7 @@ function TvLive(){
     </>:<section className="zf-tv-player-screen" aria-label={"Assistindo "+active.nome}>
         <div className="zf-tv-player-toolbar" data-tv-row="player-toolbar">
           <button type="button" data-tv-focus="player-back" data-tv-start onClick={()=>onBack()}><ArrowLeft size={22}/> Voltar aos canais</button>
-          <div className="zf-tv-player-title"><span className="zf-live-dot"/> <strong>{active.nome}</strong><small>{status==="playing"?(paused?"PAUSADO":"AO VIVO"):status==="connecting"?"Sintonizando…":"Transmissão indisponível"}</small></div>
+          <div className="zf-tv-player-title"><span className="zf-live-dot"/> <strong>{active.nome}</strong><small>{status==="playing"?(paused?"PAUSADO":"AO VIVO")+(resolution?" · "+resolution+"p":""):status==="connecting"?"Sintonizando…":"Transmissão indisponível"}</small></div>
           <button type="button" data-tv-focus="player-prev" onClick={()=>cycle(-1)} aria-label="Canal anterior"><ChevronLeft size={22}/></button>
           <button type="button" data-tv-focus="player-next" onClick={()=>cycle(1)} aria-label="Próximo canal"><ChevronRight size={22}/></button>
           <button type="button" data-tv-focus="player-favorite" aria-label="Favoritar canal" onClick={()=>toggleFavorite(active.id)}>
@@ -378,3 +379,8 @@ function TvLive(){
   </main>;
 }
 
+
+function ChannelLogo({channel}:{channel:CanalTV}){
+  const [failed,setFailed]=useState(false);
+  return channel.logo&&/^https:\/\//i.test(channel.logo)&&!failed?<img src={channel.logo} alt="" loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<strong>{channel.nome.slice(0,3)}</strong>;
+}

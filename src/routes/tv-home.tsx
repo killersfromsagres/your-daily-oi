@@ -279,7 +279,7 @@ function TvHome(){
                  key={item.type+":"+item.id} data-tv-focus={"poster-"+shelf.id+"-"+item.id}
                  data-tv-left-target={position===0?"nav-"+section:undefined}
                  aria-label={"Abrir "+item.title} onClick={()=>openItem(item)}>
-                 <span className={"zf-ref-card-art"+(item.backdropUrl?"":" is-poster-art")}>{item.backdropUrl||item.posterUrl?<TvReferenceArtwork landscape={Boolean(item.backdropUrl)} primary={item.backdropUrl||item.posterUrl} fallback={item.posterUrl} title={item.title}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}</span><span className="zf-ref-art-title">{item.title}</span><small className="zf-tv-card-subtitle">{item.year||mediaLabel[item.type]}</small>
+                 <span className="zf-ref-card-art zf-home-poster-art">{item.backdropUrl||item.posterUrl?<TvReferenceArtwork landscape={!item.posterUrl&&Boolean(item.backdropUrl)} primary={item.posterUrl||item.backdropUrl||""} fallback={item.backdropUrl||""} title={item.title}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}</span><span className="zf-ref-art-title">{item.title}</span><small className="zf-tv-card-subtitle">{item.year||mediaLabel[item.type]}</small>
               </button>)}
             </div>
           </section>)}
@@ -321,6 +321,6 @@ function TvReferenceArtwork({primary,fallback,title,landscape}:{primary:string;f
   const [failed,setFailed]=useState<string[]>([]);
   const image=[primary,fallback].find(url=>url&&!failed.includes(url));
   const kind=landscape&&image===primary?"landscape":"poster";
-  return image?<img className={kind==="poster"?"zf-tv-art-portrait":undefined} src={tvArtworkUrl(image,kind)} srcSet={tvArtworkSet(image,kind)} sizes="(max-width:650px) 46vw, 22vw" alt="" width={320} height={180} loading="lazy" decoding="async" onError={()=>setFailed(old=>old.includes(image)?old:[...old,image])}/>:<span className="zf-poster-blank" aria-hidden="true">{title.slice(0,2)}</span>;
+  return image?<img className={kind==="poster"?"zf-tv-art-portrait":undefined} src={tvArtworkUrl(image,kind)} srcSet={tvArtworkSet(image,kind)} sizes={kind==="poster"?"(max-width:650px) 42vw, 15vw":"(max-width:650px) 46vw, 22vw"} alt="" width={kind==="poster"?500:780} height={kind==="poster"?750:439} loading="lazy" decoding="async" onError={()=>setFailed(old=>old.includes(image)?old:[...old,image])}/>:<span className="zf-poster-blank" aria-hidden="true">{title.slice(0,2)}</span>;
 }
 
