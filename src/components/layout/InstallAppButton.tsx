@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Download, Smartphone, TvMinimal as Tv, X } from "lucide-react";
+import { Download, Smartphone, TvMinimal as Tv, Info, X } from "lucide-react";
 import { detectInstalledZangFlixRuntime } from "@/lib/app-runtime";
 
 // Keep the install button downloading the real Android APK; the APK itself
@@ -8,6 +8,8 @@ import { detectInstalledZangFlixRuntime } from "@/lib/app-runtime";
 // GitHub Releases supplies the APK binary independently of either host.
 export const ANDROID_APK_URL =
   "https://github.com/killersfromsagres/your-daily-oi/releases/download/android-latest/ZANG-FLIX-Android.apk";
+export const TV_APK_URL =
+  "https://github.com/killersfromsagres/your-daily-oi/releases/download/tv-latest/ZANG-FLIX-TV.apk";
 
 /**
  * Install CTA for real Android APK, NOT beforeinstallprompt/PWA shortcut.
@@ -85,7 +87,18 @@ export function InstallAppButton() {
           <span className="zf-install-mobile-label">Baixar app</span>
         </a>
       )}
-      {platform!=="tv"&&<a href="/tv-app" className="zf-install-tv-link" aria-label="Instalar ou conectar ZANG FLIX na TV"><Tv size={17}/></a>}
+      {platform !== "tv" && <>
+        <a
+          className="zf-header-apk zf-tv-apk-download"
+          href={TV_APK_URL}
+          aria-label="Baixar aplicativo ZANG FLIX para Android TV e Google TV em APK"
+          title="Baixar o APK para Android TV e Google TV"
+        >
+          <Tv size={17} strokeWidth={1.9} aria-hidden="true" />
+          <span>Baixar TV</span>
+        </a>
+        <a href="/tv-app" className="zf-install-tv-link" aria-label="Ver instruções de instalação para outras TVs" title="Compatibilidade e instalação na TV"><Info size={16} aria-hidden="true"/></a>
+      </>}
       {help && platform === "ios" && (
         <div className="zf-install-help" role="dialog" aria-label="Adicionar ao iPhone">
           <div className="zf-install-help-head">

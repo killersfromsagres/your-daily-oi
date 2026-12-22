@@ -434,3 +434,21 @@
     transition: none !important;
   }
 }
+
+/* Both APKs share the same compact glass action, without adding a second
+   toolbar or a floating overlay. Keep the TV compatibility guide on desktop. */
+.zf-install-header .zf-tv-apk-download { white-space: nowrap; }
+.zf-install-header .zf-tv-apk-download span { max-width: none; white-space: nowrap; }
+@media (min-width:1121px) and (max-width:1340px) {
+  html:not([data-zf-platform="tv"]) .ydo-header .zf-install-desktop-label { display:none; }
+  html:not([data-zf-platform="tv"]) .ydo-header .zf-install-mobile-label { display:inline; }
+  html:not([data-zf-platform="tv"]) .ydo-header .zf-install-tv-link { width:26px; }
+}
+@media (max-width:1120px), (pointer: coarse) and (max-width:1440px) {
+  html:not([data-zf-platform="tv"]) .zf-mobile-floating-actions .zf-install-header {
+    gap:6px;
+  }
+  html:not([data-zf-platform="tv"]) .zf-mobile-floating-actions .zf-tv-apk-download span {
+    display:inline; max-width:none; font-size:11px; line-height:1.1; white-space:nowrap;
+  }
+}

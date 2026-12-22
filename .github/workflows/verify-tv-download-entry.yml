@@ -1,0 +1,30 @@
+name: Verify TV download on website
+on:
+  push:
+    branches: [main, 'verify/tv-download-*']
+    paths:
+      - 'src/components/layout/InstallAppButton.tsx'
+      - 'src/styles/reference-glass-dock.css'
+      - 'tests/tv-download-entry.test.ts'
+      - 'scripts/smoke-install-tv-download.mjs'
+      - '.github/workflows/verify-tv-download-entry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun test tests/tv-download-entry.test.ts
+      - run: bun run build
+      - run: bun scripts/smoke-install-tv-download.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-apk-download-entry
+          path: artifacts/install-tv-*.png
+          if-no-files-found: warn
