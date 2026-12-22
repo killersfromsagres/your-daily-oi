@@ -101,7 +101,7 @@ try{
  for(const [width,height] of [[1280,720],[1920,1080]]){
   await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
   await call("Page.navigate",{url:BASE+"/tv-home"});
-  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=cinema-1]')","home ready");
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=premium-2]')","home ready");
   await focus("nav-all");await ring("nav-all");await key("ArrowRight");await ring("hero-play");
   const first="poster-f-"+items.f[0].id,second="poster-f-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);

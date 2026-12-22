@@ -1,12 +1,15 @@
 name: Verify dedicated TV Cinema redesign
 on:
   push:
-    branches: [main, 'verify/tv-cinema-*', 'verify/tv-auto-update-*']
+    branches: [main, 'verify/tv-cinema-*', 'verify/tv-auto-update-*', 'verify/tv-premium-*']
     paths:
       - 'src/routes/tv-*.tsx'
       - 'src/routes/__root.tsx'
       - 'src/lib/tv-*.ts'
       - 'src/components/tv/TvLibrary.tsx'
+      - 'src/components/player/TvStreamPlayer.tsx'
+      - 'scripts/smoke-tv-live-premium.mjs'
+      - 'tests/tv-premium-artwork.test.ts'
       - 'src/styles/tv-cinema*.css'
       - 'tests/tv-cinema-design.test.ts'
       - 'tests/tv-auto-update.test.ts'
@@ -26,11 +29,18 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: TV navigation and isolation tests
-        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts
+        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts
       - name: Production build
         run: bun run build
       - name: Test real TV UI and remote navigation
         run: bun scripts/smoke-tv-cinema.mjs
+      - name: Generate local synthetic live streams
+        run: |
+          mkdir -p artifacts
+          ffmpeg -hide_banner -loglevel error -f lavfi -i color=black:s=640x360:r=25 -t 30 -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/live-fixture-black.mp4
+          ffmpeg -hide_banner -loglevel error -f lavfi -i color=red:s=640x360:r=25 -t 30 -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/live-fixture-red.mp4
+      - name: Test visible live picture and fullscreen recovery
+        run: bun scripts/smoke-tv-live-premium.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,3 +1,5 @@
+import {tvArtworkUrl,tvArtworkSet} from "@/lib/tv-artwork";
+import tvPremiumCss from "../styles/tv-cinema-premium.css?url";
 import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
 import tvReferenceCss from "../styles/tv-reference.css?url";
@@ -20,7 +22,7 @@ export const Route=createFileRoute("/tv-title")({
     type:search["type"]==="s"||search["type"]==="a"?"s"===search["type"]?"s" as const:"a" as const:"f" as const,
   }),
   component:TvTitle,
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss}],meta:[{title:"ZANG FLIX TV — Detalhes"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss}],meta:[{title:"ZANG FLIX TV — Detalhes"}]})
 });
 function TvTitle(){
   const {id,type}=Route.useSearch();
@@ -89,10 +91,10 @@ function TvTitle(){
       error||!item?<div className="zf-tenfoot-notice" role="alert">{error||"Título não encontrado"} <button type="button" data-tv-focus="detail-retry" data-tv-row="detail-retry" onClick={()=>setRetry(n=>n+1)}>Tentar novamente</button></div>:
       <>
         <section className={"zf-detail-hero"+(item.type==="f"?" is-film-detail":"")}>
-          {item.tmdb?.backdropUrl||item.posterUrl?
-            <img src={item.tmdb?.backdropUrl||item.posterUrl} alt="" className="zf-detail-backdrop" decoding="async"/>:null}
+          {item.tmdb?.backdropUrl?
+            <img src={tvArtworkUrl(item.tmdb.backdropUrl,"hero")} srcSet={tvArtworkSet(item.tmdb.backdropUrl,"hero")} sizes="100vw" alt="" className="zf-detail-backdrop" decoding="async" fetchPriority="high"/>:null}
           <div className="zf-detail-dim"/>
-          {item.type==="f"&&item.posterUrl&&<img className="zf-cinema-detail-poster" src={item.posterUrl} alt="" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/>}
+          {(item.type==="f"||!item.tmdb?.backdropUrl)&&item.posterUrl&&<img className="zf-cinema-detail-poster" src={tvArtworkUrl(item.posterUrl,"poster")} srcSet={tvArtworkSet(item.posterUrl,"poster")} sizes="22vw" alt="" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/>}
           <div className="zf-detail-copy">
             <div className="zf-cinema-meta"><span className="zf-cinema-category">{item.type==="f"?"FILME":item.type==="a"?"ANIME":"SÉRIE"}</span>{item.tmdb?.releaseYear&&<span>{item.tmdb.releaseYear}</span>}{typeof item.tmdb?.voteAverage==="number"&&item.tmdb.voteAverage>0&&<span className="zf-cinema-rating">★ {item.tmdb.voteAverage.toFixed(1)}</span>}{item.genres?.slice(0,2).map(genre=><span key={genre}>{genre}</span>)}</div>
             <h1>{item.tmdb?.title||item.title}</h1>
@@ -125,7 +127,7 @@ function TvTitle(){
             <button type="button" data-tv-focus={"ep-"+ep.seasonNumber+"-"+ep.episodeNumber} data-tv-row={"episodes-"+Math.floor(index/columns)}
               key={ep.episodeNumber} className="zf-detail-episode"
               onClick={()=>openEpisode(ep)}>
-              <div className="zf-tv-episode-art">{art?<img src={art} alt="" loading="lazy" decoding="async" onError={()=>setFailed(old=>[...old,key+":"+art])}/>:<span className="zf-detail-episode-placeholder"><Play size={32}/><small>Imagem indisponível</small></span>}{status==="watched"?<span className="zf-tv-episode-tag"><Check size={15}/> Assistido</span>:status==="started"?<span className="zf-tv-episode-tag">Em andamento</span>:null}{percent!==null&&percent>0&&<span className="zf-tv-progress"><i style={{width:percent+"%"}}/></span>}</div>
+              <div className="zf-tv-episode-art">{art?<img src={tvArtworkUrl(art,still||item.tmdb?.backdropUrl?"landscape":"poster")} srcSet={tvArtworkSet(art,still||item.tmdb?.backdropUrl?"landscape":"poster")} sizes="(max-width:650px) 46vw, 23vw" alt="" loading="lazy" decoding="async" onError={()=>setFailed(old=>[...old,key+":"+art])}/>:<span className="zf-detail-episode-placeholder"><Play size={32}/><small>Imagem indisponível</small></span>}{status==="watched"?<span className="zf-tv-episode-tag"><Check size={15}/> Assistido</span>:status==="started"?<span className="zf-tv-episode-tag">Em andamento</span>:null}{percent!==null&&percent>0&&<span className="zf-tv-progress"><i style={{width:percent+"%"}}/></span>}</div>
               <strong>{ep.episodeNumber}. {info?.nome||ep.title||ep.name||"Episódio "+ep.episodeNumber}</strong>
               <small className="zf-tv-episode-state">{status==="watched"?"Concluído":status==="started"?"Parou em "+tvTime(rec?.currentTime||0):"Não assistido"}{art&&art!==still?" · Imagem da série":""}</small>
               <VerifiedQualityBadge media={{type:item.type,id:item.id,season:ep.seasonNumber,episode:ep.episodeNumber}}

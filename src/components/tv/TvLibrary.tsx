@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {ChevronRight,Film,Clapperboard,Loader2} from "lucide-react";
 import {TvAnimeFrameIcon} from "@/components/icons/TvAnimeFrameIcon";
 import type {TvLibraryResult,TvLibraryTile,TvLibraryType} from "@/lib/tv-library-catalog";
+import {tvArtworkUrl,tvArtworkSet} from "@/lib/tv-artwork";
 import {useTvGridColumns} from "@/lib/tv-grid";
 
 const TITLES:Record<TvLibraryType,string>={f:"Filmes",s:"Séries",a:"Animes"};
@@ -118,6 +119,6 @@ export function TvLibrary({type,onOpen}:Props){
 
 function LibraryPoster({item}:{item:TvLibraryTile}){
   const [failed,setFailed]=useState(false);
-  const src=item.posterUrl.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)(?:original|w\d+)\//i,"$1w342/");
-  return src&&!failed?<img src={src} loading="lazy" decoding="async" width={210} height={315} alt="" onError={()=>setFailed(true)}/>:<span className="zf-tv-library-poster-fallback">{item.title.slice(0,2)}</span>;
+  const src=tvArtworkUrl(item.posterUrl,"poster");
+  return src&&!failed?<img src={src} srcSet={tvArtworkSet(item.posterUrl,"poster")} sizes="(max-width:650px) 45vw, (max-width:1000px) 22vw, 15vw" loading="lazy" decoding="async" width={210} height={315} alt="" onError={()=>setFailed(true)}/>:<span className="zf-tv-library-poster-fallback">{item.title.slice(0,2)}</span>;
 }

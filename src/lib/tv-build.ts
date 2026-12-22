@@ -6,7 +6,7 @@ export const TV_APP_PROTOCOL = 3;
 
 
 /** Hosted cinema UI revision, independent of the native compatibility version. */
-export const TV_UI_REVISION = "cinema-1";
+export const TV_UI_REVISION = "premium-2";
 
 
 // Injected at build time by Vite, identically in the hosted UI and API.

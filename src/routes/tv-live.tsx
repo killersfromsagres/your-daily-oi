@@ -1,3 +1,4 @@
+import tvPremiumCss from "../styles/tv-cinema-premium.css?url";
 import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
 import tvReferenceCss from "../styles/tv-reference.css?url";
@@ -37,7 +38,7 @@ const BASE_CATEGORIES=["Todos","Favoritos","Recentes"];
 export const Route=createFileRoute("/tv-live")({
   component:TvLive,
   validateSearch:(search:Record<string,unknown>):{channel?:string;from?:"sports"|"home"}=>({...(typeof search["channel"]==="string"?{channel:search["channel"]}:{}),...(search["from"]==="sports"?{from:"sports" as const}:search["from"]==="home"?{from:"home" as const}:{})}),
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
 });
 function TvLive(){
   const navigate=useNavigate();
@@ -139,7 +140,7 @@ function TvLive(){
   const onPlaybackStatus=useCallback((id:string,next:"connecting"|"playing"|"unavailable")=>{
     if(activeIdRef.current!==id)return;
     if(next==="playing")playingIdRef.current=id;
-    if(next==="unavailable")playingIdRef.current="";
+    if(next!=="playing")playingIdRef.current="";
     setStatus(next);
   },[]);
 
@@ -293,9 +294,9 @@ function TvLive(){
         <button type="button" data-tv-focus="live-refresh" onClick={()=>{openedRequest.current="";void load(true)}} disabled={refreshing}><RefreshCw size={19}/> Atualizar</button>
       </header>
       <section className="zf-live-intro zf-live-feature">
-        <div className="zf-live-feature-art" aria-hidden="true"><span/><span/><span/><span/></div><div className="zf-tenfoot-rail-caption"><span className="zf-live-dot"/> ZANG FLIX LIVE</div>
-        <h1>TV ao vivo<span>.</span></h1>
-        <p>Seus canais, sua programação. Escolha o que assistir agora.</p>
+        <div className="zf-live-feature-art" aria-hidden="true"><Tv2 size={112}/><span/><span/><span/></div><div className="zf-tenfoot-rail-caption"><span className="zf-live-dot"/> AO VIVO</div>
+        <h1>TV ao vivo</h1>
+        <p>Encontre seus canais e acompanhe a programação em tempo real.</p>
         <label className="zf-live-search" data-tv-row="live-search">
           <Search size={22}/><input data-tv-focus="live-input" type="search" value={search}
             onChange={e=>setSearch(e.target.value)} placeholder="Buscar canal ou programa" aria-label="Pesquisar canal ou programa" autoComplete="off"/>
@@ -358,7 +359,7 @@ function TvLive(){
                 aria-label={muted?"Ativar som":"Silenciar"}>{muted?<VolumeX size={22}/>:<Volume2 size={22}/>} {muted?"Ativar som":"Silenciar"}</button>
               <button type="button" data-tv-focus="cinema-next" onClick={()=>{cycle(1);revealHud()}} aria-label="Próximo canal">Próximo <ChevronRight size={23}/></button>
             </div>
-            <small>Os controles desaparecem automaticamente · Setas do controle para mostrar</small>
+            <small>Setas do controle para mostrar os controles</small>
           </div>}
         </div>
         <footer className="zf-tv-player-bottom" data-tv-row="player-actions">

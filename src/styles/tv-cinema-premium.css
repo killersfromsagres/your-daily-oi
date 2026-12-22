@@ -1,0 +1,230 @@
+/* ZangFlix TV / Obsidian. Dedicated 10-foot design, no filters or
+   animated shadows. Actual media artwork supplies the color. */
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"]{
+ --cin-bg:#080a0e;--cin-panel:#15181e;--cin-panel-raised:#252a33;
+ --cin-line:#ffffff15;--cin-text:#f7f8fb;--cin-muted:#a8adb8;
+ --cin-accent:#fca0a3;--cin-radius:clamp(12px,1vw,21px);
+ --cin-gutter:clamp(22px,3.25vw,64px);--cin-gap:clamp(14px,1.35vw,26px);
+ --rail:clamp(164px,13.4vw,265px);
+ background:var(--cin-bg);color:var(--cin-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu:focus-within{
+ background:linear-gradient(155deg,#191c24 0%,#101218 55%,#090b10);
+ border-right:1px solid #ffffff14;padding:clamp(15px,2.8vh,35px) clamp(10px,1vw,22px);
+ gap:clamp(9px,1.7vh,22px);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-glass-header{padding:0 8px 12px;gap:4px;border-bottom-color:#ffffff12}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-glass-header .zf-tv-sidemenu-mark img{width:clamp(98px,9.2vw,170px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-menu-bottom button{
+ border-radius:12px;font-weight:550;color:#b4b9c4;position:relative;min-height:30px;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button.is-selected,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button.is-selected:focus{
+ background:linear-gradient(110deg,#3b414c,#252932)!important;color:#fff!important;
+ border-color:#ffffff30;box-shadow:inset 0 1px #ffffff14;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button.is-selected svg{color:#fff}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button.is-selected::after{background:#f6f7fa;border-radius:4px;width:3px;left:2px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu .zf-tv-menu-label{color:#9399a6;letter-spacing:.05em;font-weight:600}
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-menu-bottom button{background:#20242c;border-color:#ffffff1c;color:#f3f4f7}
+.zf-tenfoot[data-tv-design="cinema"] .zf-home-feature-stack{padding:clamp(15px,2.25vh,28px) var(--cin-gutter) 0}
+.zf-tenfoot[data-tv-design="cinema"] .zf-immersive-hero{
+ height:clamp(350px,65vh,790px);min-height:0;border-radius:clamp(16px,1.6vw,32px);
+ border:1px solid #ffffff1c;background:#171b25;box-shadow:0 20px 48px #0004;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-immersive-hero .zf-hero-backdrop{
+ object-position:68% 42%;animation:zf-obsidian-in 240ms ease-out;filter:none;
+}
+@keyframes zf-obsidian-in{from{opacity:.82}to{opacity:1}}
+.zf-tenfoot[data-tv-design="cinema"] .zf-immersive-hero .zf-hero-shade{
+ background:linear-gradient(90deg,#080a0efb 0%,#080a0ee8 19%,#080a0e9e 47%,#080a0e08 84%),
+ linear-gradient(0deg,#080a0ef2 0%,#080a0e85 19%,transparent 55%,#080a0e60 100%);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork{
+ background:radial-gradient(ellipse at 72% 40%,#424653 0,#232733 36%,#10131a 71%);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork-cover{
+ top:11%;right:10%;height:78%;border-radius:clamp(10px,.9vw,18px);border:1px solid #ffffff30;
+ box-shadow:0 20px 44px #0007;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-headline{left:clamp(18px,2.2vw,42px);right:clamp(18px,2.2vw,42px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-top-search,
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-top-icon,
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-profile{
+ background:#171a20da;border-color:#ffffff29;border-radius:99px;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-top-nav{gap:clamp(7px,1vw,20px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy{
+ left:clamp(22px,3vw,56px);bottom:clamp(49px,8vh,106px);max-width:61%;width:61%;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy h1{
+ font-weight:740;letter-spacing:-.05em;font-size:clamp(33px,4vw,80px);line-height:1.02;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-cinema-category{
+ border-color:#ffffff39;color:#f1f2f5;background:#ffffff10;border-radius:6px;letter-spacing:.07em;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-cinema-meta{color:#d4d7df;gap:13px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-cinema-rating{color:#f9e4af}
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy p,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-copy p{color:#d0d3dc;line-height:1.55}
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-actions .zf-hero-play,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-actions .zf-hero-play{
+ border-radius:99px;color:#101219;background:#f8f9fc;box-shadow:0 4px 13px #0004;
+ min-height:clamp(40px,6vh,70px);padding-inline:clamp(20px,2vw,39px);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-actions .zf-hero-save,
+.zf-tenfoot[data-tv-design="cinema"] .zf-hero-actions .zf-hero-details-button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-actions .zf-hero-save{
+ background:#292d37e8;border:1px solid #ffffff2b;border-radius:50%;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-banner-switch{right:clamp(18px,2.2vw,42px);bottom:2.6vh}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-banner-switch button.is-current span{background:#fff}
+.zf-tenfoot[data-tv-design="cinema"] .zf-immersive-shelves{margin:0;padding:clamp(20px,3.1vh,40px) var(--cin-gutter) 35px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-shelf-heading h2{font-size:clamp(19px,1.73vw,35px);font-weight:700}
+.zf-tenfoot[data-tv-design="cinema"] .zf-shelf-track{padding:12px 9px 18px;margin-inline:-9px;gap:var(--cin-gap)}
+.zf-tenfoot[data-tv-design="cinema"].zf-tv-reference .zf-poster-tile,
+.zf-tenfoot[data-tv-design="cinema"].zf-tv-reference .zf-poster-tile[data-tv-focus]:focus{
+ background:linear-gradient(180deg,#1c2028,#14171e);border:1px solid #ffffff13;
+ padding:0 0 11px;box-shadow:none;border-radius:var(--cin-radius);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-card-art,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-history-art{
+ background:radial-gradient(ellipse at 50% 40%,#3b424e,#1c2028 76%);border-radius:calc(var(--cin-radius) - 1px) calc(var(--cin-radius) - 1px) 0 0;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-card-art img.zf-tv-art-portrait,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-history-art img.zf-tv-art-portrait{
+ object-fit:contain!important;object-position:center!important;background:linear-gradient(135deg,#1c2029,#303643);filter:none;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-art-title{padding:12px 12px 3px;font-weight:650;letter-spacing:-.01em}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-card-subtitle,
+.zf-tenfoot[data-tv-design="cinema"] .zf-history-tile .zf-ref-history-detail{padding:2px 12px 1px;color:#b2b7c0}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-progress i{background:#f5f6f9}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library,
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-utility,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-arena{
+ background:radial-gradient(ellipse 95% 520px at 85% 0,#232733 0,transparent 75%);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-head h1,
+.zf-tenfoot[data-tv-design="cinema"] .zf-ref-utility h1{font-weight:740;letter-spacing:-.05em}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-head h1 svg{color:#d5d9e4}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-genres button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-filters button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-seasons button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-filter button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-leagues button{
+ border-radius:99px;background:#1d2028;border-color:#ffffff18;padding:10px 18px;color:#d4d8e2;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-genres button.is-active,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-filters button.is-active,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-seasons button.is-active,
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-filter button[aria-pressed=true],
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-leagues button[aria-pressed=true]{
+ background:#f4f5f8;color:#13161c;border-color:#fff;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-genres button.is-active small{color:#4d5360}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-card,
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-episode,
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-tile,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-card,
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-match{
+ background:linear-gradient(160deg,#21252e,#14171d);border-color:#ffffff18;
+ padding:7px;gap:9px;border-radius:var(--cin-radius);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-card img,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-episode-art,
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-tile img{border-radius:calc(var(--cin-radius) - 5px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tenfoot-search{background:radial-gradient(ellipse at 70% 0,#292f3b,#0a0c11 64%)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-input-row,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-search{background:#20242d;border-color:#ffffff23;border-radius:99px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-tile img{object-fit:contain;object-position:center;background:#151920}
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-hero{background:radial-gradient(ellipse at 75% 20%,#414652,#161920 70%);border-radius:clamp(16px,1.6vw,30px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-dim{
+ background:linear-gradient(90deg,#080a0ef8,#080a0ed1 32%,#080a0e22 83%),linear-gradient(0deg,#080a0ed9,transparent 58%)
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-cinema-detail-poster{border-radius:14px;box-shadow:0 20px 44px #0009}
+.zf-tenfoot[data-tv-design="cinema"] .zf-detail-head button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-top button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-heading button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-more,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-library-more{border-radius:99px;background:#20242c;border-color:#ffffff25}
+.zf-tenfoot[data-tv-design="cinema"].zf-tv-live-guide .zf-live-feature{
+ background:linear-gradient(115deg,#171b23,#242a36 63%,#383d49);border:1px solid #ffffff22;
+ border-radius:clamp(17px,1.6vw,30px);
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-feature-art{opacity:.55;pointer-events:none}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-feature-art>svg{position:absolute;right:18%;top:20%;color:#d2d9eb;width:clamp(66px,9vw,170px);height:auto;stroke-width:.8}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-feature-art span{background:#ffffff07;border-color:#ffffff20}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-card-image{background:linear-gradient(150deg,#363b46,#1c2028);border-radius:calc(var(--cin-radius) - 5px)}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-status{color:#c9ded2}
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-card.is-offline .zf-live-status{color:#a6abb7}
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-hero,.zf-tenfoot[data-tv-design="cinema"] .zf-tv-exit-dialog{background:linear-gradient(135deg,#242832,#15181e);border:1px solid #ffffff20;border-radius:22px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-arena-match.is-live{background:linear-gradient(145deg,#26362f,#1b2222);border-color:#7bd1a24a}
+
+/* Important: never composite/clip native video surfaces through effects.
+   The frame has explicit dimensions even on old WebViews without aspect-ratio.
+   Loading/error and HUD are sibling DOM layers, not GPU video transforms. */
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"].zf-tenfoot-live:not(.zf-tv-live-guide),
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-tv-player-screen,.zf-tv-player-frame,.zf-tv-stream,.zf-tv-stream-video){
+ isolation:auto!important;filter:none!important;-webkit-filter:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ transform:none!important;will-change:auto!important;perspective:none!important;
+ clip-path:none!important;mask-image:none!important;opacity:1!important;
+ mix-blend-mode:normal!important;contain:none!important;
+}
+.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live:not(.zf-tv-live-guide){background:#08090c}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-player-frame{
+ position:relative;overflow:visible!important;border-radius:0!important;box-shadow:none!important;
+ width:min(100%,calc((100vh - 205px)*16/9),1650px);
+ height:calc(100vh - 205px);height:min(calc((100vw - 48px)*.5625),calc(100vh - 205px),928px);
+ min-height:160px;max-height:none;background:#000;aspect-ratio:auto;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-stream{position:relative;display:block;width:100%;height:100%;overflow:visible!important;aspect-ratio:auto;background:#000}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-stream-video{
+ position:absolute!important;inset:0;display:block!important;width:100%!important;height:100%!important;
+ background:transparent!important;object-fit:contain!important;visibility:visible!important;
+ border-radius:0!important;z-index:auto!important;animation:none!important;transition:none!important;
+}
+.zf-tenfoot[data-tv-design="cinema"].zf-tenfoot-live .zf-tv-player-frame.is-tv-fullscreen{height:100vh!important;height:100dvh!important;min-height:0!important}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-cinema-overlay.is-hidden{display:none!important}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-stream-status{background:#14171e;z-index:4;border:1px solid #ffffff14}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-player-toolbar button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-player-bottom button,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-cinema-actions button{background:#232731;border-color:#ffffff24;border-radius:99px}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-stream-status button{border-radius:99px;border:1px solid #fff;background:#f4f5f7;color:#14171e}
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-cinema-top,
+.zf-tenfoot[data-tv-design="cinema"] .zf-tv-cinema-actions{pointer-events:auto}
+
+/* Every remote focus has the same unmistakable white halo, without layout
+   shifts. The search field uses its enclosing ring. */
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus]:focus:not(input),
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] [data-tv-focus][data-tv-focused="true"]:not(input){
+ outline:var(--tv-ring) solid #fff!important;outline-offset:3px!important;
+ box-shadow:0 0 0 calc(var(--tv-ring) + 4px) #080a0e,0 0 0 calc(var(--tv-ring) + 6px) #ffffff55!important;
+ transform:none!important;
+}
+.zf-tenfoot[data-tv-design="cinema"] .zf-search-input-row:focus-within,
+.zf-tenfoot[data-tv-design="cinema"] .zf-live-search:focus-within{outline:3px solid #fff;box-shadow:0 0 0 6px #ffffff32}
+@media(max-height:780px) and (min-width:651px){
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu{gap:9px;padding-block:13px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav{gap:3px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu nav button,.zf-tenfoot[data-tv-design="cinema"] .zf-ref-menu-bottom button{height:clamp(30px,4.5vh,44px)}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy{bottom:48px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy h1{font-size:clamp(31px,3.7vw,59px)}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-actions{margin-top:13px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"]{--cin-gutter:15px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu,.zf-tenfoot[data-tv-design="cinema"] .zf-tv-sidemenu:focus-within{padding:7px;gap:6px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-home-feature-stack{padding-top:12px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-immersive-hero{height:clamp(360px,58vh,520px)}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy{left:18px;width:89%;max-width:89%;bottom:52px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-copy h1{font-size:clamp(29px,7vw,43px)}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-poster-artwork-cover{right:7%;top:15%;height:60%}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-tv-player-frame{width:100%;height:calc((100vw - 32px)*.5625);min-height:150px}
+ .zf-tenfoot[data-tv-design="cinema"] .zf-ref-top-nav{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .zf-tenfoot[data-tv-design="cinema"] .zf-hero-backdrop{animation:none!important}
+}

@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {AlertCircle,Play,RefreshCw} from "lucide-react";
 import type {CanalTV} from "@/lib/canais";
-import {createPictureWatchdog,nativeLivePictureReady} from "@/lib/live-picture-health";
+import {createPictureWatchdog,nativeLivePictureReady,classifyPicture,type PictureSample} from "@/lib/live-picture-health";
 import {adjustTvQuality,tvBufferedSeconds,tvCatchupAction,tvSeekableEnd} from "@/lib/tv-playback-optimizer";
 import {
   tvFailureMessage,tvPlaybackPlan,tvSkipSameSource,
@@ -37,18 +37,24 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
     let cancelled=false;
     let teardown:Cleanup=()=>{};
     let lastFailure:Failure={reason:"unavailable",status:null};
+    const deniedSources=new Set<number>();
     let lastSource=-1;
     const report=(next:Stage)=>{
       if(cancelled)return;
       setStage(current=>current===next?current:next);
       onPlaybackStatus?.(canal.id,next);
     };
-    const runAttempt=(candidate:TvPlaybackAttempt,index:number):Promise<Outcome>=>{
+    const runAttempt=(candidate:TvPlaybackAttempt,index:number,forceNative=false):Promise<Outcome>=>{
       return new Promise(resolve=>{
         let done=false;
         let started=false;
         let confirmed=false;
-         let hls:{
+        let waitingGesture=false;
+        let lastPictureAt=0;
+        let picture:PictureSample="unknown";
+        let sampleCanvas:HTMLCanvasElement|null=null;
+        let samplingBlocked=false;
+        let hls:{
           destroy:()=>void;
           autoLevelCapping:number;
           currentLevel:number;
@@ -70,15 +76,27 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         let advancedAt=Date.now();
         let frameSerial=0,frameRequest:number|null=null;
         const pictureWatchdog=createPictureWatchdog();
-        const frames=()=>{if(frameSerial>0)return frameSerial;try{const q=video.getVideoPlaybackQuality?.();return q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):0}catch{return 0}};
+        const frames=()=>{try{const q=video.getVideoPlaybackQuality?.();return Math.max(frameSerial,q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):0)}catch{return frameSerial}};
         const requestFrame=()=>{if(done||cancelled||frameRequest!==null||typeof video.requestVideoFrameCallback!=="function")return;
           try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;requestFrame();});}catch{}};
         let sawFrame=false;
+        // Tiny diagnostic sample only; never replace the native video with
+        // a canvas. Secure/foreign decoder restrictions are unknown, not black.
+        const samplePicture=():PictureSample=>{
+          if(candidate.source.chave||samplingBlocked||video.readyState<2||!video.videoWidth||!video.videoHeight)return "unknown";
+          const now=Date.now();if(now-lastPictureAt<1800)return picture;lastPictureAt=now;
+          try{
+            sampleCanvas??=document.createElement("canvas");sampleCanvas.width=32;sampleCanvas.height=18;
+            const ctx=sampleCanvas.getContext("2d",{willReadFrequently:true});if(!ctx)return "unknown";
+            ctx.drawImage(video,0,0,32,18);picture=classifyPicture(ctx.getImageData(0,0,32,18).data);
+            return picture;
+          }catch{samplingBlocked=true;picture="unknown";return picture}
+        };
         const cleanup=()=>{
           window.clearTimeout(startup);
           window.clearInterval(clock);
           if(frameRequest!==null&&typeof video.cancelVideoFrameCallback==="function")video.cancelVideoFrameCallback(frameRequest);
-          pictureWatchdog.reset();
+          pictureWatchdog.reset();sampleCanvas=null;
           video.removeEventListener("playing",onPlaying);
           video.removeEventListener("timeupdate",onTime);
           video.removeEventListener("error",onVideoError);
@@ -119,9 +137,12 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           advancedAt=Date.now();
         };
         const onTime=()=>{
-          if(!started)return;
+          if(!started||confirmed)return;
           const count=frames();sawFrame ||= count>0;
-          if(nativeLivePictureReady({dimensions:video.videoWidth>0&&video.videoHeight>0,readyState:video.readyState,progress:video.currentTime-beginTime,paused:video.paused,seeking:video.seeking,frameCounter:sawFrame?Math.max(0,count-startFrames):null}))successful();
+          const dimensions=video.videoWidth>0&&video.videoHeight>0;
+          const currentPicture=samplePicture();
+          const evidence=sawFrame?Math.max(0,count-startFrames):currentPicture==="visible"?1:null;
+          if(nativeLivePictureReady({dimensions,readyState:video.readyState,progress:video.currentTime-beginTime,paused:video.paused,seeking:video.seeking,frameCounter:evidence,picture:currentPicture}))successful();
         };
         const onStall=()=>{
           // The progress clock handles normal HLS buffering without retries.
@@ -173,7 +194,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         const onVideoError=()=>{
           if(cancelled||done)return;
           const code=video.error?.code||0;
-          finish(code===4?"decoder":"network");
+          finish(code===3||code===4?"decoder":"network");
         };
         const startPlayback=()=>{
           if(cancelled||done)return;
@@ -181,7 +202,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           void play.catch(error=>{
             if(cancelled||done)return;
             if(error && typeof error==="object" && "name" in error && error.name==="NotAllowedError"){
-              window.clearTimeout(startup);
+              window.clearTimeout(startup);waitingGesture=true;
               setRequiresGesture(true);
               setReason(tvFailureMessage("not-allowed"));
               return;
@@ -190,14 +211,15 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           });
         };
         retryRef.current=()=>{
-          if(!requiresGesture && !video.paused)return;
-          setRequiresGesture(false);
+          if(!waitingGesture && !video.paused)return;
+          waitingGesture=false;setRequiresGesture(false);
+          window.clearTimeout(startup);startup=window.setTimeout(()=>{if(!confirmed)finish("timeout")},14000);
           // Invoked synchronously from an actual user key/click, preserving
           // Android's user-activation requirement.
           void video.play().catch(()=>finish("decoder"));
         };
-        const startup=window.setTimeout(()=>{
-          if(!confirmed&&!requiresGesture)finish("timeout");
+        let startup=window.setTimeout(()=>{
+          if(!confirmed&&!waitingGesture)finish(picture==="black"?"black-picture":"timeout");
         },candidate.format==="dash"?14000:11500);
         const clock=window.setInterval(()=>{
           if(done||cancelled||document.hidden||!navigator.onLine)return;
@@ -208,8 +230,8 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           maintainTvVideo();
           const current=video.currentTime;
           const currentFrames=frames();sawFrame ||= currentFrames>0;requestFrame();
-          const fault=pictureWatchdog.observe({now:Date.now(),mediaTime:current,active:!video.paused&&!video.seeking&&!video.ended,dimensions:video.videoWidth>0&&video.videoHeight>0,frameCounter:sawFrame?currentFrames:null,picture:"unknown"});
-          if(fault){report("connecting");finish("no-progress");return;}
+          const fault=pictureWatchdog.observe({now:Date.now(),mediaTime:current,active:!video.paused&&!video.seeking&&!video.ended,dimensions:video.videoWidth>0&&video.videoHeight>0,frameCounter:sawFrame?currentFrames:null,picture:samplePicture()});
+          if(fault){report("connecting");finish(fault==="black-picture"?"black-picture":"no-progress");return;}
           if(Math.abs(current-lastTime)>.3||currentFrames-lastFrames>=2){
             lastTime=current;lastFrames=currentFrames;advancedAt=Date.now();
           }else if(Date.now()-advancedAt>14000&&!video.paused&&!video.seeking){
@@ -228,7 +250,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         const setup=async()=>{
           try{
             const kind=candidate.format==="auto"?"hls":candidate.format;
-            if(kind==="hls"){
+            if(kind==="hls"&&!forceNative){
               // Android's canPlayType() is unreliable on several TCL firmware
               // versions. Prefer bundled hls.js/MSE when supported; only use
               // native HLS if MSE is unavailable and native capability exists.
@@ -257,7 +279,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
                   const code=Number(response?.code??response?.status??network?.status??0);
                   const detail=String(data?.details||"");
                   const permanent=[401,403,404,409,410,429].includes(code);
-                  if(permanent){
+                  if(permanent&&(code!==404||data.fatal||!detail.toLowerCase().includes("frag"))){
                     finish("network",code);return;
                   }
                   if(!data?.fatal)return;
@@ -334,13 +356,24 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         report("unavailable");return;
       }
       report("connecting");
+      const nativeRetried=new Set<number>();
       for(let index=0;index<plan.length&&!cancelled;index++){
         const candidate=plan[index]!;
-        if(lastSource===candidate.sourceIndex && tvSkipSameSource(lastFailure.status))continue;
-        const result=await runAttempt(candidate,index);
+        if(deniedSources.has(candidate.sourceIndex)||(lastSource===candidate.sourceIndex && tvSkipSameSource(lastFailure.status)))continue;
+        let result=await runAttempt(candidate,index);
         if(cancelled)return;
+        // One alternate transport per source, without retrying access denials.
+        const nativeHls=Boolean(video.canPlayType("application/vnd.apple.mpegurl")||video.canPlayType("application/x-mpegURL"));
+        if(nativeHls&&["hls","auto"].includes(candidate.format)
+          && !nativeRetried.has(candidate.sourceIndex)&&!tvSkipSameSource(result.failure.status)
+          && ["decoder","timeout","no-progress","black-picture","unsupported"].includes(result.failure.reason)){
+          nativeRetried.add(candidate.sourceIndex);
+          result=await runAttempt(candidate,index,true);
+          if(cancelled)return;
+        }
         lastFailure=result.failure;
         lastSource=candidate.sourceIndex;
+        if(tvSkipSameSource(lastFailure.status)||lastFailure.reason==="black-picture")deniedSources.add(candidate.sourceIndex);
         if(lastFailure.reason==="not-allowed")break;
       }
       if(cancelled)return;
@@ -360,7 +393,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
   const retry=()=>{setGeneration(current=>current+1);setReason("");setRequiresGesture(false)};
   const startFromUser=()=>retryRef.current();
   return <div className="zf-tv-stream" data-tv-native-stream="true" data-stream-stage={stage}>
-    <video ref={videoRef} autoPlay playsInline preload="none" tabIndex={-1} className="zf-tv-stream-video"
+    <video ref={videoRef} autoPlay playsInline preload="metadata" tabIndex={-1} className="zf-tv-stream-video"
       aria-label={"Transmissão "+canal.nome}/>
     {stage==="connecting"&&!requiresGesture&&
       <div className="zf-tv-stream-status" role="status" aria-live="polite">

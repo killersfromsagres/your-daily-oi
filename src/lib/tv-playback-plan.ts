@@ -37,7 +37,7 @@ export function tvPlaybackPlan(channel:CanalTV,maximum=9):TvPlaybackAttempt[]{
   return output;
 }
 export type TvConnectionReason =
-  "timeout"|"network"|"decoder"|"no-progress"|"not-allowed"|"unavailable"|"unsupported";
+  "timeout"|"network"|"decoder"|"black-picture"|"no-progress"|"not-allowed"|"unavailable"|"unsupported";
 export function tvFailureMessage(reason:TvConnectionReason,httpStatus?:number):string {
   if(httpStatus===401||httpStatus===403)return "Fonte bloqueada ou sem autorização (HTTP "+httpStatus+").";
   if(httpStatus===404||httpStatus===410)return "A fonte não está mais disponível (HTTP "+httpStatus+").";
@@ -48,6 +48,7 @@ export function tvFailureMessage(reason:TvConnectionReason,httpStatus?:number):s
     case "timeout":return "Tempo limite de conexão excedido.";
     case "network":return "Falha na rede ou ao carregar os segmentos.";
     case "decoder":return "Formato de vídeo incompatível com a TV.";
+    case "black-picture":return "A fonte não apresentou imagem. Escolha outro canal ou tente novamente.";
     case "no-progress":return "A imagem congelou durante a transmissão.";
     case "not-allowed":return "Selecione Iniciar para liberar a reprodução nesta TV.";
     case "unsupported":return "A TV não suporta o formato desta fonte.";
