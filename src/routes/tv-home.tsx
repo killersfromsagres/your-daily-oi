@@ -1,3 +1,5 @@
+import tvStudioCss from "../styles/tv-studio.css?url";
+import {TvRating,useTvVisibleMetadata} from "@/components/tv/TvRating";
 import tvPanoramaCss from "../styles/tv-panorama.css?url";
 import {tvArtworkUrl,tvArtworkSet} from "@/lib/tv-artwork";
 import tvPremiumCss from "../styles/tv-cinema-premium.css?url";
@@ -19,13 +21,13 @@ import { remoteKey } from "@/lib/tv-remote";
 import {TV_APP_BUILD,TV_UI_REVISION} from "@/lib/tv-build";
 import { installTvAutoUpdate } from "@/lib/tv-auto-update";
 import {tvHeroesFromResponse} from "@/lib/tv-hero-client";
-import type { WatchProgress, CatalogItem } from "@/lib/types";
+import type { WatchProgress } from "@/lib/types";
 import { tvHistory, tvPercent, tvTime, tvRememberSession } from "@/lib/tv-watch-history";
 import { Clock } from "lucide-react";
 import {useTvGridColumns} from "@/lib/tv-grid";
 
 type MediaType = "f" | "s" | "a";
-interface TvItem { id:string; type:MediaType; title:string; posterUrl:string; backdropUrl?:string; overview?:string; year?:number|null; rating?:number|null; genres?:string[] }
+interface TvItem { id:string; type:MediaType; title:string; posterUrl:string; backdropUrl?:string; overview?:string; year?:number|null; rating?:number|null; imdbRating?:number|null; genres?:string[] }
 interface TvRow { id:string; title:string; type:MediaType; items:TvItem[] }
 interface TvPayload { rows:TvRow[]; heroes?:TvItem[]; hero?:TvItem|null }
 type Section = "all" | MediaType | "saved" | "recent" | "settings" | "help" | "sports";
@@ -37,7 +39,7 @@ const mediaLabel:Record<MediaType,string> = {f:"FILME",s:"SÉRIE",a:"ANIME"};
 export const Route=createFileRoute("/tv-home")({
   component:TvHome,
   validateSearch:(search:Record<string,unknown>):{section?:"sports"}=>search["section"]==="sports"?{section:"sports"}:{},
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss}],meta:[{title:"ZangFlix TV — Cinema em casa"},{name:"description",content:"Explore o catálogo ZangFlix com seu controle remoto."},{property:"og:title",content:"ZangFlix TV"},{property:"og:description",content:"Cinema em casa com ZangFlix."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCss}],meta:[{title:"ZangFlix TV — Cinema em casa"},{name:"description",content:"Explore o catálogo ZangFlix com seu controle remoto."},{property:"og:title",content:"ZangFlix TV"},{property:"og:description",content:"Cinema em casa com ZangFlix."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
 });
 
 function TvHome(){
@@ -65,8 +67,6 @@ function TvHome(){
   const [heroes,setHeroes]=useState<TvItem[]>([]);
   const [heroIndex,setHeroIndex]=useState(0);
   const [focusedHero,setFocusedHero]=useState<TvItem|null>(null);
-  const [heroMetadata,setHeroMetadata]=useState<TvItem|null>(null);
-  const metadataCache=useRef(new Map<string,TvItem>());
   const focusTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const lastNavigation=useRef(0);
   const previewItem=useCallback((item:TvItem)=>{
@@ -221,26 +221,12 @@ function TvHome(){
     }
   };
   const baseSpotlight=focusedHero??heroes[heroIndex]??hero??shelves[0]?.items[0]??null;
-  const spotlight:TvItem|null=baseSpotlight&&heroMetadata&&heroMetadata.id===baseSpotlight.id&&heroMetadata.type===baseSpotlight.type?{...baseSpotlight,...heroMetadata}:baseSpotlight;
+  const {meta:heroMetadata}=useTvVisibleMetadata(section==="all"?baseSpotlight:null,true);
+  const spotlight:TvItem|null=baseSpotlight&&heroMetadata?{...baseSpotlight,...heroMetadata,
+    backdropUrl:heroMetadata.backdropUrl||baseSpotlight.backdropUrl,
+    overview:heroMetadata.overview||baseSpotlight.overview,
+    rating:heroMetadata.rating??baseSpotlight.rating,year:heroMetadata.year??baseSpotlight.year}:baseSpotlight;
   const heroProgress=spotlight?watching.find(p=>(p.contentId||p.id)===spotlight.id&&p.type===spotlight.type):undefined;
-  useEffect(()=>{
-    setHeroMetadata(null);
-    if(!baseSpotlight)return;
-    const key=baseSpotlight.type+":"+baseSpotlight.id;
-    const cached=metadataCache.current.get(key);
-    if(cached){setHeroMetadata(cached);return;}
-    const controller=new AbortController();
-    const timer=setTimeout(()=>{
-      void fetch("/api/item?id="+encodeURIComponent(baseSpotlight.id)+"&tipo="+(baseSpotlight.type==="f"?"filme":baseSpotlight.type==="a"?"anime":"series"),{signal:controller.signal})
-      .then(r=>r.ok?r.json():null).then((item:CatalogItem|null)=>{
-        if(!item||controller.signal.aborted||item.id!==baseSpotlight.id)return;
-        const display:TvItem={...baseSpotlight,genres:item.genres||[],overview:item.tmdb?.overview||baseSpotlight.overview||"",year:item.tmdb?.releaseYear??baseSpotlight.year??null,rating:item.tmdb?.voteAverage??baseSpotlight.rating??null,backdropUrl:item.tmdb?.backdropUrl||baseSpotlight.backdropUrl||""};
-        if(metadataCache.current.size>=32)metadataCache.current.delete(metadataCache.current.keys().next().value!);
-        metadataCache.current.set(key,display);setHeroMetadata(display);
-      }).catch(()=>{});
-    },180);
-    return()=>{clearTimeout(timer);controller.abort();};
-  },[baseSpotlight]);
   const featured=heroes.length?heroes:rows.find(r=>r.id==="featured")?.items||rows[0]?.items||[];
   const renderShelf=(shelf:TvRow,initial=false)=><section className="zf-tenfoot-shelf" key={shelf.id} aria-label={shelf.title}>
     <div className="zf-shelf-heading"><h2>{shelf.title}</h2></div>
@@ -249,13 +235,13 @@ function TvHome(){
         key={item.type+":"+item.id} data-tv-focus={"poster-"+shelf.id+"-"+item.id}
         data-tv-up-target={initial?"hero-play":undefined}
         aria-label={"Abrir "+item.title} onFocus={()=>previewItem(item)} onClick={()=>openItem(item)}>
-        <span className="zf-ref-card-art zf-home-poster-art">{item.posterUrl||item.backdropUrl?<TvReferenceArtwork landscape={!item.posterUrl&&Boolean(item.backdropUrl)} primary={item.posterUrl||item.backdropUrl||""} fallback={item.backdropUrl||""} title={item.title} eager={initial&&position<7}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}</span>
+        <span className="zf-ref-card-art zf-home-poster-art">{item.posterUrl||item.backdropUrl?<TvReferenceArtwork landscape={!item.posterUrl&&Boolean(item.backdropUrl)} primary={item.posterUrl||item.backdropUrl||""} fallback={item.backdropUrl||""} title={item.title} eager={initial&&position<7}/>:<span className="zf-poster-blank">{item.title.slice(0,2)}</span>}<TvRating item={item} rating={item.rating} imdbRating={item.imdbRating}/></span>
         <span className="zf-ref-art-title">{item.title}</span><small className="zf-tv-card-subtitle">{item.year||mediaLabel[item.type]}</small>
       </button>)}
     </div>
   </section>;
 
-  return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference zf-tv-panorama"+(searchOpen?" zf-ref-search-open":"")} ref={root} onKeyDownCapture={()=>{lastNavigation.current=Date.now();}} data-tv-exclusive="true" data-tv-design="cinema" data-tv-ui={TV_UI_REVISION} data-tv-build={TV_APP_BUILD}>
+  return <main className={"zf-tenfoot zf-tenfoot-home zf-tv-reference zf-tv-panorama zf-tv-studio"+(searchOpen?" zf-ref-search-open":"")} ref={root} onKeyDownCapture={()=>{lastNavigation.current=Date.now();}} data-tv-exclusive="true" data-tv-design="cinema" data-tv-ui={TV_UI_REVISION} data-tv-build={TV_APP_BUILD}>
     {exitOpen&&<div className="zf-tv-exit-scrim"><section role="dialog" aria-modal="true" aria-labelledby="zf-exit-title" data-tv-modal="true" className="zf-tv-exit-dialog"><img src="/brand/zang-mark.webp?v=2" alt="" width={48} height={48}/><h2 id="zf-exit-title">Sair do Zangflix?</h2><p>Você poderá continuar assistindo de onde parou.</p><div data-tv-row="exit-actions"><button type="button" data-tv-focus="exit-cancel" data-tv-start onClick={closeExit}>Continuar assistindo</button><button type="button" data-tv-focus="exit-confirm" onClick={confirmExit}>Sair do aplicativo</button></div></section></div>}
     {!searchOpen ? <>
       <header className="zf-tv-topmenu" aria-label="Navegação do ZangFlix TV">
@@ -265,12 +251,12 @@ function TvHome(){
           <button type="button" data-tv-focus="nav-live" onClick={()=>void navigate({to:"/tv-live"})}>TV ao vivo</button></nav>
           <time>{clock}</time>
         </div>
-        <nav className="zf-tv-utility-nav" aria-label="Biblioteca e ferramentas" data-tv-row="utility-menu">
-          <button type="button" data-tv-focus="open-search" onClick={showSearch}><Search size={20}/> Buscar</button>
-          {navOptions.slice(4).map(option=><button type="button" key={option.key} data-tv-focus={"nav-"+option.key} aria-pressed={section===option.key} onClick={()=>selectSection(option.key)}>{option.key==="saved"?<ListVideo size={20}/>:<Clock size={20}/>} {option.title}</button>)}
-          <button type="button" data-tv-focus="nav-sports" aria-pressed={section==="sports"} onClick={()=>selectSection("sports")}><Trophy size={20}/> Jogos de hoje</button>
-          <button type="button" data-tv-focus="nav-settings" aria-pressed={section==="settings"} onClick={()=>selectSection("settings")}><Settings size={20}/> Configurações</button>
-          <button type="button" data-tv-focus="nav-help" aria-pressed={section==="help"} onClick={()=>selectSection("help")}><CircleHelp size={20}/> Ajuda</button>
+        <nav className="zf-tv-utility-nav" aria-label="Biblioteca e ferramentas" data-tv-row="primary-menu">
+          <button type="button" data-tv-focus="open-search" aria-label="Buscar" onClick={showSearch}><Search size={22}/><span className="zf-studio-util-label">Buscar</span></button>
+          {navOptions.slice(4).map(option=><button type="button" key={option.key} data-tv-focus={"nav-"+option.key} aria-label={option.title} aria-pressed={section===option.key} onClick={()=>selectSection(option.key)}>{option.key==="saved"?<ListVideo size={22}/>:<Clock size={22}/>}<span className="zf-studio-util-label">{option.title}</span></button>)}
+          <button type="button" data-tv-focus="nav-sports" aria-label="Jogos de hoje" aria-pressed={section==="sports"} onClick={()=>selectSection("sports")}><Trophy size={22}/><span className="zf-studio-util-label">Jogos de hoje</span></button>
+          <button type="button" data-tv-focus="nav-settings" aria-label="Configurações" aria-pressed={section==="settings"} onClick={()=>selectSection("settings")}><Settings size={22}/><span className="zf-studio-util-label">Configurações</span></button>
+          <button type="button" data-tv-focus="nav-help" aria-label="Ajuda" aria-pressed={section==="help"} onClick={()=>selectSection("help")}><CircleHelp size={22}/><span className="zf-studio-util-label">Ajuda</span></button>
         </nav>
       </header>
       {section==="sports"?<TvSportsArena onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"sports"}})}/>:section==="settings"||section==="help"?<section className="zf-ref-utility" aria-label={section==="settings"?"Configurações":"Ajuda"}>
@@ -278,30 +264,31 @@ function TvHome(){
         {section==="settings"?<><p>Personalize a experiência na televisão.</p><button className="zf-ref-option" data-tv-row="settings" data-tv-focus="settings-rotation" data-tv-left-target="nav-settings" aria-pressed={rotate} onClick={toggleRotate}>Rotação automática do banner <strong>{rotate?"Ativada":"Desativada"}</strong></button><p>{nativeVersion?`Versão do aplicativo: ${nativeVersion} · `:""}Atualizações automáticas</p></>:<><p>Use as setas do controle remoto para navegar, OK para selecionar e Voltar para retornar.</p><p>O progresso é salvo neste dispositivo. Em Continue assistindo, retome um título de onde parou.</p><button className="zf-ref-option" data-tv-focus="help-back" data-tv-row="help" data-tv-left-target="nav-help" onClick={()=>selectSection("all")}>Voltar ao início</button></>}
       </section>:section!=="all"&&section!=="saved"&&section!=="recent"?<TvLibrary key={section} type={section} onOpen={openItem}/>:<>
       {section==="all"&&<div className="zf-home-feature-stack is-tv">
-       <section className="zf-immersive-hero" aria-label="Destaques de filmes">
+       <section className="zf-immersive-hero" aria-label="Destaques de filmes e séries">
         {spotlight?.backdropUrl&&!failedBackdrops.includes(spotlight.backdropUrl)
-          ? <img key={spotlight.id} className="zf-hero-backdrop" src={tvArtworkUrl(spotlight.backdropUrl,"hero")} srcSet={tvArtworkSet(spotlight.backdropUrl,"hero")} sizes="100vw" width={1280} height={720}
+          ? <img key={spotlight.id+":"+spotlight.backdropUrl} className="zf-hero-backdrop" src={tvArtworkUrl(spotlight.backdropUrl,"hero")} srcSet={tvArtworkSet(spotlight.backdropUrl,"hero")} sizes="100vw" width={1280} height={720}
               alt="" decoding="async" fetchPriority={heroIndex===0?"high":"auto"}
               onError={()=>setFailedBackdrops(current=>current.includes(spotlight.backdropUrl||"")?current:[...current,spotlight.backdropUrl||""])}/>
           : spotlight?.posterUrl
-            ? <div className="zf-tv-poster-artwork" aria-hidden="true">
-                
+            ? <div className="zf-tv-poster-artwork zf-studio-fallback" aria-hidden="true">
+                <img className="zf-studio-fallback-ambient" src={tvArtworkUrl(spotlight.posterUrl,"poster")} alt="" decoding="async"/>
                 <img src={tvArtworkUrl(spotlight.posterUrl,"poster")} srcSet={tvArtworkSet(spotlight.posterUrl,"poster")} sizes="(max-width:650px) 30vw, 24vw" className="zf-tv-poster-artwork-cover" alt="" decoding="async"/>
               </div>
             : <div className="zf-hero-fallback" aria-hidden="true"/>}
         <div className="zf-hero-shade" aria-hidden="true"/>
         <div className="zf-hero-copy">
-          {spotlight&&<div className="zf-cinema-meta"><span className="zf-cinema-category">{mediaLabel[spotlight.type]}</span>{spotlight.year&&<span>{spotlight.year}</span>}{typeof spotlight.rating==="number"&&spotlight.rating>0&&<span className="zf-cinema-rating">★ {spotlight.rating.toFixed(1)}</span>}{spotlight.genres?.slice(0,3).map(genre=><span key={genre}>{genre}</span>)}</div>}
+          {spotlight&&<div className="zf-cinema-meta"><span className="zf-cinema-category">{mediaLabel[spotlight.type]}</span>{spotlight.year&&<span>{spotlight.year}</span>}{spotlight.genres?.slice(0,3).map(genre=><span key={genre}>{genre}</span>)}</div>}
           <h1>{spotlight?.title||"Seu próximo filme começa aqui"}</h1>
+          {spotlight&&<TvRating item={spotlight} rating={spotlight.rating} imdbRating={spotlight.imdbRating} expanded/>}
           <p>{spotlight?.overview||"Descubra filmes, séries e animes selecionados para você. Navegue com o controle remoto."}</p>
           <div className="zf-hero-actions" data-tv-row="hero">
             <button type="button" data-tv-focus="hero-play" data-tv-up-target="nav-all" className="zf-hero-play"
               onClick={()=>heroProgress?openProgress(heroProgress):playHero()} disabled={!spotlight}><Play size={19} fill="currentColor"/> {heroProgress?"Continuar":"Assistir"}</button>
             <button type="button" data-tv-focus="hero-save" className="zf-hero-save" onClick={addSaved} disabled={!spotlight} aria-label={spotlight&&saved.includes(spotlight.id)?"Remover da minha lista":"Adicionar à minha lista"}>{spotlight&&saved.includes(spotlight.id)?<Check size={22}/>:<Plus size={22}/>}</button>
-            <button type="button" data-tv-focus="hero-details" className="zf-hero-details-button" onClick={()=>spotlight&&openItem(spotlight)} disabled={!spotlight} aria-label="Detalhes"><Info size={24}/></button>
+            <button type="button" data-tv-focus="hero-details" className="zf-hero-details-button" onClick={()=>spotlight&&openItem(spotlight)} disabled={!spotlight} aria-label="Detalhes"><Info size={21}/><span>Detalhes</span></button>
           </div>
         </div>
-        <button type="button" className="zf-tv-rotation" data-tv-focus="banner-rotation" data-tv-row="banner-controls" onClick={toggleRotate}>{rotate?"Pausar destaques":"Retomar destaques"}</button>
+        <button type="button" className="zf-tv-rotation" data-tv-focus="banner-rotation" data-tv-row="banner-controls" onClick={toggleRotate} aria-label={rotate?"Pausar destaques":"Retomar destaques"}><span aria-hidden="true">{rotate?"Ⅱ":"▶"}</span></button>
         {heroes.length>1&&<div className="zf-tv-banner-switch" data-tv-row="banner-controls" aria-label="Escolher destaque">
           {heroes.map((item,index)=><button key={item.id} type="button" data-tv-focus={"banner-"+index} aria-label={"Destaque "+(index+1)+": "+item.title} aria-pressed={spotlight?.id===item.id&&spotlight?.type===item.type} className={spotlight?.id===item.id&&spotlight?.type===item.type?"is-current":""} onClick={()=>{setRotate(false);setFocusedHero(null);setHeroIndex(index);}}><span/></button>)}
         </div>}
@@ -311,8 +298,8 @@ function TvHome(){
       {loading?<p className="zf-tenfoot-notice" role="status">Carregando sua experiência de TV…</p>:
         error?<p className="zf-tenfoot-notice" role="alert">Não foi possível carregar o catálogo. <button type="button" data-tv-focus="retry" data-tv-row="notice" onClick={()=>location.reload()}>Tentar novamente</button></p>:
         <div className={"zf-immersive-shelves"+(section!=="all"?" zf-tv-standalone-shelves":"")}>
-          {((section==="all"&&watching.length>0)||section==="recent")&&<section className="zf-tenfoot-shelf" aria-label={section==="recent"?"Histórico":"Continue assistindo"}><div className="zf-shelf-heading"><h2>{section==="recent"?"Histórico":"Continue assistindo"}</h2></div><div className="zf-shelf-track" data-tv-row="history">{(section==="recent"?recent:watching).map((p,index)=>{const item=allItems.find(i=>i.id===(p.contentId||p.id)&&i.type===p.type);const artwork=item?.backdropUrl||p.posterUrl||item?.posterUrl;return <button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"history-"+p.id} data-tv-left-target={index===0?"nav-"+(section==="recent"?"recent":"all"):undefined} aria-label={(item?.title||p.title)+" — "+(p.type!=="f"?"temporada "+p.season+", episódio "+p.episode+", ":"")+tvTime(p.currentTime)} onClick={()=>openProgress(p)}><span className="zf-tv-history-art">{artwork?<TvReferenceArtwork landscape={Boolean(item?.backdropUrl)} primary={artwork} fallback={p.posterUrl||item?.posterUrl||""} title={item?.title||p.title}/>:<span className="zf-poster-blank">{p.title.slice(0,2)}</span>}<span className="zf-tv-progress"><i style={{width:tvPercent(p)+"%"}}/></span></span><span className="zf-ref-art-title">{item?.title||p.title}</span><small className="zf-ref-history-detail">{p.type!=="f"?"T"+p.season+" · E"+p.episode+" · ":""}{tvPercent(p)>=92?"Concluído":tvTime(p.currentTime)}</small></button>;})}</div>{!(section==="recent"?recent:watching).length&&<p className="zf-tv-history-empty">Seus títulos aparecem aqui quando você começa a assistir.</p>}</section>}
-          {section==="all"&&recent.length>0&&<section className="zf-tenfoot-shelf" aria-label="Vistos recentemente"><div className="zf-shelf-heading"><h2>Vistos recentemente</h2></div><div className="zf-shelf-track" data-tv-row="recent-history">{recent.map(p=><button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"recent-"+p.id} onClick={()=>openItem({id:p.contentId||p.id,type:p.type})}><span className="zf-ref-card-art zf-home-poster-art">{p.posterUrl&&<TvReferenceArtwork primary={p.posterUrl} fallback="" title={p.title} landscape={false}/>}</span><span className="zf-ref-art-title">{p.title}</span><small>{tvTime(p.currentTime)}</small></button>)}</div></section>}
+          {((section==="all"&&watching.length>0)||section==="recent")&&<section className="zf-tenfoot-shelf" aria-label={section==="recent"?"Histórico":"Continue assistindo"}><div className="zf-shelf-heading"><h2>{section==="recent"?"Histórico":"Continue assistindo"}</h2></div><div className="zf-shelf-track" data-tv-row="history">{(section==="recent"?recent:watching).map((p,index)=>{const item=allItems.find(i=>i.id===(p.contentId||p.id)&&i.type===p.type);const artwork=item?.backdropUrl||p.posterUrl||item?.posterUrl;return <button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"history-"+p.id} data-tv-left-target={index===0?"nav-"+(section==="recent"?"recent":"all"):undefined} aria-label={(item?.title||p.title)+" — "+(p.type!=="f"?"temporada "+p.season+", episódio "+p.episode+", ":"")+tvTime(p.currentTime)} onClick={()=>openProgress(p)}><TvStudioHistoryArt progress={p} item={item} fallback={artwork||""}/><span className="zf-ref-art-title">{item?.title||p.title}</span><small className="zf-ref-history-detail">{p.type!=="f"?"T"+p.season+" · E"+p.episode+" · ":""}{tvPercent(p)>=92?"Concluído":tvTime(p.currentTime)}</small></button>;})}</div>{!(section==="recent"?recent:watching).length&&<p className="zf-tv-history-empty">Seus títulos aparecem aqui quando você começa a assistir.</p>}</section>}
+          {section==="all"&&recent.length>0&&<section className="zf-tenfoot-shelf" aria-label="Vistos recentemente"><div className="zf-shelf-heading"><h2>Vistos recentemente</h2></div><div className="zf-shelf-track" data-tv-row="recent-history">{recent.map(p=><button type="button" className="zf-poster-tile zf-history-tile" key={p.id} data-tv-focus={"recent-"+p.id} onClick={()=>openItem({id:p.contentId||p.id,type:p.type})}><TvStudioHistoryArt progress={p} fallback={p.posterUrl||""}/><span className="zf-ref-art-title">{p.title}</span><small>{tvTime(p.currentTime)}</small></button>)}</div></section>}
           {shelves.filter(s=>section!=="all"||s.id!=="featured").map(shelf=>renderShelf(shelf))}
           {!shelves.length&&section!=="recent"&&<p className="zf-tenfoot-notice">Nenhum título encontrado nesta categoria.</p>}
           {section==="all"&&<HomeFootball television onWatch={id=>void navigate({to:"/tv-live",search:{channel:id,from:"home"}})} onAgenda={()=>selectSection("sports")}/>} 
@@ -336,7 +323,7 @@ function TvHome(){
           {suggestions.map((item,index)=><div className="zf-search-result-row" data-tv-row={"search-"+Math.floor(index/searchColumns)} key={item.type+item.id}>
             <button className="zf-search-tile" data-tv-focus={"suggestion-"+item.type+"-"+item.id} type="button"
               onClick={()=>openItem(item)}>
-              {item.posterUrl?<img src={tvArtworkUrl(item.posterUrl,"poster")} srcSet={tvArtworkSet(item.posterUrl,"poster")} sizes="(max-width:650px) 45vw, 23vw" alt="" loading="lazy" decoding="async"/>:<span>{item.title.slice(0,2)}</span>}
+              {item.posterUrl?<span className="zf-studio-search-art"><img src={tvArtworkUrl(item.posterUrl,"poster")} srcSet={tvArtworkSet(item.posterUrl,"poster")} sizes="(max-width:650px) 45vw, 23vw" alt="" loading="lazy" decoding="async"/><TvRating item={item}/></span>:<span>{item.title.slice(0,2)}</span>}
               <strong>{item.title}</strong><small>{mediaLabel[item.type]}</small>
               <ChevronRight size={15}/></button>
           </div>)}
@@ -355,3 +342,16 @@ function TvReferenceArtwork({primary,fallback,title,landscape,eager=false}:{prim
   return image?<img className={kind==="poster"?"zf-tv-art-portrait":undefined} src={tvArtworkUrl(image,kind)} srcSet={tvArtworkSet(image,kind)} sizes={kind==="poster"?"(max-width:650px) 42vw, 15vw":"(max-width:650px) 46vw, 22vw"} alt="" width={kind==="poster"?500:780} height={kind==="poster"?750:439} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(old=>old.includes(image)?old:[...old,image])}/>:<span className="zf-poster-blank" aria-hidden="true">{title.slice(0,2)}</span>;
 }
 
+
+function TvStudioHistoryArt({progress,item,fallback}:{progress:WatchProgress;item?:TvItem;fallback:string}){
+ const key={id:progress.contentId||progress.id,type:progress.type};
+ const {ref,meta}=useTvVisibleMetadata(key);
+ const art=meta?.backdropUrl||item?.backdropUrl||fallback;
+ const landscape=Boolean(meta?.backdropUrl||item?.backdropUrl);
+ const percent=tvPercent(progress);
+ return <span ref={ref} className="zf-tv-history-art zf-studio-history-art">
+   {art?<TvReferenceArtwork primary={art} fallback={progress.posterUrl||fallback} title={item?.title||progress.title} landscape={landscape}/>:<span className="zf-poster-blank">{progress.title.slice(0,2)}</span>}
+   <TvRating item={key} rating={item?.rating}/><span className="zf-studio-history-caption"><strong>{percent>=92?"Concluído":Math.round(percent)+"%"}</strong></span>
+   <span className="zf-tv-progress"><i style={{width:percent+"%"}}/></span>
+ </span>
+}

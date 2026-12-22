@@ -38,14 +38,20 @@ async function ring(id){
 }
 async function shot(name){const s=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});writeFileSync("artifacts/tv-cinema-"+name+".png",Buffer.from(s.data,"base64"))}
 const archive=JSON.parse(readFileSync("src/data/zang-backup/catalog.json","utf8")).fichas.split("\n").map(line=>line.split("\t"));
-const preferred=["Constantine","Interestelar","Duna: Parte Dois","Pânico na Floresta","O Nevoeiro","Batman","O Senhor dos Anéis","John Wick","Matrix"];
+const preferred=["Constantine","Batman","Interestelar","Duna: Parte Dois","Pânico na Floresta","O Nevoeiro","O Senhor dos Anéis","John Wick","Matrix"];
 const films=archive.filter(x=>x[0]==="f"&&x[3]);
 const sortedFilms=[...preferred.map(title=>films.find(x=>x[1]===title)).filter(Boolean),...films];
 const items=Object.fromEntries(["f","s","a"].map(type=>[type,(type==="f"?[...new Map(sortedFilms.map(x=>[x[2],x])).values()]:archive.filter(x=>x[0]===type&&x[3])).slice(0,18).map(([t,title,id,poster,genres])=>({id,type:t,title,posterUrl:"https://image.tmdb.org/t/p/w342"+poster,overview:"Descubra este título e continue assistindo de onde parou.",genres:genres?.split(",")||[],year:2024,rating:7.8}))]));
-for(const item of items.f)if(item.title==="Interestelar")item.backdropUrl="https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg";
+for(const item of items.f){
+ if(item.title==="Interestelar")item.backdropUrl="https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg";
+ if(item.title==="Batman")item.backdropUrl="https://image.tmdb.org/t/p/w1280/5P8SmMzSNYikXpxil6BYzJ16611.jpg";
+}
+const castFixture=[{id:11288,name:"Robert Pattinson",character:"Bruce Wayne",profilePath:"/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg"},
+ {id:37153,name:"Zoë Kravitz",character:"Selina Kyle",profilePath:null},
+ {id:589,name:"Jeffrey Wright",character:"Jim Gordon",profilePath:null}];
 const hero=items.f[0];
 const rows=Object.entries(items).map(([type,items])=>({id:type,title:type==="f"?"Filmes em destaque":type==="s"?"Séries em destaque":"Animes em destaque",type,items}));
-const fixture={items,rows,hero,heroes:[hero,...items.f.filter(x=>x!==hero).slice(0,7)]};
+const fixture={items,rows,hero,heroes:[],cast:castFixture};
 function installFixture(data){
  const native=window.fetch.bind(window);
  window.fetch=async function(input,options){
@@ -60,13 +66,17 @@ function installFixture(data){
    if(url.searchParams.get("suggest")==="1")return send({items:data.items.f.slice(0,6)});
    if(url.searchParams.get("tv")==="1"){await new Promise(resolve=>setTimeout(resolve,250));return send({rows:data.rows,hero:data.hero,heroes:data.heroes});}
   }
+  if(url.pathname==="/api/tv/cards"){
+   const requested=JSON.parse(url.searchParams.get("items")||"[]");
+   return send({items:requested.flatMap(key=>{const item=data.items[key.type]?.find(i=>i.id===key.id);return item?[{id:item.id,type:item.type,genres:item.genres,rating:item.rating,year:item.year,overview:item.overview,backdropUrl:item.backdropUrl,...(item.title==="Batman"?{imdbRating:8.1}:{})}]:[]})});
+  }
   if(url.pathname==="/api/tv/featured"||url.pathname==="/api/destaques")return send({heroes:[]});
   if(url.pathname==="/api/tv/build" && window.__zfTestDeployment)return send({version:"2.9.1",protocol:3,deployment:window.__zfTestDeployment});
   if(url.pathname==="/tv-home" && url.searchParams.has("zf-tv-check") && window.__zfTestDeployment)
    return new Response('<html><head><meta name="zf-tv-deployment" content="'+window.__zfTestDeployment+'"></head></html>',{headers:{"content-type":"text/html"}});
   if(url.pathname==="/api/item"){
    const item=Object.values(data.items).flat().find(i=>i.id===url.searchParams.get("id"))||data.hero;
-   return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.backdropUrl||null,voteAverage:7.8,cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
+   return send({...item,streams:[],tmdb:{title:item.title,overview:item.overview,backdropUrl:item.backdropUrl||null,voteAverage:7.8,cast:item.title==="Batman"?data.cast:[],releaseYear:2024},seasons:item.type==="f"?[]:[{seasonNumber:1,episodes:[1,2,3,4].map(episodeNumber=>({episodeNumber,seasonNumber:1,title:"Episódio "+episodeNumber,thumbUrl:item.posterUrl,streams:[]}))}]});
   }
   if(url.pathname==="/api/episodios")return send([]);
   if(url.pathname==="/api/canais")return send({categorias:["Notícias","Esportes"],canais:["Canal de notícias","Canal de esportes","Canal cultural","Canal educativo","Canal público","Canal regional"].map((nome,index)=>({id:"test-"+index,nome,categoria:index===1?"Esportes":"Notícias",fontes:[]}))});
@@ -102,15 +112,21 @@ try{
  for(const [width,height] of [[1280,720],[1920,1080]]){
   await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
   await call("Page.navigate",{url:BASE+"/tv-home"});
-  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=panorama-3]')","home ready");
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=studio-4]')","home ready");
   await focus("nav-all");await ring("nav-all");await key("ArrowDown");await ring("hero-play");
   const first="poster-featured-"+items.f[0].id,second="poster-featured-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);
   assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
   await until("document.querySelector('.zf-hero-copy h1')?.textContent==="+JSON.stringify(items.f[1].title),"focused poster updates cinematic title");
-  await shot("home-"+width);
+  await until("!!document.querySelector('.zf-hero-copy .zf-studio-score .is-imdb') && !!document.querySelector('.zf-hero-backdrop')","real-source score and panoramic artwork");
+  await until(byId(second)+"?.querySelector('.zf-studio-rating .is-imdb')","discreet cover rating");
+  assert.equal(await evaluate(byId(first)+".querySelector('.zf-studio-rating-source')?.textContent"),"TMDB");
+  assert.equal(await evaluate(byId(second)+".querySelector('.zf-studio-rating-source')?.textContent"),"IMDb");
+  await wait(300);await shot("home-"+width);
   await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","movie detail");
-  await focus("detail-play");await ring("detail-play");await shot("detail-"+width);
+  await focus("detail-play");await ring("detail-play");await until("document.querySelectorAll('.zf-studio-cast-card').length===3 && !!document.querySelector('.zf-studio-cast-photo img')","cast portraits");
+  await shot("detail-"+width);
+  await focus("cast-11288-0");await ring("cast-11288-0");await key("ArrowRight");await ring("cast-37153-1");await shot("cast-"+width);
   await focus("detail-save");await ring("detail-save");await key("Enter");
   await key("Escape");await until("location.pathname==='/tv-home' && !!"+byId(second),"back");
   await until("document.activeElement?.dataset?.tvFocus==="+JSON.stringify(second),"restore last movie");
@@ -123,6 +139,7 @@ try{
   await focus("nav-f");await key("Enter");await until("!!document.querySelector('.zf-tv-library-card')","library");
   const catalog="library-poster-f-"+items.f[0].id;
   await focus(catalog);await ring(catalog);await key("ArrowRight");await ring("library-poster-f-"+items.f[1].id);
+  await until("!!"+byId(catalog)+".querySelector('.zf-studio-rating-source')","library cover rating");
   await shot("library-"+width);
   await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","library detail");
   await key("Escape");await until("location.pathname==='/tv-home' && document.activeElement?.dataset?.tvFocus==="+JSON.stringify("library-poster-f-"+items.f[1].id),"restore catalog and item");

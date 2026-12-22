@@ -4,7 +4,7 @@ import { findCatalogItem } from "./lib/movie-source-identity";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { loadCatalog, getGenres, searchItems, getStreamsForItem, getSeasonsForSeries, cleanDisplayTitle, normalizeTitle, getCatalogSourceStatus } from "./lib/catalog";
-import { getTmdbData, getTmdbSeasonEpisodes, getTvRankedTitles, type TmdbEpisodeItem } from "./lib/tmdb";
+import { getTmdbData, getTmdbSeasonEpisodes, getTvRankedTitles, getTvLiteCard, type TmdbEpisodeItem } from "./lib/tmdb";
 import { getAniListMetadata } from "./lib/anilist";
 import { getSushiCatalog, searchSushiAnimes, getSushiAnime, resolveSushiEpisodeStream } from "./lib/sushianimes";
 import { loadCanais, loadRadios } from "./lib/canais";
@@ -26,6 +26,7 @@ import type { CatalogItem, SeasonItem, HighlightRow, StreamSource } from "./lib/
 import { isFriday13EditionActive, selectFriday13Movies } from "./lib/friday13-edition";
 import { selectRotatingHero, HERO_ROTATION_MS } from "./lib/hero-rotation";
 import { selectTvFeatured } from "./lib/tv-featured";
+import {parseTvCardKeys,validTvRating,type TvCardMetadata} from "./lib/tv-card-metadata";
 import { selectTvHeroCandidates } from "./lib/tv-featured-candidates";
 import { getTvHeroArt } from "./lib/tv-hero-art";
 import { TV_APP_BUILD, TV_APP_PROTOCOL, TV_DEPLOYMENT_ID } from "./lib/tv-build";
@@ -189,6 +190,23 @@ async function getHeroCollections(items: CatalogItem[], highlights: HighlightRow
 
 /** Expensive artwork hydration is a separate nonblocking TV request; the
  * initial TV catalog stays small and quick, even on low-end TCL devices. */
+async function handleTvCardMetadataApi(url:URL):Promise<Response>{
+  const requests=parseTvCardKeys(url.searchParams.get("items"));
+  if(!requests.length)return jsonResponse({items:[]},200,"private, max-age=60");
+  const {items}=await loadCatalog();
+  const cards=await Promise.all(requests.map(async ({id,type}):Promise<TvCardMetadata|null>=>{
+    const item=findCatalogItem(items,id,type);
+    if(!item||item.type!==type)return null;
+    const meta=item.tmdb;
+    const local=validTvRating(meta?.voteAverage);
+    const live=item.tmdbId?await getTvLiteCard(item.tmdbId,type):{};
+    return {id,type,genres:item.genres,...(local!==undefined?{rating:local}:{}),
+      ...(meta?.backdropUrl?{backdropUrl:meta.backdropUrl}:{}),...(meta?.overview?{overview:meta.overview}:{}),
+      ...(meta?.releaseYear?{year:meta.releaseYear}:{}),...live};
+  }));
+  return jsonResponse({items:cards.filter(Boolean)},200,"private, max-age=900");
+}
+
 async function handleTvFeaturedApi():Promise<Response> {
   try {
     const {items,highlights}=await loadCatalog();
@@ -2116,6 +2134,9 @@ export default {
         return jsonResponse({version:TV_APP_BUILD,protocol:TV_APP_PROTOCOL,deployment:TV_DEPLOYMENT_ID,
           features:["tv-hero-hd","tv-stream-finite","tv-only-interface"]},
           200,"no-cache, no-store, must-revalidate");
+      }
+      if (url.pathname === "/api/tv/cards") {
+        return await handleTvCardMetadataApi(url);
       }
       if (url.pathname === "/api/tv/featured") {
         return await handleTvFeaturedApi();

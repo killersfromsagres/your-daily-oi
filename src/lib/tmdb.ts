@@ -199,3 +199,45 @@ export function getTvRankedTitles(type:"f"|"s"|"a",genre="Todos"):Promise<TvRank
   tvRankCache.set(key,record);
   return record.promise;
 }
+
+/** Lightweight TV-only detail. Cached independently of stream URLs and episode
+ * trees. The optional licensed OMDb integration is never required for playback.
+ * IMDb is displayed only when that exact external identity has a verified score. */
+import {validTvRating,type TvCardMetadata} from "./tv-card-metadata";
+type TvLiteCard=Omit<TvCardMetadata,"type"|"id"|"genres">;
+const tvCardCache=new Map<string,{until:number;promise:Promise<TvLiteCard>}>();
+export function getTvLiteCard(tmdbId:number,type:"f"|"s"|"a"):Promise<TvLiteCard>{
+  if(!Number.isSafeInteger(tmdbId)||tmdbId<=0)return Promise.resolve({});
+  const media=type==="f"?"movie":"tv",key=media+":"+tmdbId,now=Date.now();
+  const old=tvCardCache.get(key);if(old&&old.until>now)return old.promise;
+  if(tvCardCache.size>=1600)tvCardCache.delete(tvCardCache.keys().next().value!);
+  const record={until:now+8*3600000,promise:Promise.resolve({} as TvLiteCard)};
+  record.promise=(async()=>{
+    const uri=BASE+"/"+media+"/"+tmdbId+"?language=pt-BR&append_to_response=external_ids";
+    let d:Record<string,unknown>|null=null;
+    try{const r=await fetch(uri,{headers:{Authorization:"Bearer "+TOKEN},signal:AbortSignal.timeout(2300)});if(r.ok)d=await r.json() as Record<string,unknown>}catch{}
+    if(!d)try{const r=await fetch(uri+"&api_key="+encodeURIComponent(API_KEY),{signal:AbortSignal.timeout(1500)});if(r.ok)d=await r.json() as Record<string,unknown>}catch{}
+    if(!d){record.until=Date.now()+120000;return {}}
+    const rating=validTvRating(d.vote_average);
+    const date=String(d.release_date||d.first_air_date||"");
+    const path=typeof d.backdrop_path==="string"&&/^\/[a-z0-9_-]+\.(jpg|png|webp)$/i.test(d.backdrop_path)?d.backdrop_path:"";
+    const data:TvLiteCard={...(rating!==undefined?{rating}:{}),...(path?{backdropUrl:"https://image.tmdb.org/t/p/w1280"+path}:{}),...(typeof d.overview==="string"?{overview:d.overview}:{}),...(/^\d{4}-/.test(date)?{year:Number(date.slice(0,4))}:{})};
+    // The administrator may supply a key ONLY for a provider licensed for this use.
+    const omdb=process.env.OMDB_API_KEY;
+    const ext=d.external_ids as {imdb_id?:unknown}|null|undefined;
+    const imdbId=d.imdb_id||ext?.imdb_id;
+    if(omdb&&typeof imdbId==="string"&&/^tt\d{5,12}$/.test(imdbId)){
+      try{
+        const params=new URLSearchParams({apikey:omdb,i:imdbId,r:"json"});
+        const response=await fetch("https://www.omdbapi.com/?"+params,{signal:AbortSignal.timeout(1800)});
+        if(response.ok){
+          const result=await response.json() as {Response?:string;imdbID?:string;imdbRating?:string};
+          const score=validTvRating(Number(result.imdbRating));
+          if(result.Response==="True"&&result.imdbID===imdbId&&score!==undefined)data.imdbRating=score;
+        }
+      }catch{}
+    }
+    return data;
+  })();
+  tvCardCache.set(key,record);return record.promise;
+}

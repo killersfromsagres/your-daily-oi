@@ -1,4 +1,5 @@
 "use client";
+import {TvRating} from "@/components/tv/TvRating";
 import {useEffect,useRef,useState} from "react";
 import {ChevronRight,Film,Clapperboard,Loader2} from "lucide-react";
 import {TvAnimeFrameIcon} from "@/components/icons/TvAnimeFrameIcon";
@@ -77,10 +78,10 @@ export function TvLibrary({type,onOpen}:Props){
   };
   return <section className="zf-tv-library" aria-label={"Catálogo completo de "+TITLES[type]}>
     <header className="zf-tv-library-head">
-      <span className="zf-tenfoot-rail-caption">ZANG FLIX · CATÁLOGO COMPLETO</span>
+      
       <h1>{type==="f"?<Film size={28}/>:type==="s"?<Clapperboard size={28}/>:<TvAnimeFrameIcon size={28}/>}
         {TITLES[type]}</h1>
-      <p>{LEADS[type]}</p>
+      
       <span className="zf-tv-library-count">{total.toLocaleString("pt-BR")} títulos nesta seleção</span>
     </header>
     <nav className="zf-tv-library-genres" data-tv-row="library-genres" aria-label={"Gêneros de "+TITLES[type]}>
@@ -100,9 +101,9 @@ export function TvLibrary({type,onOpen}:Props){
         data-tv-up-target={index<columns?"library-genre-0":undefined}
         onFocus={()=>{if(index>=items.length-columns*2)loadMore();}}
         onClick={()=>onOpen(item)} aria-label={"Ver "+item.title}>
-        <LibraryPoster item={item}/>
+        <span className="zf-studio-library-art"><LibraryPoster item={item}/><TvRating item={item} rating={item.rating}/></span>
         <strong title={item.title}>{item.title}</strong>
-        <small>{typeof item.rating==="number"?"★ "+item.rating.toFixed(1)+" · ":""}{item.genres.slice(0,2).join(" · ")||TITLES[type]}</small>
+        <small>{item.genres.slice(0,2).join(" · ")||TITLES[type]}</small>
       </button>)}
     </div>
     {busy&&<p className="zf-tv-library-message" role="status"><Loader2 size={18}/> Carregando títulos…</p>}

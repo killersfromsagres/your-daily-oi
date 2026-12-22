@@ -83,7 +83,7 @@ function answer(body: object, status = 200, cookies: string[] = []) {
 }
 export function isTvProtectedApi(request: Request, url: URL) {
   if (!url.pathname.startsWith("/api/") || ["/api/tv/access", "/api/tv/build", "/api/version"].includes(url.pathname)) return false;
-  if (url.pathname === "/api/tv/featured" || url.searchParams.get("tv") === "library") return true;
+  if ((url.pathname === "/api/tv/featured" || url.pathname === "/api/tv/cards") || url.searchParams.get("tv") === "library") return true;
   if (/ZangFlixTV\//i.test(request.headers.get("user-agent") || "") || ID.test(cookie(request, INSTALL))) return true;
   try {
     const ref = new URL(request.headers.get("referer") || "");
