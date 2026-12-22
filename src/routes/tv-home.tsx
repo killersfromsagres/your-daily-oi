@@ -1,4 +1,4 @@
-import tvStudioCss from "../styles/tv-studio.css?url";
+import tvStudioCinemaCss from "../styles/tv-studio-cinema.css?url";
 import {TvRating,useTvVisibleMetadata} from "@/components/tv/TvRating";
 import tvPanoramaCss from "../styles/tv-panorama.css?url";
 import {tvArtworkUrl,tvArtworkSet} from "@/lib/tv-artwork";
@@ -39,7 +39,7 @@ const mediaLabel:Record<MediaType,string> = {f:"FILME",s:"SÉRIE",a:"ANIME"};
 export const Route=createFileRoute("/tv-home")({
   component:TvHome,
   validateSearch:(search:Record<string,unknown>):{section?:"sports"}=>search["section"]==="sports"?{section:"sports"}:{},
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCss}],meta:[{title:"ZangFlix TV — Cinema em casa"},{name:"description",content:"Explore o catálogo ZangFlix com seu controle remoto."},{property:"og:title",content:"ZangFlix TV"},{property:"og:description",content:"Cinema em casa com ZangFlix."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCinemaCss}],meta:[{title:"ZangFlix TV — Cinema em casa"},{name:"description",content:"Explore o catálogo ZangFlix com seu controle remoto."},{property:"og:title",content:"ZangFlix TV"},{property:"og:description",content:"Cinema em casa com ZangFlix."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
 });
 
 function TvHome(){

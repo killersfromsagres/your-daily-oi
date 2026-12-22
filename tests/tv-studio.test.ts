@@ -24,11 +24,11 @@ describe("Studio rating accuracy and TV-only assets",()=>{
    expect(isTvProtectedApi(new Request(url),url)).toBe(true);
  });
  test("Studio stylesheet is limited to catalog and detail, with reduced motion and separate player",()=>{
-   for(const name of ["tv-home","tv-title"])expect(read("../src/routes/"+name+".tsx")).toContain("href:tvStudioCss");
-   expect(read("../src/routes/tv-live.tsx")).not.toContain("tvStudioCss");
-   expect(read("../src/routes/__root.tsx")).not.toContain("tvStudioCss");
+   for(const name of ["tv-home","tv-title"])expect(read("../src/routes/"+name+".tsx")).toContain("href:tvStudioCinemaCss");
+   expect(read("../src/routes/tv-live.tsx")).not.toContain("tvStudioCinemaCss");
+   expect(read("../src/routes/__root.tsx")).not.toContain("tvStudioCinemaCss");
    expect(read("../src/components/tv/TvRating.tsx")).toContain("IntersectionObserver");
-   expect(read("../src/styles/tv-studio.css")).toContain("prefers-reduced-motion:reduce");
-   expect(read("../src/styles/tv-studio.css")).not.toContain("backdrop-filter:");
+   expect(read("../src/styles/tv-studio-cinema.css")).toContain("prefers-reduced-motion:reduce");
+   expect(read("../src/styles/tv-studio-cinema.css")).not.toContain("backdrop-filter:");
  });
 });

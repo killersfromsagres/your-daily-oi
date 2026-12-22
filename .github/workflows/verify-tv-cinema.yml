@@ -14,7 +14,7 @@ on:
       - 'tests/fixtures/tv-live-*.b64'
       - 'src/styles/tv-cinema*.css'
       - 'src/styles/tv-panorama.css'
-      - 'src/styles/tv-studio.css'
+      - 'src/styles/tv-studio-cinema.css'
       - 'src/components/tv/TvRating.tsx'
       - 'src/components/tv/TvCastRail.tsx'
       - 'tests/tv-studio.test.ts'

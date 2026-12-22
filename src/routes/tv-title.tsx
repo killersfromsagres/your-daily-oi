@@ -1,4 +1,4 @@
-import tvStudioCss from "../styles/tv-studio.css?url";
+import tvStudioCinemaCss from "../styles/tv-studio-cinema.css?url";
 import {TvRating} from "@/components/tv/TvRating";
 import {TvCastRail} from "@/components/tv/TvCastRail";
 import tvPanoramaCss from "../styles/tv-panorama.css?url";
@@ -26,7 +26,7 @@ export const Route=createFileRoute("/tv-title")({
     type:search["type"]==="s"||search["type"]==="a"?"s"===search["type"]?"s" as const:"a" as const:"f" as const,
   }),
   component:TvTitle,
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCss}],meta:[{title:"ZangFlix TV — Detalhes"},{name:"description",content:"Sinopse, elenco e episódios no ZangFlix."},{property:"og:title",content:"ZangFlix TV — Detalhes"},{property:"og:description",content:"Explore o título e continue assistindo."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCinemaCss}],meta:[{title:"ZangFlix TV — Detalhes"},{name:"description",content:"Sinopse, elenco e episódios no ZangFlix."},{property:"og:title",content:"ZangFlix TV — Detalhes"},{property:"og:description",content:"Explore o título e continue assistindo."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
 });
 function TvTitle(){
   const {id,type}=Route.useSearch();
