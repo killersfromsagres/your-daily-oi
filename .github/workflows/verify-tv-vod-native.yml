@@ -10,6 +10,7 @@ on:
       - 'src/styles/tv-cinema-focus.css'
       - 'tests/tv-vod-playback.test.ts'
       - 'scripts/smoke-tv-vod-native.mjs'
+      - 'tests/fixtures/tv-red-360p.mp4.b64'
       - '.github/workflows/verify-tv-vod-native.yml'
   workflow_dispatch:
 permissions:
@@ -24,11 +25,10 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Source ranking and decoder regression tests
         run: bun test tests/tv-vod-playback.test.ts tests/vod-source-quality.test.ts tests/player-startup-recovery.test.ts tests/player-recovery.test.ts tests/vod-playback-health.test.ts
-      - name: Generate a synthetic video fixture (no external media)
+      - name: Materialize the synthetic video fixture (no external media)
         run: |
-          command -v ffmpeg
           mkdir -p public/zf-test
-          ffmpeg -v error -f lavfi -i color=c=red:size=640x360:rate=24 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 52 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=por -movflags +faststart public/zf-test/red-1080p.mp4
+          base64 --decode tests/fixtures/tv-red-360p.mp4.b64 > public/zf-test/red-1080p.mp4
       - name: Compile web application
         run: bun run build
       - name: Render native TV video and check the composed screen

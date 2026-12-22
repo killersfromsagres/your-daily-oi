@@ -4,6 +4,7 @@ import {existsSync,readFileSync,mkdtempSync,mkdirSync,writeFileSync} from "node:
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import assert from "node:assert/strict";
+import {inflateSync} from "node:zlib";
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const cmd=["google-chrome","google-chrome-stable","chromium","chromium-browser"].find(x=>spawnSync("which",[x]).status===0);
 if(!cmd)throw Error("Chrome not installed");
@@ -27,6 +28,32 @@ async function until(expr,description,ms=20000){
  const start=Date.now();
  while(Date.now()-start<ms){try{const result=await evaluate(expr);if(result)return result;}catch{}await wait(150)}
  throw Error("Timed out: "+description+" | "+await evaluate("location.href+' | '+document.body.innerText.slice(0,800)"));
+}
+// Chromium screenshots are ordinary non-interlaced 8-bit RGB/RGBA PNGs.
+// Decode one pixel using Node's built-in zlib; no system packages are needed.
+function pngPixel(png,x,y){
+ let width,height,channels,parts=[];
+ for(let at=8;at<png.length;){
+  const size=png.readUInt32BE(at),type=png.toString("ascii",at+4,at+8),data=png.subarray(at+8,at+8+size);
+  if(type==="IHDR"){width=data.readUInt32BE(0);height=data.readUInt32BE(4);assert.equal(data[8],8);channels=data[9]===2?3:data[9]===6?4:0;assert.ok(channels);assert.equal(data[12],0)}
+  if(type==="IDAT")parts.push(data);
+  if(type==="IEND")break;
+  at+=12+size;
+ }
+ assert.ok(x>=0&&x<width&&y>=0&&y<height);
+ const raw=inflateSync(Buffer.concat(parts)),length=width*channels;
+ let prev=Buffer.alloc(length),offset=0;
+ for(let row=0;row<=y;row++){
+  const filter=raw[offset++],out=Buffer.alloc(length);
+  for(let col=0;col<length;col++){
+   const a=col>=channels?out[col-channels]:0,b=prev[col],c=col>=channels?prev[col-channels]:0,p=a+b-c;
+   const predictor=filter===0?0:filter===1?a:filter===2?b:filter===3?Math.floor((a+b)/2):filter===4?(Math.abs(p-a)<=Math.abs(p-b)&&Math.abs(p-a)<=Math.abs(p-c)?a:Math.abs(p-b)<=Math.abs(p-c)?b:c):NaN;
+   assert.ok(Number.isFinite(predictor));
+   out[col]=(raw[offset++]+predictor)&255;
+  }
+  prev=out;
+ }
+ return [...prev.subarray(x*channels,x*channels+3)];
 }
 function installFixture(){
  const native=window.fetch.bind(window);
@@ -77,9 +104,7 @@ try{
  const shot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
  mkdirSync("artifacts",{recursive:true});
  const bytes=Buffer.from(shot.data,"base64");writeFileSync("artifacts/tv-vod-native.png",bytes);
- const pixel=spawnSync("ffmpeg",["-v","error","-f","image2pipe","-vcodec","png","-i","pipe:0","-vf","crop=2:2:640:360,scale=1:1","-frames:v","1","-f","rawvideo","-pix_fmt","rgb24","pipe:1"],{input:bytes});
- assert.equal(pixel.status,0,String(pixel.stderr));
- const [r,g,b]=pixel.stdout;
+ const [r,g,b]=pngPixel(bytes,640,360);
  assert.ok(r>170&&r>g+60&&r>b+60,"The visible video must be red rather than gray: "+[r,g,b]);
  const observations=await evaluate("JSON.parse(sessionStorage.getItem('zf-tv-vod-observations-v1')||'[]')");
  assert.ok(observations.some(([url,item])=>url.includes("red-1080p.mp4")&&item.height===360));
