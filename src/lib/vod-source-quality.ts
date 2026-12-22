@@ -1,6 +1,7 @@
 // src/lib/vod-source-quality.ts — ranked VOD source selection, shared by player and providers.
 import type { StreamSource } from "./types";
 import { dubbedVodSources, isDubbedVodSource } from "./dubbed-audio";
+import { tvVodScoreAdjustment, type TvVodObservation } from "./tv-vod-playback";
 
 const BAD_CAPTURE = /(?:^|[^a-z0-9])(?:hdcam|camrip|cam|telesync|hdts|telecine|tc-rip|ts-rip|dublagem\s*(?:de|do)\s*cinema|som\s*(?:de|do)\s*cinema|cinema\s*(?:audio|rip|dub|dublagem|captur)|gravado\s*(?:no|em)\s*cinema|audio\s*(?:de|do)\s*cinema|mic\s*audio|line\s*audio|screener|dvdscr)(?:$|[^a-z0-9])/i;
 const AD_MARKERS = /(?:^|[^a-z0-9])(?:1xbet|xbet|22bet|bet365|stake\s*casino|betwinner|sportingbet|betano|pixbet|betfair|blaze\s*bet|casino\s*ads?|ad[-\s]?watermark|watermarked|marca\s*d.?agua\s*(?:xbet|bet|casino)|ads?\s*(?:inserted|embed|overlay)|propaganda\s*(?:de\s*)?apostas?)(?:$|[^a-z0-9])/i;
@@ -61,6 +62,8 @@ export interface VodSourceSelection {
   failedUrls?: ReadonlySet<string>;
   observedHeights?: ReadonlyMap<string, number>;
   excludedUrls?: ReadonlySet<string>;
+  tvPlayback?: boolean;
+  tvObservations?: ReadonlyMap<string, TvVodObservation>;
 }
 
 export function vodSourceScore(source: StreamSource, options: VodSourceSelection = {}): number {
@@ -71,7 +74,8 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
   if(preferred === "dub" ? !isDubbedVodSource(source) : source.audio!==preferred) return -Infinity;
   // Prioritize Brazilian Portuguese dubbing over a high resolution subtitle-only version.
   let score = source.audio === preferred ? (source.audioDeclared === false ? 1600 : 7000) : 0;
-  const observedHeight = options.observedHeights?.get(source.url);
+  const tvObservation = options.tvPlayback ? options.tvObservations?.get(source.url) : undefined;
+  const observedHeight = options.observedHeights?.get(source.url) ?? tvObservation?.height;
   const advertised = advertisedVodResolution(source);
   const resolution = observedHeight && observedHeight > 0 ? observedHeight : advertised;
 
@@ -95,6 +99,7 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
     score -= prio * 6;
     if (source.priority <= -200) score += 2400; // exact episode must beat speculative provider results
   }
+  if (options.tvPlayback) score += tvVodScoreAdjustment(source, tvObservation);
   if (options.failedUrls?.has(source.url)) score -= 4500;
   return score;
 }

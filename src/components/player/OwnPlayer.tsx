@@ -25,6 +25,7 @@ import { bestVodSourceIndex, playableVodSources, nextVodSourceIndex, advertisedV
 import { shouldChangeServerOnStartup } from "@/lib/playback-start";
 import { dubbedVodSources } from "@/lib/dubbed-audio";
 import {qualityFromDimensions,writeVerifiedMediaQuality,type MediaKind} from "@/lib/verified-media-quality";
+import { tvVodRuntime, tvVodRanking, tvVodStartupDeadline, tvVideoReady, rememberTvVodObservation } from "@/lib/tv-vod-playback";
 
 // Cache negativo de sessão para estágio 0 (HLS probe) do relay Saimo
 const stage0FailedRelays = new Map<string, number>();
@@ -122,6 +123,8 @@ const getStreamUrlForStage = (
     return `/api/live-proxy?url=${encodeURIComponent(rawUrl)}`;
   }
 
+  // Local media paths already share the app origin (and need no proxy).
+  if (rawUrl.startsWith("/") && !rawUrl.startsWith("//")) return rawUrl;
   const preferredIsProxy = getPreferredAttemptIsProxy(rawUrl);
   const useProxy = stage === 0 ? preferredIsProxy : !preferredIsProxy;
   if (useProxy) {
@@ -140,7 +143,7 @@ const markVodProxyUrl = (url: string, format?: string): string => {
 
 /** Backward compatible selector for existing UI and tests. */
 export function pickBestSourceIndex(streams: StreamSource[], preferredAudio: "dub" | "leg" = "dub"): number {
-  const index = bestVodSourceIndex(streams, {preferredAudio, failedUrls: getFailedUrls()});
+  const index = bestVodSourceIndex(streams, {preferredAudio, failedUrls: getFailedUrls(), ...tvVodRanking(tvVodRuntime())});
   return Math.max(0, index);
 }
 
@@ -165,6 +168,7 @@ export function OwnPlayer({
   openingStartSeconds = 0,
   creditsStartSeconds,
 }: OwnPlayerProps) {
+  const [tvPlayback] = useState(tvVodRuntime);
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,11 +179,12 @@ export function OwnPlayer({
   const stableSourcesRef = useRef<StreamSource[]>([]);
   const orderedStreams = useMemo(() => {
     const candidates = sortStreamsByHealth(dubbedVodSources(playableVodSources(streams)));
-    const urls = new Set(candidates.map(item => item.url));
-    const retained = stableSourcesRef.current.filter(item => urls.has(item.url));
+    // The watch routes are keyed per title/episode. Keep existing indices even
+    // when late provider results displace an entry from the six-source shortlist.
+    const retained = stableSourcesRef.current;
     const existing = new Set(retained.map(item => item.url));
     const additions = candidates.filter(item => !existing.has(item.url));
-    const result = [...retained, ...additions];
+    const result = [...retained, ...additions].slice(0, 12);
     stableSourcesRef.current = result;
     return result;
   }, [streams]);
@@ -201,6 +206,9 @@ export function OwnPlayer({
   const manualSelectionRef = useRef(false);
   const qualitySwitchesRef = useRef(0);
   const hasEverPlayedRef = useRef(false);
+  const attemptHadVideoRef = useRef(false);
+  const successfulTvSourcesRef = useRef(new Set<string>());
+  const tvObservedAttemptRef = useRef("");
   const pendingPlayRef = useRef<{ clickedAt: number } | null>(null);
   const pausedByUserRef = useRef(false);
   const startupRef = useRef<{ url: string; stage: number; startedAt: number }>({url:"",stage:0,startedAt:0});
@@ -217,6 +225,7 @@ export function OwnPlayer({
     if (current) rejectedDuringPlaybackRef.current.add(current.url);
     let next = nextVodSourceIndex(orderedStreams, sourceIndex, rejectedDuringPlaybackRef.current, {
       preferredAudio,
+      ...tvVodRanking(tvPlayback),
       failedUrls: getFailedUrls(),
       observedHeights: measuredHeightsRef.current,
     });
@@ -224,9 +233,10 @@ export function OwnPlayer({
     // Prefer its measured frame size over another sequence of failed servers.
     const failed=getFailedUrls();
     const excludeUnverified=new Set(orderedStreams.filter(source=>
-      !measuredHeightsRef.current.has(source.url)||failed.has(source.url)||source.url===current?.url
+      !measuredHeightsRef.current.has(source.url)||failed.has(source.url)||source.url===current?.url||
+      (tvPlayback && !successfulTvSourcesRef.current.has(source.url))
     ).map(source=>source.url));
-    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,
+    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,...tvVodRanking(tvPlayback),
       observedHeights:measuredHeightsRef.current,excludedUrls:excludeUnverified});
     if(working>=0){
       next=working;
@@ -246,15 +256,18 @@ export function OwnPlayer({
     setDetectedQuality(null);
     setAutoSwitchMsg(null);
     return true;
-  }, [orderedStreams, sourceIndex, preferredAudio]);
+  }, [orderedStreams, sourceIndex, preferredAudio, tvPlayback]);
 
   // A newly discovered high-quality dub can win while the first source is
   // still loading, but a film that already plays is never restarted merely
   // because an unrelated provider finished its request.
   useEffect(() => {
     if (hasEverPlayedRef.current || manualSelectionRef.current || orderedStreams.length === 0) return;
+    // A TV decoder that already has actual image data is about to start. Do not
+    // replace it just because a late provider advertises a larger number.
+    if (tvPlayback && tvVideoReady(videoRef.current)) return;
     const best = bestVodSourceIndex(orderedStreams, {
-      preferredAudio, failedUrls: getFailedUrls(),
+      preferredAudio, ...tvVodRanking(tvPlayback), failedUrls: getFailedUrls(),
       observedHeights: measuredHeightsRef.current,
       excludedUrls: rejectedDuringPlaybackRef.current,
     });
@@ -266,7 +279,7 @@ export function OwnPlayer({
       setResolvedIsHls(null);
       return best;
     });
-  }, [orderedStreams, preferredAudio]);
+  }, [orderedStreams, preferredAudio, tvPlayback]);
 
 
   // Subtitle fallback can start before the verified Portuguese-dubbed source
@@ -278,6 +291,7 @@ export function OwnPlayer({
     if (!active || active.audio === "dub") return;
     const best = bestVodSourceIndex(orderedStreams, {
       preferredAudio:"dub",
+      ...tvVodRanking(tvPlayback),
       failedUrls:getFailedUrls(),
       observedHeights:measuredHeightsRef.current,
       excludedUrls:rejectedDuringPlaybackRef.current,
@@ -325,7 +339,10 @@ export function OwnPlayer({
       webgpu: "gpu" in navigator,
     };
   }, []);
-  const hqStrategy = chooseHqProcessing({ ...hqDevice, ...hqSourceSize });
+  // Android TV WebView hardware video surfaces can become gray/blank when
+  // copied into a WebGL/WebGPU canvas or composited through a CSS filter.
+  // Keep original decoded frames on the hardware surface for every TV VOD.
+  const hqStrategy = tvPlayback ? "native" : chooseHqProcessing({ ...hqDevice, ...hqSourceSize });
 
   // Failure of an optional renderer must NEVER change the user's HQ setting,
   // permanently disable HQ or stop audio/video. Restore native compositing.
@@ -336,15 +353,15 @@ export function OwnPlayer({
 
   // Opt-in compact inference on capable devices; live throughput is checked
   // before the enhanced layer can replace native playback.
-  const neuralWanted = hqEnabled && hqStrategy === "neural";
+  const neuralWanted = !tvPlayback && hqEnabled && hqStrategy === "neural";
   const neural = useNeuralVideoUpscaler(videoRef, neuralCanvasRef, neuralWanted, contentType);
   const enhancer = useVideoEnhancer(
     videoRef, canvasRef,
-    hqEnabled && !webglFailed &&
+    !tvPlayback && hqEnabled && !webglFailed &&
       (hqStrategy === "webgl" || (hqStrategy === "neural" && neural.status === "unavailable")),
     handleHqDowngrade
   );
-  const hqBackend = selectHqBackend({
+  const hqBackend = tvPlayback ? (hqEnabled ? "native" : "off") : selectHqBackend({
     requested: hqEnabled,
     neuralActive: neural.active,
     neuralUnavailable: hqStrategy !== "neural" || neural.status === "unavailable",
@@ -352,10 +369,10 @@ export function OwnPlayer({
     webglSupported: hqStrategy !== "native" && enhancer.supported,
     webglFailed: webglFailed || hqStrategy === "native",
   });
-  const enhancedActive = hqBackend === "neural" || hqBackend === "webgl";
+  const enhancedActive = !tvPlayback && (hqBackend === "neural" || hqBackend === "webgl");
   // Native compositor fallback improves tones modestly. It cannot create
   // missing pixels when CORS or the browser blocks both GPU rendering paths.
-  const nativeHqFallback = hqEnabled && !enhancedActive;
+  const nativeHqFallback = !tvPlayback && hqEnabled && !enhancedActive;
   useEffect(() => {
     if (!hqEnabled || !neuralWanted || neural.status !== "unavailable") return;
     setHqNotice((neural.reason || "A IA não está disponível nesta fonte") +
@@ -371,12 +388,12 @@ export function OwnPlayer({
       const video=videoRef.current;
       if(video?.videoWidth&&video.videoHeight)setHqSourceSize({width:video.videoWidth,height:video.videoHeight});
       setWebglFailed(false); // Retry on demand, never restart the video.
-      setHqNotice("HQ ligado · preparando melhoria de imagem…");
+      setHqNotice(tvPlayback ? "HQ · resolução original, reprodução nativa da TV" : "HQ ligado · preparando melhoria de imagem…");
     } else {
       setHqNotice(null);
     }
     try { localStorage.setItem("zangflix:ai-upscale", String(next)); } catch {}
-  }, [hqEnabled, hqStrategy]);
+  }, [hqEnabled, hqStrategy, tvPlayback]);
 
   const lastRecordedQualityRef=useRef("");
   const updateVideoResolution = useCallback(() => {
@@ -390,13 +407,24 @@ export function OwnPlayer({
     setDetectedQuality(previous=>previous===quality.label?previous:quality.label);
     const active=orderedStreams[sourceIndex];
     // Store only after actual playback; user may switch servers or episodes.
-    if(!active?.url||!contentId||video.currentTime<0.3||video.paused)return;
+    if(!active?.url||video.currentTime<0.3||video.paused)return;
+    attemptHadVideoRef.current = true;
+    if (tvPlayback && startupRef.current.url === active.url) {
+      successfulTvSourcesRef.current.add(active.url);
+      hasEverPlayedRef.current = true;
+      const attempt = active.url + "|" + startupRef.current.startedAt;
+      if (tvObservedAttemptRef.current !== attempt) {
+        tvObservedAttemptRef.current = attempt;
+        rememberTvVodObservation(active.url, quality.height, Date.now() - startupRef.current.startedAt);
+      }
+    }
+    if(!contentId)return;
     const key=[contentType,contentId,season,episode,active.url,quality.width,quality.height].join("|");
     if(lastRecordedQualityRef.current===key)return;
     const kind:MediaKind=contentType==="movie"?"f":contentType==="anime"?"a":"s";
     if(writeVerifiedMediaQuality({type:kind,id:contentId,season,episode},
       active.url,quality.width,quality.height))lastRecordedQualityRef.current=key;
-  },[orderedStreams,sourceIndex,contentId,contentType,season,episode]);
+  },[orderedStreams,sourceIndex,contentId,contentType,season,episode,tvPlayback]);
 
   const lastTimeRef = useRef(initialTime);
 
@@ -415,6 +443,10 @@ export function OwnPlayer({
     if (!rawStream) return false;
     const routed = getStreamUrlForStage(rawStream.url, attemptStage, rawStream.format);
     if (!routed.startsWith("/api/saimo-vod")) return false;
+    // On TV a completely unstarted source should not repeat the identical
+    // transport before a genuinely different dubbed alternative gets a chance.
+    if (tvPlayback && !attemptHadVideoRef.current && orderedStreams.some(s=>
+      s.url!==rawStream.url && !rejectedDuringPlaybackRef.current.has(s.url) && !getFailedUrls().has(s.url))) return false;
     const key = rawStream.url + "|" + attemptStage;
     if (retriedCurrentSourceRef.current.has(key)) return false;
     retriedCurrentSourceRef.current.add(key);
@@ -424,7 +456,7 @@ export function OwnPlayer({
     setAutoSwitchMsg("Reconectando ao vídeo no ponto em que parou…");
     setRecoveryNonce(value => value + 1);
     return true;
-  }, [rawStream, attemptStage]);
+  }, [rawStream, attemptStage, tvPlayback, orderedStreams]);
 
   useEffect(()=>{
     setWebglFailed(false);
@@ -436,6 +468,7 @@ export function OwnPlayer({
   useEffect(() => {
     if (!rawStream) return;
     startupRef.current = {url:rawStream.url,stage:attemptStage,startedAt:Date.now()};
+    attemptHadVideoRef.current = false;
     pendingPlayRef.current = null;
     lastProgressRef.current = null;
     setExhaustedSources(false);
@@ -505,6 +538,7 @@ export function OwnPlayer({
   // TDZ SAFE: Declarado antes de qualquer useEffect/handler que o cite
   const engine = usePlayerEngine(videoRef, currentStream, handleEnded, {
     dubbedOnly:true,
+    tvPlayback,
     expectedRuntimeMin,
     contentType,
     attemptStage,
@@ -553,6 +587,8 @@ export function OwnPlayer({
       .then((data: { ok: boolean; finalUrl?: string; isHls?: boolean }) => {
         if (!active) return;
         if (data.ok && data.finalUrl) {
+          // Keep an already decoding TV stream instead of restarting it for a late redirect.
+          if (tvPlayback && tvVideoReady(videoRef.current)) return;
           resolvedRelaysRef.current.set(rawStream.url, {
             finalUrl: data.finalUrl,
             isHls: !!data.isHls,
@@ -567,7 +603,7 @@ export function OwnPlayer({
     return () => {
       active = false;
     };
-  }, [rawStream?.url, attemptStage, resolvedDirectUrl, resolvedIsHls]);
+  }, [rawStream?.url, attemptStage, resolvedDirectUrl, resolvedIsHls, tvPlayback]);
 
   // Detecta HLS de origem same-origin sem baixar vídeo; MP4 toca nativamente.
   useEffect(() => {
@@ -577,11 +613,11 @@ export function OwnPlayer({
     fetch(url, { cache: "no-store" })
       .then((res) => res.ok ? res.json() : null)
       .then((data: { format?: string } | null) => {
-        if (active && data?.format === "hls") setResolvedIsHls(true);
+        if (active && data?.format === "hls" && !(tvPlayback && tvVideoReady(videoRef.current))) setResolvedIsHls(true);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [rawStream?.url, rawStream?.format]);
+  }, [rawStream?.url, rawStream?.format, tvPlayback]);
 
   // Chaveamento inteligente:
   // 1. Relay: nativo MP4/Auto -> mesmo stream pelo proxy -> próxima fonte
@@ -613,7 +649,7 @@ export function OwnPlayer({
         const timer = setTimeout(() => {
           chooseNextApprovedSource();
 
-        }, 800);
+        }, tvPlayback ? 120 : 800);
         return () => clearTimeout(timer);
       }
 
@@ -637,7 +673,7 @@ export function OwnPlayer({
           const timer = setTimeout(() => {
             chooseNextApprovedSource();
 
-          }, 800);
+          }, tvPlayback ? 120 : 800);
           return () => clearTimeout(timer);
         }
 
@@ -667,21 +703,21 @@ export function OwnPlayer({
       const timer = setTimeout(() => {
         chooseNextApprovedSource();
 
-      }, 800);
+      }, tvPlayback ? 120 : 800);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [engine.state, rawStream, attemptStage, orderedStreams.length, chooseNextApprovedSource, retryCurrentSource]);
+  }, [engine.state, rawStream, attemptStage, orderedStreams.length, chooseNextApprovedSource, retryCurrentSource, tvPlayback]);
 
   // O selo de troca automática some assim que qualquer fonte entra em reprodução
   useEffect(() => {
-    if (engine.state === "playing") {
+    if (engine.state === "playing" && (!tvPlayback || tvVideoReady(videoRef.current))) {
       hasEverPlayedRef.current = true;
     }
     if ((engine.state === "ready" || engine.state === "playing") && autoSwitchMsg !== null) {
       setAutoSwitchMsg(null);
     }
-  }, [engine.state, autoSwitchMsg]);
+  }, [engine.state, autoSwitchMsg, tvPlayback]);
 
   const handlePlay = useCallback(() => {
     pausedByUserRef.current = false;
@@ -704,9 +740,11 @@ export function OwnPlayer({
       if (rawStream && !exhaustedSources && engine.state !== "error") {
         const attempt = startupRef.current;
         const elapsed = Date.now() - attempt.startedAt;
-        const playing = engine.state === "playing" && !videoRef.current?.paused;
+        const playing = engine.state === "playing" && !videoRef.current?.paused &&
+          (!tvPlayback || tvVideoReady(videoRef.current));
+        const deadline = tvPlayback ? tvVodStartupDeadline(orderedStreams.length, (videoRef.current?.readyState ?? 0) >= 1) : 11_000;
         if (attempt.url === rawStream.url && attempt.stage === attemptStage &&
-            shouldChangeServerOnStartup(elapsed, playing, engine.needsUserGesture, pausedByUserRef.current, 11_000)) {
+            shouldChangeServerOnStartup(elapsed, playing, engine.needsUserGesture, pausedByUserRef.current, deadline)) {
           // Avoid duplicate recovery from a running interval before React
           // applies the next source/stage.
           startupRef.current.startedAt = Date.now();
@@ -796,7 +834,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [engine.state, engine.needsUserGesture, rawStream, orderedStreams.length, attemptStage, chooseNextApprovedSource, exhaustedSources, recoverUnstartedSource, retryCurrentSource]);
+  }, [engine.state, engine.needsUserGesture, rawStream, orderedStreams.length, attemptStage, chooseNextApprovedSource, exhaustedSources, recoverUnstartedSource, retryCurrentSource, tvPlayback]);
 
   const handleVideoClick = () => {
     if (engine.muted) {
@@ -932,6 +970,8 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     if (!video || !source || video.videoHeight <= 0) return;
     const height = video.videoHeight;
     measuredHeightsRef.current.set(source.url, height);
+    // TV never restarts a valid picture to chase a speculative quality label.
+    if (tvPlayback) return;
     if (!metadataFirstSeenRef.current.has(source.url)) {
       metadataFirstSeenRef.current.set(source.url, Date.now());
     }
@@ -959,7 +999,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
 
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, observedHeights: measuredHeightsRef.current,
+      preferredAudio, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     if (next < 0) return;
@@ -979,7 +1019,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     setResolvedDirectUrl(null);
     setResolvedIsHls(null);
     setDetectedQuality(null);
-  }, [orderedStreams, sourceIndex, preferredAudio, updateVideoResolution]);
+  }, [orderedStreams, sourceIndex, preferredAudio, updateVideoResolution, tvPlayback]);
 
   useEffect(() => {
     if (engine.state !== "playing") return;
@@ -993,12 +1033,13 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
   // low-resolution stream was already accepted from the initial catalogue.
   useEffect(() => {
     const active = orderedStreams[sourceIndex];
-    if (!active || hasEverPlayedRef.current || manualSelectionRef.current || qualitySwitchesRef.current >= 3) return;
+    if (!active || hasEverPlayedRef.current || manualSelectionRef.current || qualitySwitchesRef.current >= 3 ||
+      tvPlayback) return;
     const actualHeight = measuredHeightsRef.current.get(active.url);
     if (!actualHeight || actualHeight >= 2160) return;
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, observedHeights: measuredHeightsRef.current,
+      preferredAudio, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     const candidate = next < 0 ? null : orderedStreams[next];
@@ -1013,7 +1054,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     setResolvedIsHls(null);
     setDetectedQuality(null);
     setAutoSwitchMsg("Buscando imagem de melhor qualidade…");
-  }, [orderedStreams, sourceIndex, preferredAudio]);
+  }, [orderedStreams, sourceIndex, preferredAudio, tvPlayback]);
 
   const sources = orderedStreams.map((s, i) => {
     let cleanName = (s.name || `Servidor ${i + 1}`).replace(/\s*\((?:dub|leg)[a-z]*\)$/i, "").trim();
@@ -1070,6 +1111,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
       ref={containerRef}
       className={"ydo-player-container"+(theaterFullscreen?" is-theater":"")+(rotateLandscapeFallback?" is-landscape-fallback":"")}
       data-controls-visible={controlsVisible}
+      data-tv-native-video={tvPlayback ? "true" : undefined}
       onMouseMove={showControls}
       onTouchStart={showControls}
       style={{ cursor: controlsVisible ? "default" : "none" }}
@@ -1105,7 +1147,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
         webkit-playsinline="true"
         x-webkit-airplay="allow"
         disableRemotePlayback={false}
-        preload="metadata"
+        preload={tvPlayback ? "auto" : "metadata"}
         aria-label={title ?? "Vídeo"}
         onClick={handleOverlayClick}
         onLoadedMetadata={measureAndImproveQuality}
@@ -1118,23 +1160,23 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
           // Hardware-accelerated color tuning: zero extra frame copies.
           // The light WebGL pass supplies edge sharpening on capable PCs.
           filter: nativeHqFallback ? "contrast(1.025) saturate(1.025)" : "none",
-          transition: "opacity 0.25s ease-in-out, filter 0.2s ease-in-out",
+          transition: tvPlayback ? "none" : "opacity 0.25s ease-in-out, filter 0.2s ease-in-out",
         }}
       />
 
       {/* Neural canvas is shown only after the first successfully inferred WebGPU frame. */}
-      <canvas
+      {!tvPlayback && <canvas
         ref={neuralCanvasRef}
         className={`ydo-hq-canvas ydo-ai-canvas ${neural.active ? "active" : ""}`}
         aria-hidden="true"
-      />
+      />}
 
       {/* WebGL2 HQ is a non-neural fallback on unsupported devices or sources. */}
-      <canvas
+      {!tvPlayback && <canvas
         ref={canvasRef}
         className={`ydo-hq-canvas ${enhancer.active ? "active" : ""}`}
         aria-hidden="true"
-      />
+      />}
 
       {/* Clique na tela inteira do vídeo para Play/Pause ou revelar controles no mobile */}
       <div
@@ -1325,6 +1367,10 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
                 pausedByUserRef.current = false;
                 rejectedDuringPlaybackRef.current.clear();
                 measuredHeightsRef.current.clear();
+                successfulTvSourcesRef.current.clear();
+                retriedCurrentSourceRef.current.clear();
+                hasEverPlayedRef.current = false;
+                setRecoveryNonce(value=>value+1);
                 qualitySwitchesRef.current = 0;
                 setExhaustedSources(false);
                 setSourceIndex(pickBestSourceIndex(orderedStreams, "dub"));
@@ -1375,7 +1421,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
           onRate={engine.setPlaybackRate}
           onSourceChange={handleSourceChange}
           onCast={engine.castToTv}
-          hqSupported={true}
+          hqSupported={!tvPlayback}
           hqActive={hqEnabled}
           hqMode={hqBackend === "waiting" ? "loading" : hqBackend === "neural" ? "ai" : hqBackend === "webgl" ? "shader" : "native"}
           onToggleHq={toggleHq}

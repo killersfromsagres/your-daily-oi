@@ -1,0 +1,41 @@
+name: Verify native TV VOD and dubbed source selection
+on:
+  push:
+    branches: [main, 'verify/tv-vod-*']
+    paths:
+      - 'src/components/player/OwnPlayer.tsx'
+      - 'src/components/player/usePlayerEngine.ts'
+      - 'src/lib/tv-vod-playback.ts'
+      - 'src/lib/vod-source-quality.ts'
+      - 'src/styles/tv-cinema-focus.css'
+      - 'tests/tv-vod-playback.test.ts'
+      - 'scripts/smoke-tv-vod-native.mjs'
+      - '.github/workflows/verify-tv-vod-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Source ranking and decoder regression tests
+        run: bun test tests/tv-vod-playback.test.ts tests/vod-source-quality.test.ts tests/player-startup-recovery.test.ts tests/player-recovery.test.ts tests/vod-playback-health.test.ts
+      - name: Generate a synthetic video fixture (no external media)
+        run: |
+          command -v ffmpeg
+          mkdir -p public/zf-test
+          ffmpeg -v error -f lavfi -i color=c=red:size=640x360:rate=24 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 52 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=por -movflags +faststart public/zf-test/red-1080p.mp4
+      - name: Compile web application
+        run: bun run build
+      - name: Render native TV video and check the composed screen
+        run: bun scripts/smoke-tv-vod-native.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-vod-native
+          path: artifacts/tv-vod-*.png
+          if-no-files-found: warn

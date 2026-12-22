@@ -12,3 +12,18 @@ html[data-zf-tv-app-watch="true"] :is(.ydo-player-container,.ydo-live-player-con
 /* This ID belongs exclusively to the obsolete native TV 2.9.1 warning.
    Keep already installed APKs quiet even if the old check runs before hydration. */
 #zf-host-version-warning { display: none !important; }
+
+/* TV VOD: the hardware-decoded Android/WebOS/Tizen video surface must remain
+   visible. Filters and GPU canvas replacements can create a solid gray image
+   although the audio and playback clock keep advancing. Preserve actual pixels. */
+html[data-zf-tv-app-watch="true"] .ydo-player-container .ydo-player-video,
+.ydo-player-container[data-tv-native-video="true"] .ydo-player-video {
+  opacity:1!important; visibility:visible!important; filter:none!important;
+  -webkit-filter:none!important; transition:none!important; will-change:auto!important;
+  transform:none!important; background:#000!important;
+}
+html[data-zf-tv-app-watch="true"] .ydo-player-container .ydo-hq-canvas,
+.ydo-player-container[data-tv-native-video="true"] .ydo-hq-canvas {display:none!important}
+.ydo-player-container[data-tv-native-video="true"] :is(.ydo-player-overlay,.ydo-controls,.ydo-controls-wrapper,.ydo-player-settings,.ydo-hq-canvas) {
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}

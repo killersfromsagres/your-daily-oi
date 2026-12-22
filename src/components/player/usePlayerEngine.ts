@@ -7,6 +7,7 @@ import { recordFailedSource } from "@/lib/player-storage";
 import { playbackFailureKind } from "@/lib/playback-start";
 import { portugueseAudioTrack } from "@/lib/dubbed-audio";
 import { looksLikeTruncatedFeature } from "@/lib/vod-playback-health";
+import { createTvFrameWatchdog, decodedTvFrames } from "@/lib/tv-vod-playback";
 
 export type PlayerState = "idle" | "loading" | "ready" | "playing" | "paused" | "error";
 
@@ -23,6 +24,8 @@ export const isRelaySource = (url?: string | null): boolean => {
 
 export interface UsePlayerEngineOptions {
   dubbedOnly?:boolean;
+  /** Native TV surfaces require video-frame health in addition to audio/time progress. */
+  tvPlayback?: boolean;
   expectedRuntimeMin?: number | undefined;
   contentType?: "movie" | "series" | "anime";
   /** Reject short advertisement-only files, not regular short-form content. */
@@ -114,6 +117,7 @@ export function usePlayerEngine(
     let stalledAt = 0;
      let lastFrameTime=video.currentTime,lastAdvancedAt=Date.now(),freezeReported=false;
     let hasStartedPlaying = false;
+    const checkTvFrames = createTvFrameWatchdog();
     let rejectedAudio=false;
     const rejectForeignAudio=()=>{
       if(cancelled||rejectedAudio)return;
@@ -271,6 +275,16 @@ export function usePlayerEngine(
     frozenCheckInterval = setInterval(() => {
       if (cancelled || !hasStartedPlaying || freezeReported) return;
       const now=Date.now(),visible=document.visibilityState!=="hidden",online=navigator.onLine;
+      if (options?.tvPlayback && checkTvFrames({
+        now, time:video.currentTime, width:video.videoWidth, height:video.videoHeight,
+        frames:decodedTvFrames(video),
+        active:!video.paused && !video.seeking && !video.ended && visible && online,
+      })) {
+        freezeReported=true;
+        setState("error");
+        setError("O servidor não está entregando imagem. Testando outra fonte dublada…");
+        return;
+      }
       if(video.paused||video.seeking||video.ended||!visible||!online||Math.abs(video.currentTime-lastFrameTime)>.2){
         lastFrameTime=video.currentTime;lastAdvancedAt=now;return;
       }
@@ -441,7 +455,7 @@ export function usePlayerEngine(
       video.removeAttribute("src");
       video.load();
     };
-  }, [stream, options?.attemptStage, options?.expectedRuntimeMin, options?.minContentSeconds, options?.dubbedOnly, options?.contentType]);
+  }, [stream, options?.attemptStage, options?.expectedRuntimeMin, options?.minContentSeconds, options?.dubbedOnly, options?.contentType, options?.tvPlayback]);
 
   const play = useCallback(async () => {
     const video = videoRef.current;
