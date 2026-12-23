@@ -1,3 +1,4 @@
+import tvPerformanceCss from "../styles/tv-performance.css?url";
 import tvPremiumCss from "../styles/tv-cinema-premium.css?url";
 import tvCinemaDesignCss from "../styles/tv-cinema-design.css?url";
 import tvCinemaCss from "../styles/tv-cinema.css?url";
@@ -39,14 +40,14 @@ const BASE_CATEGORIES=["Todos","Favoritos","Recentes"];
 export const Route=createFileRoute("/tv-live")({
   component:TvLive,
   validateSearch:(search:Record<string,unknown>):{channel?:string;from?:"sports"|"home"}=>({...(typeof search["channel"]==="string"?{channel:search["channel"]}:{}),...(search["from"]==="sports"?{from:"sports" as const}:search["from"]==="home"?{from:"home" as const}:{})}),
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvArenaCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPerformanceCss}],meta:[{title:"ZANG FLIX TV — Canais ao vivo"}]})
 });
 function TvLive(){
   const navigate=useNavigate();
   const {channel:requestedChannel,from}=Route.useSearch();
   const openedRequest=useRef("");
   const [guide,setGuide]=useState<Record<string,GradeItemAgora>>({});
-  useEffect(()=>{let disposed=false;let pending:AbortController|null=null;const refresh=async()=>{if(pending||document.visibilityState!=="visible")return;const c=new AbortController();pending=c;const timer=window.setTimeout(()=>c.abort(),12000);try{const r=await fetch("/api/epg/agora",{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error("EPG");const list=await r.json() as GradeItemAgora[];if(!Array.isArray(list))return;const next:Record<string,GradeItemAgora>={};for(const e of list)if(e&&typeof e.canalNome==="string")next[normalize(e.canalNome)]=e;if(!disposed)setGuide(next);}catch{if(!disposed)setGuide({});}finally{window.clearTimeout(timer);if(pending===c)pending=null;}};void refresh();const timer=window.setInterval(refresh,60000);return()=>{disposed=true;pending?.abort();window.clearInterval(timer)}},[]);
+
   const returnHome=()=>void navigate({to:"/tv-home",search:from==="sports"?{section:"sports"}:{}});
   const root=useRef<HTMLElement>(null);
   const playerRef=useRef<HTMLDivElement>(null);
@@ -65,6 +66,7 @@ function TvLive(){
   const [recents,setRecents]=useState<string[]>([]);
   const [limit,setLimit]=useState(48);
   const [activeId,setActiveId]=useState("");
+  useEffect(()=>{if(activeId)return;let disposed=false;let pending:AbortController|null=null;const refresh=async()=>{if(pending||document.visibilityState!=="visible")return;const c=new AbortController();pending=c;const timer=window.setTimeout(()=>c.abort(),12000);try{const r=await fetch("/api/epg/agora",{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error("EPG");const list=await r.json() as GradeItemAgora[];if(!Array.isArray(list))return;const next:Record<string,GradeItemAgora>={};for(const e of list)if(e&&typeof e.canalNome==="string")next[normalize(e.canalNome)]=e;if(!disposed)setGuide(next);}catch{if(!disposed)setGuide({});}finally{window.clearTimeout(timer);if(pending===c)pending=null;}};void refresh();const timer=window.setInterval(refresh,60000);return()=>{disposed=true;pending?.abort();window.clearInterval(timer)}},[activeId]);
   const [status,setStatus]=useState<"connecting"|"playing"|"unavailable">("connecting");
   const [muted,setMuted]=useState(false);
   const [paused,setPaused]=useState(false);
@@ -158,7 +160,7 @@ function TvLive(){
     return [...result].sort((a,b)=>Number(b.fontes.length>0)-Number(a.fontes.length>0)||a.nome.localeCompare(b.nome,"pt-BR"));
   },[channels,category,search,favorites,recents,guide]);
   const active=useMemo(()=>channels.find(ch=>ch.id===activeId)||null,[channels,activeId]);
-  const visible=filtered.slice(0,limit);
+  const visible=useMemo(()=>filtered.slice(0,limit),[filtered,limit]);
   const onBack=useCallback(()=>{
     if(cinema){
       setCinema(false);setCinemaControls(false);
@@ -390,3 +392,4 @@ function ChannelLogo({channel}:{channel:CanalTV}){
   const [failed,setFailed]=useState(false);
   return channel.logo&&/^https:\/\//i.test(channel.logo)&&!failed?<img src={channel.logo} alt="" loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<strong>{channel.nome.slice(0,3)}</strong>;
 }
+

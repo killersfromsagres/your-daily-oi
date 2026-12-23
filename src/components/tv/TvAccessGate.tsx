@@ -13,7 +13,7 @@ async function requestAccess(init?: RequestInit) {
     const response = await fetch(ENDPOINT, { ...init, credentials: "same-origin", cache: "no-store", signal: controller.signal });
     const data: unknown = await response.json();
     if (!data || typeof data !== "object" || typeof (data as {locked?:unknown}).locked !== "boolean") throw Error("invalid");
-    return { ...(data as {locked:boolean;error?:string}), ok:response.ok };
+    return { ...(data as {locked:boolean;configured?:boolean;error?:string}), ok:response.ok };
   } finally { clearTimeout(timer); }
 }
 
@@ -26,6 +26,7 @@ export function TvAccessGate({ required, children }: {required:boolean;children:
   const busy = useRef(false);
   const lifetime = useRef(0);
   const checking = useRef(false);
+  const confirmedDisabled=useRef(false);
 
   const refresh = useCallback(async () => {
     if (busy.current || checking.current) return;
@@ -34,15 +35,22 @@ export function TvAccessGate({ required, children }: {required:boolean;children:
     try {
       const result = await requestAccess();
       if (current !== lifetime.current || busy.current) return;
-      setState(result.ok ? result.locked ? "locked" : "open" : "offline");
-    } catch { if (current === lifetime.current && !busy.current) setState("offline"); }
+      if(result.ok){
+        confirmedDisabled.current=result.configured===false&&!result.locked;
+        setState(result.locked?"locked":"open");
+      }else if(!confirmedDisabled.current)setState("offline");
+    } catch {
+      // A temporary outage must not tear down playback when the server last
+      // confirmed entitlement checking is disabled. Configured locks still fail closed.
+      if(current===lifetime.current&&!busy.current&&!confirmedDisabled.current)setState("offline");
+    }
     finally { if (current === lifetime.current) checking.current = false; }
   }, []);
   useEffect(() => {
-    if (!required) { setState("checking"); return; }
+    if (!required) { confirmedDisabled.current=false;setState("checking"); return; }
     lifetime.current++;
     void refresh();
-    const timer = window.setInterval(() => void refresh(), POLL_MS);
+    const timer = window.setInterval(() => {if(document.visibilityState==="visible")void refresh();}, POLL_MS);
     const resume = () => { if (document.visibilityState === "visible") void refresh(); };
     window.addEventListener("online", resume);
     window.addEventListener("pageshow", resume);
@@ -172,3 +180,4 @@ function LockPanel({state,pin,error,submitting,digit,remove,submit,refresh}: {
     </main>
   );
 }
+

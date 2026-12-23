@@ -8,14 +8,29 @@ const CACHE=new Map<string,{expires:number;meta:TvCardMetadata|null}>();
 const PENDING=new Map<string,{item:TvCardKey;listeners:Set<(meta:TvCardMetadata|null)=>void>}>();
 let scheduled:ReturnType<typeof setTimeout>|undefined;
 let busy=false;
-const schedule=()=>{if(scheduled===undefined&&!busy&&PENDING.size)scheduled=setTimeout(()=>{scheduled=undefined;void flush()},110)};
+let activeBatch:{controller:AbortController;keys:string[];offscreen:boolean}|null=null;
+// Share exactly one browser observer. Offscreen badges do not keep requests queued.
+const visibleCallbacks=new Map<Element,(visible:boolean)=>void>();
+let sharedObserver:IntersectionObserver|undefined;
+function observeTvMetadata(node:Element,callback:(visible:boolean)=>void){
+  if(typeof IntersectionObserver==="undefined"){callback(true);return()=>{};}
+  if(!sharedObserver)sharedObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)visibleCallbacks.get(entry.target)?.(entry.isIntersecting);
+  },{rootMargin:"0px",threshold:.01});
+  visibleCallbacks.set(node,callback);sharedObserver.observe(node);
+  return()=>{
+    visibleCallbacks.delete(node);sharedObserver?.unobserve(node);
+    if(!visibleCallbacks.size){sharedObserver?.disconnect();sharedObserver=undefined;}
+  };
+}
+const schedule=()=>{if(scheduled===undefined&&!busy&&PENDING.size)scheduled=setTimeout(()=>{scheduled=undefined;void flush()},220)};
 async function flush(){
   if(busy)return;
   const batch=[...PENDING].filter(([,entry])=>entry.listeners.size>0).slice(0,6);
   for(const [key,entry] of PENDING)if(!entry.listeners.size)PENDING.delete(key);
   if(!batch.length)return;
   busy=true;
-  const controller=new AbortController();const deadline=setTimeout(()=>controller.abort(),8500);
+  const controller=new AbortController();activeBatch={controller,keys:batch.map(([key])=>key),offscreen:false};const deadline=setTimeout(()=>controller.abort(),8500);
   try{
     const r=await fetch("/api/tv/cards?items="+encodeURIComponent(JSON.stringify(batch.map(([,entry])=>entry.item))),{signal:controller.signal});
     if(!r.ok)throw Error("TV metadata unavailable");
@@ -30,18 +45,25 @@ async function flush(){
     }
   }catch{
     for(const [key] of batch){
+      if(activeBatch?.offscreen){if(!PENDING.get(key)?.listeners.size)PENDING.delete(key);continue;}
+      if(CACHE.size>=600)CACHE.delete(CACHE.keys().next().value!);
       CACHE.set(key,{meta:null,expires:Date.now()+60000});
       for(const listener of PENDING.get(key)?.listeners||[])listener(null);
       PENDING.delete(key);
     }
-  }finally{clearTimeout(deadline);busy=false;schedule()}
+  }finally{clearTimeout(deadline);activeBatch=null;busy=false;schedule()}
 }
 function subscribe(item:TvCardKey,listener:(meta:TvCardMetadata|null)=>void){
   const key=tvCardKey(item),cached=CACHE.get(key);
   if(cached&&cached.expires>Date.now()){listener(cached.meta);return()=>{}}
   const entry=PENDING.get(key)||{item,listeners:new Set<(meta:TvCardMetadata|null)=>void>()};
   entry.listeners.add(listener);PENDING.set(key,entry);schedule();
-  return()=>{entry.listeners.delete(listener)};
+  return()=>{
+    entry.listeners.delete(listener);
+    if(!entry.listeners.size&&!activeBatch?.keys.includes(key))PENDING.delete(key);
+    if(activeBatch&&activeBatch.keys.every(k=>!PENDING.get(k)?.listeners.size)){activeBatch.offscreen=true;activeBatch.controller.abort();}
+    if(!PENDING.size&&scheduled!==undefined){clearTimeout(scheduled);scheduled=undefined;}
+  };
 }
 export function useTvVisibleMetadata(item:TvCardKey|null,immediate=false){
   const ref=useRef<HTMLSpanElement>(null);
@@ -49,13 +71,17 @@ export function useTvVisibleMetadata(item:TvCardKey|null,immediate=false){
   const id=item?.id,type=item?.type;
   const key=id&&type?tvCardKey({id,type}):"";
   useEffect(()=>{
-    setResult(null);
-    if(!id||!type)return;
-    let unsubscribe:(()=>void)|undefined,observer:IntersectionObserver|undefined;
-    const start=()=>{if(!unsubscribe)unsubscribe=subscribe({id,type},setResult)};
-    if(immediate||!("IntersectionObserver" in window))start();
-    else if(ref.current){observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){start();observer?.disconnect()}},{rootMargin:"40px",threshold:.01});observer.observe(ref.current)}
-    return()=>{observer?.disconnect();unsubscribe?.()};
+    if(!id||!type){setResult(null);return;}
+    let unsubscribe:(()=>void)|undefined;
+    const visibility=(visible:boolean)=>{
+      if(visible){if(!unsubscribe)unsubscribe=subscribe({id,type},setResult);}
+      else {unsubscribe?.();unsubscribe=undefined;}
+    };
+    // Observe the poster itself (an unrated badge can be only two pixels).
+    const node=ref.current?.parentElement;
+    const disconnect=immediate||!node?undefined:observeTvMetadata(node,visibility);
+    if(immediate||!node)visibility(true);
+    return()=>{disconnect?.();unsubscribe?.()};
   },[id,type,immediate]);
   return {ref,meta:result&&tvCardKey(result)===key?result:null};
 }
@@ -71,3 +97,4 @@ export function TvRating({item,rating,imdbRating,expanded=false}:RatingProps){
       </span>:<Star size={13} fill="currentColor" aria-hidden="true"/>}<strong>{resolved.value.toFixed(1)}</strong>{expanded&&<small>/10</small>}</>}
   </span>
 }
+

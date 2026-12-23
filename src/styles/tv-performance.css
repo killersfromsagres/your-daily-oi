@@ -1,0 +1,39 @@
+/* Dedicated TV only: preserve the design, avoid large GPU effects and repainting dozens of cards. */
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"],
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] * {
+  scroll-behavior:auto!important;
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] :is(
+  .zf-tv-topmenu, .zf-shelf-track, .zf-tv-library-genres, .zf-live-filters,
+  .zf-poster-tile, .zf-tv-library-card, .zf-detail-episode, .zf-studio-cast-card,
+  .zf-live-card, .zf-studio-rating, .zf-studio-score, .zf-hero-play, .zf-hero-save,
+  .zf-tv-exit-dialog, .zf-ref-utility, .zf-tv-utility-nav, .zf-live-top,
+  .zf-live-feature, .zf-live-feature-art, .zf-search-tile
+) {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  will-change:auto!important;
+  transition:none!important;
+  animation:none!important;
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-hero-backdrop,.zf-detail-backdrop) {
+  animation:none!important;
+  transition:none!important;
+  filter:none!important;
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-home-poster-art,.zf-studio-library-art,.zf-studio-cast-photo,.zf-studio-rating,.zf-tv-history-art,.zf-tv-episode-art,.zf-live-card) {
+  box-shadow:none!important;
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] :is(.zf-poster-tile,.zf-tv-library-card,.zf-studio-cast-card,.zf-live-card,.zf-detail-episode)[data-tv-focus]:is(:focus,[data-tv-focused="true"]) {
+  transform:none!important;
+  outline:3px solid #fff!important;
+  outline-offset:3px!important;
+  box-shadow:none!important;
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-studio-fallback {
+  background:linear-gradient(105deg,#141e30,#273952);
+}
+.zf-tenfoot[data-tv-exclusive="true"][data-tv-design="cinema"] .zf-studio-fallback-ambient {display:none!important}
+.zf-tv-page-nav {display:flex;gap:1.25rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:1rem 0;}
+.zf-tv-page-nav .zf-tv-library-more {margin:0!important;}
+.zf-tv-page-nav button[aria-disabled="true"] {opacity:.48;}

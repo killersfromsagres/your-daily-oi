@@ -38,7 +38,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: TV navigation and isolation tests
-        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts tests/tv-live-framing.test.ts tests/tv-panorama-ranking.test.ts tests/tv-studio.test.ts
+        run: bun test tests/tv-auto-update.test.ts tests/tv-cinema-design.test.ts tests/tv-focus.test.ts tests/tv-overhaul-navigation.test.ts tests/tv-home.test.ts tests/tv-web-isolation.test.ts tests/tv-library-premium.test.ts tests/tv-live-recovery.test.ts tests/live-picture-health.test.ts tests/tv-premium-artwork.test.ts tests/tv-live-framing.test.ts tests/tv-panorama-ranking.test.ts tests/tv-studio.test.ts tests/tv-access.test.ts tests/tv-performance.test.ts
       - name: Prepare native VOD regression fixture
         run: |
           mkdir -p public/zf-test
@@ -68,3 +68,4 @@ jobs:
             artifacts/tv-vod-*.png
           if-no-files-found: warn
           retention-days: 7
+

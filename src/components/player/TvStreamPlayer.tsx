@@ -76,17 +76,23 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
         let advancedAt=Date.now();
         let frameSerial=0,frameRequest:number|null=null;
         const pictureWatchdog=createPictureWatchdog();
-        const frames=()=>{try{const q=video.getVideoPlaybackQuality?.();return Math.max(frameSerial,q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):0)}catch{return frameSerial}};
+        const decodedFrames=()=>{try{const q=video.getVideoPlaybackQuality?.();return q?Math.max(0,q.totalVideoFrames-q.droppedVideoFrames):0}catch{return 0}};
+        const frames=()=>Math.max(frameSerial,decodedFrames());
         const requestFrame=()=>{if(done||cancelled||frameRequest!==null||typeof video.requestVideoFrameCallback!=="function")return;
-          try{frameRequest=video.requestVideoFrameCallback(()=>{frameRequest=null;frameSerial++;requestFrame();});}catch{}};
+          try{frameRequest=video.requestVideoFrameCallback((_now,metadata)=>{
+            frameRequest=null;frameSerial=Math.max(frameSerial+1,metadata.presentedFrames||0);
+            // Before confirmation continuous evidence is needed. Afterward the
+            // watchdog requests just one sample each tick, not 30–60 JS callbacks/s.
+            if(!confirmed)requestFrame();
+          });}catch{}};
         let sawFrame=false;
         // Tiny diagnostic sample only; never replace the native video with
         // a canvas. Secure/foreign decoder restrictions are unknown, not black.
         const samplePicture=():PictureSample=>{
           if(candidate.source.chave||samplingBlocked||video.readyState<2||!video.videoWidth||!video.videoHeight)return "unknown";
-          const now=Date.now();if(now-lastPictureAt<1800)return picture;lastPictureAt=now;
+          const now=Date.now();if(now-lastPictureAt<(confirmed?2600:1800))return picture;lastPictureAt=now;
           try{
-            sampleCanvas??=document.createElement("canvas");sampleCanvas.width=32;sampleCanvas.height=18;
+            if(!sampleCanvas){sampleCanvas=document.createElement("canvas");sampleCanvas.width=32;sampleCanvas.height=18;}
             const ctx=sampleCanvas.getContext("2d",{willReadFrequently:true});if(!ctx)return "unknown";
             ctx.drawImage(video,0,0,32,18);picture=classifyPicture(ctx.getImageData(0,0,32,18).data);
             return picture;
@@ -161,7 +167,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           const total=playback?.totalVideoFrames??0;
           const dropped=playback?.droppedVideoFrames??0;
           const decodedDelta=framesAtSample>0?Math.max(0,total-framesAtSample):0;
-          const droppedDelta=droppedAtSample>0?Math.max(0,dropped-droppedAtSample):0;
+          const droppedDelta=framesAtSample>0?Math.max(0,dropped-droppedAtSample):0;
           framesAtSample=total;droppedAtSample=dropped;
           const ahead=tvBufferedSeconds(video);
           lastStruggling=decodedDelta>=24 &&
@@ -226,7 +232,8 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
           if(!confirmed&&!waitingGesture)finish(picture==="black"?"black-picture":"timeout");
         },candidate.format==="dash"?14000:11500);
         const clock=window.setInterval(()=>{
-          if(done||cancelled||document.hidden||!navigator.onLine)return;
+          if(done||cancelled)return;
+          if(document.hidden||!navigator.onLine||video.paused){advancedAt=Date.now();pictureWatchdog.reset();return;}
           if(!confirmed){
             if(started)onTime();
             return;
@@ -267,7 +274,7 @@ export function TvStreamPlayer({canal,onPlaybackStatus,onSourcesExhausted}:Props
                   enableWorker:true,lowLatencyMode:false,
                   capLevelToPlayerSize:true,capLevelOnFPSDrop:true,
                   fpsDroppedMonitoringPeriod:6000,fpsDroppedMonitoringThreshold:0.12,
-                  maxBufferLength:24,maxMaxBufferLength:38,backBufferLength:22,
+                  maxBufferLength:20,maxMaxBufferLength:32,backBufferLength:12,
                   liveSyncDurationCount:4,liveMaxLatencyDurationCount:12,
                   maxLiveSyncPlaybackRate:1,
                   abrEwmaFastLive:3,abrEwmaSlowLive:8,
@@ -439,3 +446,4 @@ async function loadShakaForTv():Promise<ShakaGlobal|null>{
   }
   return shakaPromise;
 }
+

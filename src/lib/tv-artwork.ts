@@ -8,6 +8,7 @@ export function tvArtworkUrl(url:string|undefined|null,kind:TvArtKind):string{
 }
 export function tvArtworkSet(url:string|undefined|null,kind:TvArtKind):string|undefined{
  if(!url||!/^https:\/\/image\.tmdb\.org\/t\/p\/(?:original|w\d+)\//i.test(url))return undefined;
- const sizes=kind==="hero"?[780,1280]:kind==="landscape"?[300,780,1280]:[342,500,780];
+ const sizes=kind==="hero"?[780,1280]:kind==="landscape"?[300,780]:[185,342,500];
  return sizes.map(width=>url.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)(?:original|w\d+)\//i,"$1w"+width+"/")+" "+width+"w").join(", ");
 }
+

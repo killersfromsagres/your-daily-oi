@@ -1,3 +1,4 @@
+import tvPerformanceCss from "../styles/tv-performance.css?url";
 import tvStudioCinemaCss from "../styles/tv-studio-cinema.css?url";
 import {TvRating} from "@/components/tv/TvRating";
 import {TvCastRail} from "@/components/tv/TvCastRail";
@@ -26,7 +27,7 @@ export const Route=createFileRoute("/tv-title")({
     type:search["type"]==="s"||search["type"]==="a"?"s"===search["type"]?"s" as const:"a" as const:"f" as const,
   }),
   component:TvTitle,
-  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCinemaCss}],meta:[{title:"ZangFlix TV — Detalhes"},{name:"description",content:"Sinopse, elenco e episódios no ZangFlix."},{property:"og:title",content:"ZangFlix TV — Detalhes"},{property:"og:description",content:"Explore o título e continue assistindo."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
+  head:()=>({links:[{rel:"stylesheet",href:tvCinemaCss},{rel:"stylesheet",href:tvReferenceCss},{rel:"stylesheet",href:tvCinemaDesignCss},{rel:"stylesheet",href:tvPremiumCss},{rel:"stylesheet",href:tvPanoramaCss},{rel:"stylesheet",href:tvStudioCinemaCss},{rel:"stylesheet",href:tvPerformanceCss}],meta:[{title:"ZangFlix TV — Detalhes"},{name:"description",content:"Sinopse, elenco e episódios no ZangFlix."},{property:"og:title",content:"ZangFlix TV — Detalhes"},{property:"og:description",content:"Explore o título e continue assistindo."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]})
 });
 function TvTitle(){
   const {id,type}=Route.useSearch();
@@ -63,6 +64,7 @@ function TvTitle(){
   },[id,type,retry]);
   const seasons=useMemo(()=>{if(!item||item.type==="f")return [];const source=item.seasons||[];if(source.length)return source;return Array.from({length:Math.min(100,Math.max(0,Math.floor(item.tmdb?.seasonsCount||0)))},(_,i)=>({seasonNumber:i+1,episodes:[] as EpisodeItem[]}));},[item]);
   const catalogSeason=seasons.find(s=>s.seasonNumber===selectedSeason);
+  const metaByNumber=useMemo(()=>new Map(meta.map(m=>[Number(m.numero),m])),[meta]);
   const episodes=useMemo(()=>{const map=new Map<number,EpisodeItem>();for(const ep of catalogSeason?.episodes||[])map.set(ep.episodeNumber,ep);for(const m of meta){const n=Number(m.numero);if(Number.isSafeInteger(n)&&n>0&&!map.has(n))map.set(n,{seasonNumber:selectedSeason,episodeNumber:n,title:m.nome||"Episódio "+n,streams:[]});}return [...map.values()].sort((a,b)=>a.episodeNumber-b.episodeNumber);},[catalogSeason,meta,selectedSeason]);
   const records=useMemo(()=>item?tvEpisodeRecords(item):new Map<string,EpisodeRecord>(),[item,revision]);
   const next=useMemo(()=>{if(!item)return undefined;const enriched={...item,seasons:seasons.map(s=>s.seasonNumber===selectedSeason?{...s,episodes}:s)};if(!enriched.seasons.some(s=>s.seasonNumber===selectedSeason)&&episodes.length)enriched.seasons.push({seasonNumber:selectedSeason,episodes});return tvNextEpisode(enriched,records);},[item,records,seasons,episodes,selectedSeason]);
@@ -129,18 +131,19 @@ function TvTitle(){
               Temporada {s.seasonNumber}</button>)}
           </div>
           {!episodes.length&&<p className="zf-tv-episode-summary" role="status">{metaLoading?"Buscando episódios…":"Lista de episódios indisponível. Use Tentar assistir para consultar a reprodução."}</p>}
-          <div className="zf-detail-episode-grid">{episodes.map((ep,index)=>{const key=ep.seasonNumber+":"+ep.episodeNumber;const rec=records.get(key)||null;const status=getEpisodeStatus(rec);const percent=getEpisodePercentage(rec);const info=meta.find(m=>Number(m.numero)===ep.episodeNumber);const candidates=[ep.thumbUrl,info?.still].filter((url):url is string=>typeof url==="string"&&url.length>0);const still=candidates.find(url=>!failed.includes(key+":"+url))||"";const fallback=item.tmdb?.backdropUrl||item.posterUrl||"";const art=still||(fallback&&!failed.includes(key+":"+fallback)?fallback:"");return (
+          <div className="zf-detail-episode-grid">{episodes.map((ep,index)=>{const key=ep.seasonNumber+":"+ep.episodeNumber;const rec=records.get(key)||null;const status=getEpisodeStatus(rec);const percent=getEpisodePercentage(rec);const info=metaByNumber.get(ep.episodeNumber);const candidates=[ep.thumbUrl,info?.still].filter((url):url is string=>typeof url==="string"&&url.length>0);const still=candidates.find(url=>!failed.includes(key+":"+url))||"";const fallback=item.tmdb?.backdropUrl||item.posterUrl||"";const art=still||(fallback&&!failed.includes(key+":"+fallback)?fallback:"");return (
             <button type="button" data-tv-focus={"ep-"+ep.seasonNumber+"-"+ep.episodeNumber} data-tv-row={"episodes-"+Math.floor(index/columns)}
               key={ep.episodeNumber} className="zf-detail-episode"
               onClick={()=>openEpisode(ep)}>
               <div className="zf-tv-episode-art">{art?<img src={tvArtworkUrl(art,still||item.tmdb?.backdropUrl?"landscape":"poster")} srcSet={tvArtworkSet(art,still||item.tmdb?.backdropUrl?"landscape":"poster")} sizes="(max-width:650px) 46vw, 23vw" alt="" loading="lazy" decoding="async" onError={()=>setFailed(old=>[...old,key+":"+art])}/>:<span className="zf-detail-episode-placeholder"><Play size={32}/><small>Imagem indisponível</small></span>}{status==="watched"?<span className="zf-tv-episode-tag"><Check size={15}/> Assistido</span>:status==="started"?<span className="zf-tv-episode-tag">Em andamento</span>:null}{percent!==null&&percent>0&&<span className="zf-tv-progress"><i style={{width:percent+"%"}}/></span>}</div>
               <strong>{ep.episodeNumber}. {info?.nome||ep.title||ep.name||"Episódio "+ep.episodeNumber}</strong>
               <small className="zf-tv-episode-state">{status==="watched"?"Concluído":status==="started"?"Parou em "+tvTime(rec?.currentTime||0):"Não assistido"}{art&&art!==still?" · Imagem da série":""}</small>
-              <VerifiedQualityBadge media={{type:item.type,id:item.id,season:ep.seasonNumber,episode:ep.episodeNumber}}
+              <VerifiedQualityBadge deferRemote media={{type:item.type,id:item.id,season:ep.seasonNumber,episode:ep.episodeNumber}}
                 streams={ep.streams}/>
             </button>);})}</div>
         </section>:null}
       </>}
   </main>;
 }
+
 

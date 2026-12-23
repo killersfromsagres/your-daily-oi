@@ -58,10 +58,13 @@ function installFixture(data){
   const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url,location.href);
   const send=body=>new Response(JSON.stringify(body),{headers:{"content-type":"application/json"}});
   if(url.origin!==location.origin)return native(input,options);
+  if(url.pathname==="/api/tv/access"&&window.__zfAccessOutage)throw new TypeError("Temporary access endpoint outage");
   if(url.pathname==="/api/catalogo"){
    if(url.searchParams.get("tv")==="library"){
     const type=url.searchParams.get("type")||"f";const list=data.items[type];const genre=url.searchParams.get("genre")||"Todos";
-    return send({type,genre,page:1,pageSize:42,total:list.length,pageCount:1,items:list,genres:[{name:"Ação",count:list.length}]});
+    const page=Number(url.searchParams.get("page")||1);
+    const cards=type==="f"&&page===2?list.map(i=>({...i,id:i.id+"-p2",title:i.title+" (página 2)"})):list;
+    return send({type,genre,page,pageSize:42,total:type==="f"?list.length*2:list.length,pageCount:type==="f"?2:1,items:cards,genres:[{name:"Ação",count:list.length}]});
    }
    if(url.searchParams.get("suggest")==="1")return send({items:data.items.f.slice(0,6)});
    if(url.searchParams.get("tv")==="1"){await new Promise(resolve=>setTimeout(resolve,250));return send({rows:data.rows,hero:data.hero,heroes:data.heroes});}
@@ -112,8 +115,17 @@ try{
  for(const [width,height] of [[1280,720],[1920,1080]]){
   await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:false,deviceScaleFactor:1});
   await call("Page.navigate",{url:BASE+"/tv-home"});
-  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=studio-4]')","home ready");
+  await until("document.querySelectorAll('.zf-poster-tile').length>3 && !!document.querySelector('[data-tv-ui=studio-5]')","home ready");
   await focus("nav-all");await ring("nav-all");await key("ArrowDown");await ring("hero-play");
+  if(width===1280){
+    const doc=await evaluate("performance.timeOrigin");
+    await evaluate("window.__zfAccessOutage=true;window.dispatchEvent(new Event('zf-tv-resume'))");
+    await wait(400);
+    assert.equal(await evaluate("performance.timeOrigin"),doc);
+    assert.ok(await evaluate("!!document.querySelector('[data-tv-ui=studio-5]')"),"confirmed disabled lock must not unmount catalog on network error");
+    await evaluate("window.__zfAccessOutage=false");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.zf-poster-tile')).animationName"),"none");
+  }
   const first="poster-featured-"+items.f[0].id,second="poster-featured-"+items.f[1].id;
   await focus(first);await ring(first);await key("ArrowRight");await ring(second);
   assert.equal(await evaluate(byId(first)+'.hasAttribute("data-tv-focused")'),false);
@@ -141,6 +153,15 @@ try{
   await focus(catalog);await ring(catalog);await key("ArrowRight");await ring("library-poster-f-"+items.f[1].id);
   await until("!!"+byId(catalog)+".querySelector('.zf-studio-rating-source')","library cover rating");
   await shot("library-"+width);
+  if(width===1280){
+    const page2=catalog+"-p2";
+    await focus("library-more");await key("Enter");
+    await until("!!"+byId(page2)+" && !"+byId(catalog),"next page releases previous cards");
+    assert.equal(await evaluate("document.querySelectorAll('.zf-tv-library-card').length"),items.f.length);
+    await focus("library-previous");await key("Enter");
+    await until("!!"+byId(catalog)+" && !"+byId(page2),"previous page restores cards");
+    await focus("library-poster-f-"+items.f[1].id);
+  }
   await key("Enter");await until("location.pathname==='/tv-title' && !!document.querySelector('[data-tv-focus=detail-play]')","library detail");
   await key("Escape");await until("location.pathname==='/tv-home' && document.activeElement?.dataset?.tvFocus==="+JSON.stringify("library-poster-f-"+items.f[1].id),"restore catalog and item");
   await focus("nav-s");await key("Enter");await until("!!"+byId("library-poster-s-"+items.s[0].id),"series");
@@ -189,3 +210,4 @@ try{
 }finally{
  try{ws?.close()}catch{}try{chrome?.kill("SIGTERM")}catch{}try{worker.kill("SIGTERM")}catch{}
 }
+

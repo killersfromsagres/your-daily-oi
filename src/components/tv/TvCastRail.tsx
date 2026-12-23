@@ -6,7 +6,7 @@ function Portrait({member}:{member:CastMember}){
   const src=tvCastProfile(member.profilePath);
   const [failed,setFailed]=useState(false);
   return <div className="zf-studio-cast-photo">{src&&!failed?
-    <img src={src} srcSet={src+" 1x, "+src.replace("/w185/","/h632/")+" 2x"} width={185} height={278} alt={member.name} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>
+    <img src={src}  width={185} height={278} alt={member.name} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>
     :<span className="zf-studio-cast-empty" aria-label="Foto não disponível"><UserRound size={40}/></span>}</div>
 }
 export function TvCastRail({cast}:{cast:CastMember[]}){
@@ -22,3 +22,4 @@ export function TvCastRail({cast}:{cast:CastMember[]}){
     </div>
   </section>
 }
+

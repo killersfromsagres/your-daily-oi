@@ -10,9 +10,10 @@ interface Props{
   media:MediaQualityKey;
   streams?:readonly StreamSource[];
   compact?:boolean;
+  deferRemote?:boolean;
   className?:string;
 }
-export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,className=""}:Props){
+export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,className="",deferRemote=false}:Props){
   const target=useRef<HTMLSpanElement>(null);
   const [remote,setRemote]=useState<MediaQualityBadgeInfo|null>(null);
   const [probeState,setProbeState]=useState<"idle"|"loading"|"slow"|"complete">("idle");
@@ -24,14 +25,14 @@ export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,
   // A long catalog no longer creates one browser observer per title.
   useEffect(()=>{
     const el=target.current;
-    if(!el)return;
+    if(!el||deferRemote)return;
     return observeQualityBadge(el,()=>setVisible(true));
-  },[media.id,media.type,media.season,media.episode]);
+  },[media.id,media.type,media.season,media.episode,deferRemote]);
 
   useEffect(()=>{
     let mounted=true;
     setRemote(null);
-    if(!visible||!media.id){setProbeState("idle");return;}
+    if(deferRemote||!visible||!media.id){setProbeState("idle");return;}
     setProbeState("loading");
     const timer=window.setTimeout(()=>{
       if(mounted)setProbeState(current=>current==="loading"?"slow":current);
@@ -45,7 +46,7 @@ export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,
       }).finally(()=>window.clearTimeout(timer));
     },700);
     return()=>{mounted=false;window.clearTimeout(start);window.clearTimeout(timer)};
-  },[visible,media.id,media.type,media.season,media.episode]);
+  },[visible,media.id,media.type,media.season,media.episode,deferRemote]);
 
   useEffect(()=>{
     const refresh=()=>{
@@ -86,3 +87,4 @@ export function VerifiedQualityBadge({media,streams=EMPTY_STREAMS,compact=false,
     {display.label}
   </span>;
 }
+

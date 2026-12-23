@@ -12,7 +12,9 @@ describe("TV navigation and glass overhaul",()=>{
  });
  test("catalog loads more on D-pad focus, not only click",()=>{
   const catalog=read("../src/components/tv/TvLibrary.tsx");
-  expect(catalog).toContain("onFocus={()=>{if(index>=items.length-columns*2)loadMore();}}");
+  expect(catalog).toContain("setItems(body.items)");
+  expect(catalog).toContain("library-previous");
+  expect(catalog).not.toContain("if(index>=items.length-columns*2)loadMore()");
   expect(catalog).toContain("requestedPage.current=page+1");
   expect(read("../src/routes/tv-live.tsx")).toContain("i>=visible.length-columns*2");
  });

@@ -58,6 +58,9 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
     const container = root.current;
     if (!container) return;
     let cached:HTMLElement[]|null=null;
+    let cachedRows:{controls:HTMLElement[];groups:HTMLElement[][];menu:HTMLElement[]}|null=null;
+    let persistTimer:ReturnType<typeof setTimeout>|undefined;
+    let persistId="";
     let remembered = tvReadFocus(route);
     let pendingRestore = true;
     let restoring = false;
@@ -90,13 +93,20 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
       if(active instanceof HTMLElement&&container.contains(active)&&active.matches("video,iframe"))return;
       restoring=true;focusTarget(initial(controls));restoring=false;
     };
-    const invalidate=()=>{
-      cached=null;
+    const invalidate=(records?:MutationRecord[])=>{
+      if(records&&Array.isArray(records)&&!records.some(record=>{
+        const containsControl=(node:Node)=>node instanceof Element&&(node.matches("[data-tv-focus],[data-tv-row],[data-tv-modal]")||!!node.querySelector("[data-tv-focus],[data-tv-row],[data-tv-modal]"));
+        // Rating badges, clock text and poster loading states do not alter D-pad topology.
+        if(record.type==="childList")return [...record.addedNodes,...record.removedNodes].some(containsControl);
+        return record.target===container||containsControl(record.target);
+      }))return;
+      cached=null;cachedRows=null;
       if(!frame)frame=requestAnimationFrame(restore);
     };
     const observer=new MutationObserver(invalidate);
     observer.observe(container,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","disabled","aria-hidden","inert","class","data-tv-row"]});
-    window.addEventListener("resize",invalidate);
+    const resized=()=>invalidate();
+    window.addEventListener("resize",resized);
     frame=requestAnimationFrame(restore);
     const remember = (ev: FocusEvent) => {
       const node=ev.target;
@@ -106,7 +116,9 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
           pendingRestore=false;
           remembered=node.dataset["tvFocus"];
           // Temporary search/dialog controls do not replace the last catalog item.
-          if(!node.closest(".zf-tenfoot-search"))tvPersistFocus(route, remembered);
+          if(!node.closest(".zf-tenfoot-search")){
+            clearTimeout(persistTimer);persistId=remembered;persistTimer=setTimeout(()=>{tvPersistFocus(route,persistId);persistTimer=undefined;},120);
+          }
         }
       }else mark(null);
     };
@@ -147,16 +159,25 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
       const attribute = key==="ArrowRight"?"tvRightTarget":key==="ArrowLeft"?"tvLeftTarget":key==="ArrowUp"?"tvUpTarget":"tvDownTarget";
       const directed=targetId(active.dataset[attribute]);
       if(directed){focusTarget(directed);return;}
-      const rail=container.querySelector(".zf-tv-sidemenu");
-      const isMenu=(el:HTMLElement)=>!!rail?.contains(el);
-      const menu=controls.filter(isMenu);
-      const inMenu=isMenu(active);
+      if(!cachedRows||cachedRows.controls!==controls){
+        const rail=container.querySelector(".zf-tv-sidemenu");
+        const menu:HTMLElement[]=[];
+        const rows=new Map<string,HTMLElement[]>();
+        for(const el of controls){
+          if(rail?.contains(el)){menu.push(el);continue;}
+          const name=el.closest<HTMLElement>("[data-tv-row]")?.dataset["tvRow"]??"header";
+          if(!rows.has(name))rows.set(name,[]);
+          rows.get(name)!.push(el);
+        }
+        cachedRows={controls,menu,groups:[...rows.values()]};
+      }
+      const {menu,groups}=cachedRows;
+      const inMenu=menu.includes(active);
       const portrait=window.innerWidth<=650&&window.innerHeight>window.innerWidth;
       const selectedMenu=menu.find(el=>el.getAttribute("aria-pressed")==="true")??menu.find(el=>el.hasAttribute("data-tv-start"))??menu[0];
-      const main=controls.filter(el=>!isMenu(el));
       if(inMenu){
         if(!portrait&&key==="ArrowRight"||portrait&&key==="ArrowUp"){
-          focusTarget(targetId("hero-play")??main[0]);return;
+          focusTarget(targetId("hero-play")??groups[0]?.[0]);return;
         }
         if((!portrait&&(key==="ArrowUp"||key==="ArrowDown"))||(portrait&&(key==="ArrowLeft"||key==="ArrowRight"))){
           const i=menu.indexOf(active)+(key==="ArrowUp"||key==="ArrowLeft"?-1:1);
@@ -164,13 +185,6 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
         }
         return;
       }
-      const rows = new Map<string, HTMLElement[]>();
-      for (const element of main) {
-        const name = element.closest<HTMLElement>("[data-tv-row]")?.dataset["tvRow"] ?? "header";
-        if (!rows.has(name)) rows.set(name, []);
-        rows.get(name)!.push(element);
-      }
-      const groups = [...rows.values()];
       const currentRow = groups.findIndex(group => group.includes(active));
       if (currentRow < 0) return;
       const group=groups[currentRow]!;
@@ -199,7 +213,8 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
     document.addEventListener("keydown", onKey, true);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();window.removeEventListener("resize",invalidate);mark(null);
+      if(persistTimer!==undefined){clearTimeout(persistTimer);if(persistId)tvPersistFocus(route,persistId);}
+      observer.disconnect();window.removeEventListener("resize",resized);mark(null);
       container.removeEventListener("focusin", remember);
       container.removeEventListener("focusout",loseFocus);
       container.removeEventListener("pointerdown",pointer,true);
@@ -207,3 +222,4 @@ export function useTvFocus({ route, root, onBack, playerOpen = false }: TvFocusO
     };
   }, [route, root]);
 }
+
