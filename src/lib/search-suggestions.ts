@@ -36,7 +36,7 @@ export function rankSearchSuggestions(
     if (!title) continue;
     const index = title.indexOf(term);
     if (index < 0 && !tokens.every(token => title.includes(token))) continue;
-    const unique = candidate.type + ":" + (candidate.tmdbId || title);
+    const unique = candidate.type + ":" + (candidate.tmdbId || (candidate.id.startsWith("owned-") ? candidate.id : title));
     if (seen.has(unique)) continue;
     seen.add(unique);
     const exact = title === term;
@@ -59,3 +59,4 @@ export function rankSearchSuggestions(
     .slice(0, Math.min(Math.max(1,Math.floor(limit)), 12))
     .map(result => result.item);
 }
+

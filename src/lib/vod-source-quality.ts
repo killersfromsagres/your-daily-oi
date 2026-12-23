@@ -1,6 +1,6 @@
 // src/lib/vod-source-quality.ts — ranked VOD source selection, shared by player and providers.
 import type { StreamSource } from "./types";
-import { dubbedVodSources, isDubbedVodSource } from "./dubbed-audio";
+import { isDubbedVodSource } from "./dubbed-audio";
 import { tvVodScoreAdjustment, type TvVodObservation } from "./tv-vod-playback";
 
 const BAD_CAPTURE = /(?:^|[^a-z0-9])(?:hdcam|camrip|cam|telesync|hdts|telecine|tc-rip|ts-rip|dublagem\s*(?:de|do)\s*cinema|som\s*(?:de|do)\s*cinema|cinema\s*(?:audio|rip|dub|dublagem|captur)|gravado\s*(?:no|em)\s*cinema|audio\s*(?:de|do)\s*cinema|mic\s*audio|line\s*audio|screener|dvdscr)(?:$|[^a-z0-9])/i;
@@ -57,7 +57,11 @@ export function advertisedVodResolution(source: {url:string; quality?:string | u
   return null;
 }
 
+export const isOwnedVodSource = (source: Pick<StreamSource,"url">): boolean =>
+  /^\/api\/owned-vod\?id=\d{1,12}\.(?:mp4|mkv|avi)$/.test(source.url);
+
 export interface VodSourceSelection {
+  allowOwnedSubtitles?: boolean;
   preferredAudio?: "dub" | "leg";
   failedUrls?: ReadonlySet<string>;
   observedHeights?: ReadonlyMap<string, number>;
@@ -71,7 +75,9 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
   if (options.excludedUrls?.has(source.url)) return -Infinity;
 
   const preferred = options.preferredAudio || "dub";
-  if(preferred === "dub" ? !isDubbedVodSource(source) : source.audio!==preferred) return -Infinity;
+  const owned = isOwnedVodSource(source);
+  const subtitleFallback = preferred === "dub" && options.allowOwnedSubtitles && owned && source.audio === "leg";
+  if(!subtitleFallback && (preferred === "dub" ? !isDubbedVodSource(source) : source.audio!==preferred)) return -Infinity;
   // Prioritize Brazilian Portuguese dubbing over a high resolution subtitle-only version.
   let score = source.audio === preferred ? (source.audioDeclared === false ? 1600 : 7000) : 0;
   const tvObservation = options.tvPlayback ? options.tvObservations?.get(source.url) : undefined;
@@ -100,7 +106,9 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
     if (source.priority <= -200) score += 2400; // exact episode must beat speculative provider results
   }
   if (options.tvPlayback) score += tvVodScoreAdjustment(source, tvObservation);
-  if (options.failedUrls?.has(source.url)) score -= 4500;
+  if (owned && !subtitleFallback) score += 5500;
+  if (subtitleFallback) score -= 8000; // Dubbed legacy remains ahead of subtitle fallback.
+  if (options.failedUrls?.has(source.url)) score -= owned ? 13000 : 4500;
   return score;
 }
 
@@ -168,13 +176,14 @@ export function vodSourceIdentity(source: Pick<StreamSource,"url">): string {
   }
 }
 
-export function shortlistVodSources(sources: readonly StreamSource[], maxCount = 6): StreamSource[] {
+export function shortlistVodSources(sources: readonly StreamSource[], maxCount = 6, allowOwnedSubtitles = false): StreamSource[] {
   const limit = Math.min(8,Math.max(0,Math.floor(maxCount)));
   if (!limit) return [];
   // Preserve only one entry per actual video source and per relay variant.
   // A different CDN/encoding is kept because it can be the only working fallback.
-  const sorted = dubbedVodSources(playableVodSources(sources))
-    .sort((a,b) => vodSourceScore(b) - vodSourceScore(a));
+  const options = {allowOwnedSubtitles};
+  const sorted = playableVodSources(sources).filter(s=>Number.isFinite(vodSourceScore(s,options)))
+    .sort((a,b) => vodSourceScore(b,options) - vodSourceScore(a,options));
   const unique: StreamSource[] = [];
   const seen = new Set<string>();
   for (const source of sorted) {
@@ -207,5 +216,6 @@ export function shortlistVodSources(sources: readonly StreamSource[], maxCount =
     if (chosen.length >= limit) break;
     add(source);
   }
-  return chosen.sort((a,b)=>vodSourceScore(b)-vodSourceScore(a));
+  return chosen.sort((a,b)=>vodSourceScore(b,options)-vodSourceScore(a,options));
 }
+

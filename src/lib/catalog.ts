@@ -704,7 +704,7 @@ export function searchItems(items: Map<string, CatalogItem>, query: string): Cat
   const seen = new Set<string>();
   const deduped: CatalogItem[] = [];
   for (const item of raw) {
-    const key = `${item.type}:${item.tmdbId ?? normalizeTitle(item.title)}`;
+    const key = `${item.type}:${item.tmdbId ?? (item.id.startsWith("owned-") ? item.id : normalizeTitle(item.title))}`;
     if (!seen.has(key)) {
       seen.add(key);
       deduped.push(item);
@@ -712,3 +712,4 @@ export function searchItems(items: Map<string, CatalogItem>, query: string): Cat
   }
   return deduped;
 }
+

@@ -21,7 +21,7 @@ import {
 } from "@/lib/player-storage";
 import { APP_VERSION } from "@/lib/version";
 import { proxyUrlForSaimoRelay } from "@/lib/saimo-vod-url";
-import { bestVodSourceIndex, playableVodSources, nextVodSourceIndex, advertisedVodResolution, betterMeasuredVodSourceIndex } from "@/lib/vod-source-quality";
+import { bestVodSourceIndex, playableVodSources, nextVodSourceIndex, advertisedVodResolution, betterMeasuredVodSourceIndex, isOwnedVodSource } from "@/lib/vod-source-quality";
 import { shouldChangeServerOnStartup } from "@/lib/playback-start";
 import { dubbedVodSources } from "@/lib/dubbed-audio";
 import {qualityFromDimensions,writeVerifiedMediaQuality,type MediaKind} from "@/lib/verified-media-quality";
@@ -142,8 +142,8 @@ const markVodProxyUrl = (url: string, format?: string): string => {
 };
 
 /** Backward compatible selector for existing UI and tests. */
-export function pickBestSourceIndex(streams: StreamSource[], preferredAudio: "dub" | "leg" = "dub"): number {
-  const index = bestVodSourceIndex(streams, {preferredAudio, failedUrls: getFailedUrls(), ...tvVodRanking(tvVodRuntime())});
+export function pickBestSourceIndex(streams: StreamSource[], preferredAudio: "dub" | "leg" = "dub", allowOwnedSubtitles = false): number {
+  const index = bestVodSourceIndex(streams, {preferredAudio, allowOwnedSubtitles, failedUrls: getFailedUrls(), ...tvVodRanking(tvVodRuntime())});
   return Math.max(0, index);
 }
 
@@ -178,7 +178,9 @@ export function OwnPlayer({
   // URL under the video element and caused unexpected playback restarts.
   const stableSourcesRef = useRef<StreamSource[]>([]);
   const orderedStreams = useMemo(() => {
-    const candidates = sortStreamsByHealth(dubbedVodSources(playableVodSources(streams)));
+    const playable = playableVodSources(streams);
+    const candidates = sortStreamsByHealth([...dubbedVodSources(playable),
+      ...playable.filter(s=>contentType==="movie" && s.audio==="leg" && isOwnedVodSource(s))]);
     // The watch routes are keyed per title/episode. Keep existing indices even
     // when late provider results displace an entry from the six-source shortlist.
     const retained = stableSourcesRef.current;
@@ -187,11 +189,11 @@ export function OwnPlayer({
     const result = [...retained, ...additions].slice(0, 12);
     stableSourcesRef.current = result;
     return result;
-  }, [streams]);
+  }, [streams, contentType]);
 
   // A new title starts with Portuguese dubbing even if subtitles were chosen
   // manually on a previous film. Explicit manual changes still work here.
-  const [sourceIndex, setSourceIndex] = useState(() => pickBestSourceIndex(orderedStreams, preferredAudio));
+  const [sourceIndex, setSourceIndex] = useState(() => pickBestSourceIndex(orderedStreams, preferredAudio, contentType==="movie"));
   const [attemptStage, setAttemptStage] = useState<0 | 1>(0);
   const [controlsVisible, setControlsVisible] = useState(true);
   const {isFullscreen,theaterFullscreen,rotateLandscapeFallback,toggle:toggleFullscreen}=usePlayerFullscreen(containerRef,videoRef);
@@ -224,7 +226,7 @@ export function OwnPlayer({
     const current = orderedStreams[sourceIndex];
     if (current) rejectedDuringPlaybackRef.current.add(current.url);
     let next = nextVodSourceIndex(orderedStreams, sourceIndex, rejectedDuringPlaybackRef.current, {
-      preferredAudio,
+      preferredAudio, allowOwnedSubtitles:contentType==="movie",
       ...tvVodRanking(tvPlayback),
       failedUrls: getFailedUrls(),
       observedHeights: measuredHeightsRef.current,
@@ -236,7 +238,7 @@ export function OwnPlayer({
       !measuredHeightsRef.current.has(source.url)||failed.has(source.url)||source.url===current?.url||
       (tvPlayback && !successfulTvSourcesRef.current.has(source.url))
     ).map(source=>source.url));
-    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,...tvVodRanking(tvPlayback),
+    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,allowOwnedSubtitles:contentType==="movie",...tvVodRanking(tvPlayback),
       observedHeights:measuredHeightsRef.current,excludedUrls:excludeUnverified});
     if(working>=0){
       next=working;
@@ -267,7 +269,7 @@ export function OwnPlayer({
     // replace it just because a late provider advertises a larger number.
     if (tvPlayback && tvVideoReady(videoRef.current)) return;
     const best = bestVodSourceIndex(orderedStreams, {
-      preferredAudio, ...tvVodRanking(tvPlayback), failedUrls: getFailedUrls(),
+      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), failedUrls: getFailedUrls(),
       observedHeights: measuredHeightsRef.current,
       excludedUrls: rejectedDuringPlaybackRef.current,
     });
@@ -442,7 +444,7 @@ export function OwnPlayer({
   const retryCurrentSource = useCallback((): boolean => {
     if (!rawStream) return false;
     const routed = getStreamUrlForStage(rawStream.url, attemptStage, rawStream.format);
-    if (!routed.startsWith("/api/saimo-vod")) return false;
+    if (!routed.startsWith("/api/saimo-vod") && !isOwnedVodSource(rawStream)) return false;
     // On TV a completely unstarted source should not repeat the identical
     // transport before a genuinely different dubbed alternative gets a chance.
     if (tvPlayback && !attemptHadVideoRef.current && orderedStreams.some(s=>
@@ -537,7 +539,7 @@ export function OwnPlayer({
 
   // TDZ SAFE: Declarado antes de qualquer useEffect/handler que o cite
   const engine = usePlayerEngine(videoRef, currentStream, handleEnded, {
-    dubbedOnly:true,
+    dubbedOnly:!(contentType==="movie" && rawStream?.audio==="leg" && isOwnedVodSource(rawStream)),
     tvPlayback,
     expectedRuntimeMin,
     contentType,
@@ -999,7 +1001,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
 
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
+      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     if (next < 0) return;
@@ -1039,7 +1041,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     if (!actualHeight || actualHeight >= 2160) return;
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
+      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     const candidate = next < 0 ? null : orderedStreams[next];
@@ -1373,7 +1375,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
                 setRecoveryNonce(value=>value+1);
                 qualitySwitchesRef.current = 0;
                 setExhaustedSources(false);
-                setSourceIndex(pickBestSourceIndex(orderedStreams, "dub"));
+                setSourceIndex(pickBestSourceIndex(orderedStreams, "dub", contentType==="movie"));
                 setAttemptStage(0);
                 setResolvedDirectUrl(null);
                 setResolvedIsHls(null);
@@ -1431,3 +1433,4 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     </div>
   );
 }
+
