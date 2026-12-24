@@ -42,13 +42,25 @@ test("exact edition preserves original ID; remake does not inherit wrong stream"
   expect(overlay.sources.get("classic")?.[0]?.url).toBe("/api/owned-vod?id=1.mp4");
   expect(overlay.sources.get("owned-b")?.[0]?.url).toBe("/api/owned-vod?id=2.mp4");
 });
-test("owned dub comes first; legacy takes over on failure; owned subtitle last",()=>{
+test("owner source is always primary; independent legacy takes over on failure",()=>{
   const old:StreamSource={url:"https://legacy.example/film.mp4",audio:"dub",quality:"1080p"};
   const main:StreamSource={url:"/api/owned-vod?id=1.mp4",audio:"dub",priority:-1000};
   const sub:StreamSource={url:"/api/owned-vod?id=2.mp4",audio:"leg",priority:-1000};
   const sources=shortlistVodSources([old,sub,main],6,true);
-  expect(sources.map(s=>s.url)).toEqual([main.url,old.url,sub.url]);
-  expect(nextVodSourceIndex(sources,0,new Set([main.url]),{allowOwnedSubtitles:true})).toBe(1);
-  expect(nextVodSourceIndex(sources,1,new Set([main.url,old.url]),{allowOwnedSubtitles:true})).toBe(2);
+  expect(sources.map(s=>s.url)).toEqual([main.url,sub.url,old.url]);
+  expect(nextVodSourceIndex(sources,0,new Set([main.url]),{allowOwnedSubtitles:true})).toBe(2);
+  expect(nextVodSourceIndex(sources,2,new Set([main.url,old.url]),{allowOwnedSubtitles:true})).toBe(1);
+  expect(shortlistVodSources([old,sub],6,true).map(s=>s.url)).toEqual([sub.url,old.url]);
   expect(shortlistVodSources([sub],6)).toEqual([]);
+});
+
+test("many primary encodes cannot crowd out independent backups",()=>{
+  const sources:StreamSource[]=Array.from({length:10},(_,i)=>({url:`/api/owned-vod?id=${i+1}.mp4`,audio:"dub",priority:-1000}));
+  const oldA:StreamSource={url:"https://a.example/movie.mp4",audio:"dub"};
+  const oldB:StreamSource={url:"https://b.example/movie.mp4",audio:"dub"};
+  const chosen=shortlistVodSources([...sources,oldA,oldB],6,true);
+  expect(chosen[0]?.url).toBe(sources[0]?.url);
+  expect(chosen.filter(s=>s.url.startsWith("https://")).length).toBe(2);
+  const next=nextVodSourceIndex(chosen,0,new Set(),{allowOwnedSubtitles:true});
+  expect(chosen[next]?.url).toBe(oldA.url);
 });

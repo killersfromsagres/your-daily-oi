@@ -35,10 +35,10 @@ function WatchMovieContent({id}:{id:string}) {
     let active = true;
     const abort = new AbortController();
     let requestsRemaining = 3;
-    let primaryDone = false, usefulDub = false;
+    let primaryDone = false, usefulSource = false;
     function markUseful(sources: StreamSource[]) {
-      if (shortlistVodSources(sources).length) usefulDub = true;
-      if (active && primaryDone && usefulDub) setLoading(false);
+      if (shortlistVodSources(sources,6,true).length) usefulSource = true;
+      if (active && primaryDone && usefulSource) setLoading(false);
     }
     const timer=window.setTimeout(()=>{abort.abort();if(active)setLoading(false);},14000);
     setMovie(peekMovieDetails(id));
@@ -94,7 +94,7 @@ function WatchMovieContent({id}:{id:string}) {
       }
     }).catch(()=>{}).finally(()=>{
       primaryDone=true;
-      if(active && usefulDub)setLoading(false);
+      if(active && usefulSource)setLoading(false);
       requestDone();
     });
 

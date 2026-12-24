@@ -76,8 +76,8 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
 
   const preferred = options.preferredAudio || "dub";
   const owned = isOwnedVodSource(source);
-  const subtitleFallback = preferred === "dub" && options.allowOwnedSubtitles && owned && source.audio === "leg";
-  if(!subtitleFallback && (preferred === "dub" ? !isDubbedVodSource(source) : source.audio!==preferred)) return -Infinity;
+  const ownedSubtitle = preferred === "dub" && options.allowOwnedSubtitles && owned && source.audio === "leg";
+  if(!ownedSubtitle && (preferred === "dub" ? !isDubbedVodSource(source) : source.audio!==preferred)) return -Infinity;
   // Prioritize Brazilian Portuguese dubbing over a high resolution subtitle-only version.
   let score = source.audio === preferred ? (source.audioDeclared === false ? 1600 : 7000) : 0;
   const tvObservation = options.tvPlayback ? options.tvObservations?.get(source.url) : undefined;
@@ -106,9 +106,12 @@ export function vodSourceScore(source: StreamSource, options: VodSourceSelection
     if (source.priority <= -200) score += 2400; // exact episode must beat speculative provider results
   }
   if (options.tvPlayback) score += tvVodScoreAdjustment(source, tvObservation);
-  if (owned && !subtitleFallback) score += 5500;
-  if (subtitleFallback) score -= 8000; // Dubbed legacy remains ahead of subtitle fallback.
-  if (options.failedUrls?.has(source.url)) score -= owned ? 13000 : 4500;
+  // The owner explicitly chose this provider as the primary source for ALL
+  // its films, including subtitle-only editions. Within the provider, prefer
+  // Portuguese audio and actual quality. A previous failure still lowers rank.
+  if (owned) score += 25000;
+  if (ownedSubtitle) score += 1000;
+  if (options.failedUrls?.has(source.url)) score -= owned ? 37000 : 4500;
   return score;
 }
 
@@ -135,13 +138,17 @@ export function nextVodSourceIndex(
   options: VodSourceSelection = {},
 ): number {
   const currentUrl = streams[current]?.url;
-  return bestVodSourceIndex(streams, {
-    ...options,
-    excludedUrls: new Set([
-      ...excludedUrls,
-      ...(currentUrl ? [currentUrl] : []),
-    ]),
-  });
+  const excluded = new Set([...excludedUrls,...(currentUrl ? [currentUrl] : [])]);
+  // When the chosen primary stream fails, try an independent legacy provider
+  // before other encodings from the same failed provider. Do not loop back to
+  // the owner source while an unused independent alternative remains.
+  const primaryFailed = streams.some(source=>isOwnedVodSource(source) && excluded.has(source.url));
+  if (primaryFailed) {
+    const independent = new Set([...excluded,...streams.filter(isOwnedVodSource).map(source=>source.url)]);
+    const backup = bestVodSourceIndex(streams,{...options,excludedUrls:independent});
+    if (backup >= 0) return backup;
+  }
+  return bestVodSourceIndex(streams,{...options,excludedUrls:excluded});
 }
 
 /** Restore a genuinely sharper working dub if a claimed upgrade delivers less. */
@@ -204,9 +211,17 @@ export function shortlistVodSources(sources: readonly StreamSource[], maxCount =
     const h = host(s);
     usedHosts.set(h,(usedHosts.get(h) || 0) + 1);
   };
-  // Every retained alternative must honor the dubbed-only playback policy.
-  const firstDub = unique.find(s=>s.audio==="dub");
-  if (firstDub) add(firstDub);
+  // Always reserve independent backup slots rather than allowing multiple
+  // encodes from the same primary provider to crowd out fallback providers.
+  const primary = unique.find(isOwnedVodSource);
+  if(primary) {
+    add(primary);
+    const backups = unique.filter(source=>!isOwnedVodSource(source));
+    for (const source of backups.slice(0,Math.min(2,limit-1))) add(source);
+  } else {
+    const firstDub=unique.find(s=>s.audio==="dub");
+    if(firstDub)add(firstDub);
+  }
   for (const source of unique) {
     if (chosen.length >= limit) break;
     if ((usedHosts.get(host(source)) || 0) >= 3) continue;

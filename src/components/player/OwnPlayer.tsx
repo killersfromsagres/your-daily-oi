@@ -143,7 +143,10 @@ const markVodProxyUrl = (url: string, format?: string): string => {
 
 /** Backward compatible selector for existing UI and tests. */
 export function pickBestSourceIndex(streams: StreamSource[], preferredAudio: "dub" | "leg" = "dub", allowOwnedSubtitles = false): number {
-  const index = bestVodSourceIndex(streams, {preferredAudio, allowOwnedSubtitles, failedUrls: getFailedUrls(), ...tvVodRanking(tvVodRuntime())});
+  const failedUrls=getFailedUrls();
+  // Give the chosen primary a fresh attempt on each new film session.
+  if(allowOwnedSubtitles) for(const source of streams) if(isOwnedVodSource(source)) failedUrls.delete(source.url);
+  const index = bestVodSourceIndex(streams, {preferredAudio, allowOwnedSubtitles, failedUrls, ...tvVodRanking(tvVodRuntime())});
   return Math.max(0, index);
 }
 
@@ -180,7 +183,9 @@ export function OwnPlayer({
   const orderedStreams = useMemo(() => {
     const playable = playableVodSources(streams);
     const candidates = sortStreamsByHealth([...dubbedVodSources(playable),
-      ...playable.filter(s=>contentType==="movie" && s.audio==="leg" && isOwnedVodSource(s))]);
+      ...playable.filter(s=>contentType==="movie" && s.audio==="leg" && isOwnedVodSource(s))])
+      .sort((a,b)=>Number(isOwnedVodSource(b))-Number(isOwnedVodSource(a)) ||
+        (isOwnedVodSource(a)&&isOwnedVodSource(b) ? Number(b.audio==="dub")-Number(a.audio==="dub") : 0));
     // The watch routes are keyed per title/episode. Keep existing indices even
     // when late provider results displace an entry from the six-source shortlist.
     const retained = stableSourcesRef.current;
@@ -264,12 +269,33 @@ export function OwnPlayer({
   // still loading, but a film that already plays is never restarted merely
   // because an unrelated provider finished its request.
   useEffect(() => {
-    if (hasEverPlayedRef.current || manualSelectionRef.current || orderedStreams.length === 0) return;
+    if (orderedStreams.length === 0) return;
+    // A primary can fail before asynchronous legacy discovery completes.
+    // Resume from the current progress automatically as soon as an unused
+    // backup appears, even if the error screen was already displayed.
+    if(exhaustedSources && !manualSelectionRef.current) {
+      const next=nextVodSourceIndex(orderedStreams,sourceIndex,rejectedDuringPlaybackRef.current,{
+        preferredAudio,allowOwnedSubtitles:contentType==="movie",failedUrls:getFailedUrls(),...tvVodRanking(tvPlayback),
+      });
+      if(next>=0){
+        setExhaustedSources(false);setSourceIndex(next);setAttemptStage(0);
+        setResolvedDirectUrl(null);setResolvedIsHls(null);setDetectedQuality(null);
+        setAutoSwitchMsg("Conectando ao servidor alternativo…");
+      }
+      return;
+    }
+    if (hasEverPlayedRef.current || manualSelectionRef.current) return;
     // A TV decoder that already has actual image data is about to start. Do not
     // replace it just because a late provider advertises a larger number.
     if (tvPlayback && tvVideoReady(videoRef.current)) return;
+    const active=orderedStreams[sourceIndex];
+    if(active && isOwnedVodSource(active) && !rejectedDuringPlaybackRef.current.has(active.url)) return;
+    const failedUrls=getFailedUrls();
+    // Newly discovered primary should get its own attempt, even if a cached
+    // previous session failed. In-session failures remain excluded below.
+    if(contentType==="movie") for(const source of orderedStreams) if(isOwnedVodSource(source)) failedUrls.delete(source.url);
     const best = bestVodSourceIndex(orderedStreams, {
-      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), failedUrls: getFailedUrls(),
+      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), failedUrls,
       observedHeights: measuredHeightsRef.current,
       excludedUrls: rejectedDuringPlaybackRef.current,
     });
@@ -281,7 +307,7 @@ export function OwnPlayer({
       setResolvedIsHls(null);
       return best;
     });
-  }, [orderedStreams, preferredAudio, tvPlayback]);
+  }, [orderedStreams, preferredAudio, tvPlayback, contentType, exhaustedSources]);
 
 
   // Subtitle fallback can start before the verified Portuguese-dubbed source
@@ -290,7 +316,7 @@ export function OwnPlayer({
   useEffect(() => {
     if (preferredAudio !== "dub" || manualSelectionRef.current) return;
     const active = orderedStreams[sourceIndex];
-    if (!active || active.audio === "dub") return;
+    if (!active || active.audio === "dub" || isOwnedVodSource(active)) return;
     const best = bestVodSourceIndex(orderedStreams, {
       preferredAudio:"dub",
       ...tvVodRanking(tvPlayback),
@@ -445,6 +471,9 @@ export function OwnPlayer({
     if (!rawStream) return false;
     const routed = getStreamUrlForStage(rawStream.url, attemptStage, rawStream.format);
     if (!routed.startsWith("/api/saimo-vod") && !isOwnedVodSource(rawStream)) return false;
+    if(isOwnedVodSource(rawStream) && !attemptHadVideoRef.current && orderedStreams.some(s=>
+      !isOwnedVodSource(s) && !rejectedDuringPlaybackRef.current.has(s.url) &&
+      !getFailedUrls().has(s.url))) return false;
     // On TV a completely unstarted source should not repeat the identical
     // transport before a genuinely different dubbed alternative gets a chance.
     if (tvPlayback && !attemptHadVideoRef.current && orderedStreams.some(s=>
@@ -985,7 +1014,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
 
     // A working film/episode must never be interrupted by speculative
     // resolution upgrades. Source selection still happens before first play.
-    if(manualSelectionRef.current || hasEverPlayedRef.current)return;
+    if(manualSelectionRef.current || hasEverPlayedRef.current || isOwnedVodSource(source))return;
     const betterMeasured=betterMeasuredVodSourceIndex(orderedStreams,sourceIndex,measuredHeightsRef.current,getFailedUrls());
     if(betterMeasured>=0){
       qualitySwitchesRef.current+=1;
@@ -1035,7 +1064,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
   // low-resolution stream was already accepted from the initial catalogue.
   useEffect(() => {
     const active = orderedStreams[sourceIndex];
-    if (!active || hasEverPlayedRef.current || manualSelectionRef.current || qualitySwitchesRef.current >= 3 ||
+    if (!active || isOwnedVodSource(active) || hasEverPlayedRef.current || manualSelectionRef.current || qualitySwitchesRef.current >= 3 ||
       tvPlayback) return;
     const actualHeight = measuredHeightsRef.current.get(active.url);
     if (!actualHeight || actualHeight >= 2160) return;
