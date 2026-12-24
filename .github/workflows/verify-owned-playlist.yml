@@ -24,6 +24,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Verify index and source selection without real credentials
-        run: bun test tests/owned-vod.test.ts tests/owned-extra.test.ts
+        run: bun test tests/owned-vod.test.ts tests/owned-extra.test.ts tests/owned-health.test.ts
       - name: Build website and server
         run: bun run build
