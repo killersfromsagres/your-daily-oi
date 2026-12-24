@@ -58,7 +58,8 @@ export function advertisedVodResolution(source: {url:string; quality?:string | u
 }
 
 export const isOwnedVodSource = (source: Pick<StreamSource,"url">): boolean =>
-  /^\/api\/owned-vod\?id=\d{1,12}\.(?:mp4|mkv|avi)$/.test(source.url);
+  /^\/api\/owned-vod\?id=\d{1,12}\.(?:mp4|mkv|avi)$/.test(source.url) ||
+  /^\/api\/owned-episode\?key=owned-series-[a-f0-9]{20}&id=\d{1,12}\.(?:mp4|mkv|avi)$/.test(source.url);
 
 export interface VodSourceSelection {
   allowOwnedSubtitles?: boolean;

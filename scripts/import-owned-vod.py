@@ -24,7 +24,7 @@ def main():
         if not re.fullmatch(r'\d{1,12}\.(mp4|mkv|avi)',file_id): raise ValueError('Invalid movie filename')
         attrs=dict(re.findall(r'([\w-]+)="([^"]*)"',meta))
         group=attrs.get('group-title','')
-        if not (group.startswith('Filmes | ') or group in {'Documentarios','Stand Up Comedy','nacional'}):
+        if not (group.startswith('Filmes | ') or group in {'Documentarios','Stand Up Comedy','nacional','Esportes','Reels Shorts','Shows'}):
             excluded+=1; continue
         title=clean(attrs.get('tvg-name') or meta.rsplit('",',1)[-1])
         if not title or re.search(r'https?://',title,re.I): raise ValueError('Unsafe title')

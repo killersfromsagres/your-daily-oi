@@ -183,7 +183,7 @@ export function OwnPlayer({
   const orderedStreams = useMemo(() => {
     const playable = playableVodSources(streams);
     const candidates = sortStreamsByHealth([...dubbedVodSources(playable),
-      ...playable.filter(s=>contentType==="movie" && s.audio==="leg" && isOwnedVodSource(s))])
+      ...playable.filter(s=>s.audio==="leg" && isOwnedVodSource(s))])
       .sort((a,b)=>Number(isOwnedVodSource(b))-Number(isOwnedVodSource(a)) ||
         (isOwnedVodSource(a)&&isOwnedVodSource(b) ? Number(b.audio==="dub")-Number(a.audio==="dub") : 0));
     // The watch routes are keyed per title/episode. Keep existing indices even
@@ -198,7 +198,7 @@ export function OwnPlayer({
 
   // A new title starts with Portuguese dubbing even if subtitles were chosen
   // manually on a previous film. Explicit manual changes still work here.
-  const [sourceIndex, setSourceIndex] = useState(() => pickBestSourceIndex(orderedStreams, preferredAudio, contentType==="movie"));
+  const [sourceIndex, setSourceIndex] = useState(() => pickBestSourceIndex(orderedStreams, preferredAudio, true));
   const [attemptStage, setAttemptStage] = useState<0 | 1>(0);
   const [controlsVisible, setControlsVisible] = useState(true);
   const {isFullscreen,theaterFullscreen,rotateLandscapeFallback,toggle:toggleFullscreen}=usePlayerFullscreen(containerRef,videoRef);
@@ -231,7 +231,7 @@ export function OwnPlayer({
     const current = orderedStreams[sourceIndex];
     if (current) rejectedDuringPlaybackRef.current.add(current.url);
     let next = nextVodSourceIndex(orderedStreams, sourceIndex, rejectedDuringPlaybackRef.current, {
-      preferredAudio, allowOwnedSubtitles:contentType==="movie",
+      preferredAudio, allowOwnedSubtitles:true,
       ...tvVodRanking(tvPlayback),
       failedUrls: getFailedUrls(),
       observedHeights: measuredHeightsRef.current,
@@ -243,7 +243,7 @@ export function OwnPlayer({
       !measuredHeightsRef.current.has(source.url)||failed.has(source.url)||source.url===current?.url||
       (tvPlayback && !successfulTvSourcesRef.current.has(source.url))
     ).map(source=>source.url));
-    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,allowOwnedSubtitles:contentType==="movie",...tvVodRanking(tvPlayback),
+    const working=bestVodSourceIndex(orderedStreams,{preferredAudio,allowOwnedSubtitles:true,...tvVodRanking(tvPlayback),
       observedHeights:measuredHeightsRef.current,excludedUrls:excludeUnverified});
     if(working>=0){
       next=working;
@@ -275,7 +275,7 @@ export function OwnPlayer({
     // backup appears, even if the error screen was already displayed.
     if(exhaustedSources && !manualSelectionRef.current) {
       const next=nextVodSourceIndex(orderedStreams,sourceIndex,rejectedDuringPlaybackRef.current,{
-        preferredAudio,allowOwnedSubtitles:contentType==="movie",failedUrls:getFailedUrls(),...tvVodRanking(tvPlayback),
+        preferredAudio,allowOwnedSubtitles:true,failedUrls:getFailedUrls(),...tvVodRanking(tvPlayback),
       });
       if(next>=0){
         setExhaustedSources(false);setSourceIndex(next);setAttemptStage(0);
@@ -293,9 +293,9 @@ export function OwnPlayer({
     const failedUrls=getFailedUrls();
     // Newly discovered primary should get its own attempt, even if a cached
     // previous session failed. In-session failures remain excluded below.
-    if(contentType==="movie") for(const source of orderedStreams) if(isOwnedVodSource(source)) failedUrls.delete(source.url);
+    for(const source of orderedStreams) if(isOwnedVodSource(source)) failedUrls.delete(source.url);
     const best = bestVodSourceIndex(orderedStreams, {
-      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), failedUrls,
+      preferredAudio, allowOwnedSubtitles:true, ...tvVodRanking(tvPlayback), failedUrls,
       observedHeights: measuredHeightsRef.current,
       excludedUrls: rejectedDuringPlaybackRef.current,
     });
@@ -568,7 +568,7 @@ export function OwnPlayer({
 
   // TDZ SAFE: Declarado antes de qualquer useEffect/handler que o cite
   const engine = usePlayerEngine(videoRef, currentStream, handleEnded, {
-    dubbedOnly:!(contentType==="movie" && rawStream?.audio==="leg" && isOwnedVodSource(rawStream)),
+    dubbedOnly:!(rawStream?.audio==="leg" && isOwnedVodSource(rawStream)),
     tvPlayback,
     expectedRuntimeMin,
     contentType,
@@ -1030,7 +1030,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
 
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
+      preferredAudio, allowOwnedSubtitles:true, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     if (next < 0) return;
@@ -1070,7 +1070,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     if (!actualHeight || actualHeight >= 2160) return;
     const next = nextVodSourceIndex(orderedStreams, sourceIndex,
       new Set([...rejectedDuringPlaybackRef.current,...getFailedUrls()]), {
-      preferredAudio, allowOwnedSubtitles:contentType==="movie", ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
+      preferredAudio, allowOwnedSubtitles:true, ...tvVodRanking(tvPlayback), observedHeights: measuredHeightsRef.current,
       failedUrls: getFailedUrls(),
     });
     const candidate = next < 0 ? null : orderedStreams[next];
@@ -1404,7 +1404,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
                 setRecoveryNonce(value=>value+1);
                 qualitySwitchesRef.current = 0;
                 setExhaustedSources(false);
-                setSourceIndex(pickBestSourceIndex(orderedStreams, "dub", contentType==="movie"));
+                setSourceIndex(pickBestSourceIndex(orderedStreams, "dub", true));
                 setAttemptStage(0);
                 setResolvedDirectUrl(null);
                 setResolvedIsHls(null);

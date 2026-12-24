@@ -3,7 +3,7 @@ import "@/lib/browser-media";
 
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import type { CanalTV, FonteTV } from "@/lib/canais";
-import { buildLiveProxyPath, classifyLiveSource, liveSourceFingerprint, looksOffline, nextLiveMode, orderLiveSources, type LiveAccessMode, type LiveStreamFormat } from "@/lib/live-source";
+import { buildLiveProxyPath, classifyLiveSource, liveSourceFingerprint, looksOffline, nextLiveMode, orderLiveSources, preferOwnedLiveSources, isOwnedLiveSource, type LiveAccessMode, type LiveStreamFormat } from "@/lib/live-source";
 import { nativeLivePictureReady,usableLiveFrameCounter,classifyPicture,createPictureWatchdog,createFrameEvidence,pictureFingerprint,nextPictureSource,rememberPictureSource,forgetPictureSource,prioritizePictureSource,type PictureSample,type PictureFault } from "@/lib/live-picture-health";
 import { terminalHlsLoadFailure, accessDeniedLiveSource, probeFailedLiveProxy } from "@/lib/live-http-errors";
 import { browserLiveTransport, isBraveBrowser, needsPlaybackGesture, type LiveProxyBackend } from "@/lib/live-browser-compat";
@@ -141,7 +141,7 @@ const initialModeFor = (
   firstParty = false,
   backend: LiveProxyBackend = "catalog",
 ): LiveAccessMode =>
-  browserLiveTransport(f, firstParty, backend, Boolean(f && hostSemCors(f.url)));
+  f && isOwnedLiveSource(f) ? "proxy" : browserLiveTransport(f, firstParty, backend, Boolean(f && hostSemCors(f.url)));
 
 // Corrige caminhos em proxies de terceiros que aninham o stream no parâmetro url=
 function fixNestedPath(parentUrl: string, childUrl: string): string {
@@ -222,7 +222,7 @@ export function LivePlayer({
     // Tenta primeiro os espelhos que responderam com mídia no diagnóstico.
     // Os CDNs problemáticos permanecem disponíveis como último recurso.
     const pool = canal.fontes.filter((f) => !looksOffline(f));
-    return prioritizePictureSource(canal.id,sortStreamsByHealth(orderLiveSources(pool)),f=>liveSourceFingerprint(f.url));
+    return preferOwnedLiveSources(prioritizePictureSource(canal.id,sortStreamsByHealth(orderLiveSources(pool)),f=>liveSourceFingerprint(f.url)));
   }, [canal.id,canal.fontes]);
 
   const [sourceIndex, setSourceIndex] = useState(0);
@@ -428,6 +428,7 @@ export function LivePlayer({
   // ainda não possui a rota nova /api/tv/stream.
   const streamUrl = useMemo(() => {
     if (!rawFonte?.url) return "";
+    if(isOwnedLiveSource(rawFonte))return rawFonte.url;
     if (attemptMode === "direct") return rawFonte.url;
     const index = canal.fontes.findIndex((candidate) => candidate.url === rawFonte.url);
     const proxyPath = buildLiveProxyPath(canal.id, index, rawFonte,
@@ -576,7 +577,7 @@ export function LivePlayer({
     // the primary may use /api/live-proxy while the healthy secondary uses
     // /api/tv/stream with a catalog fingerprint.
     const signedBackupPath = buildLiveProxyPath(canal.id, index, rawFonte, index >= 0);
-    if (!accessDeniedSourcesRef.current.has(rawFonte.url) && shouldTryTvEdgeBackup({
+    if (!isOwnedLiveSource(rawFonte) && !accessDeniedSourcesRef.current.has(rawFonte.url) && shouldTryTvEdgeBackup({
       hostname: window.location.hostname,
       mode: attemptMode,
       backend: proxyBackend,
@@ -1606,3 +1607,4 @@ export function LivePlayer({
     </div>
   );
 }
+

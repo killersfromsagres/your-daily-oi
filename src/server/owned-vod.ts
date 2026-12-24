@@ -108,6 +108,9 @@ export async function applyOwnedCatalog(base: Map<string, CatalogItem>, env: unk
     return overlay.items;
   } catch { return base; } // Existing providers remain available.
 }
+export function inheritOwnedMovieSources(from: Map<string,CatalogItem>, to: Map<string,CatalogItem>) {
+  const overlay=overlays.get(from);if(overlay && from!==to)overlays.set(to,overlay);
+}
 export function ownedSources(items: Map<string, CatalogItem>, item?: CatalogItem): StreamSource[] {
   return item?.type === "f" ? overlays.get(items)?.sources.get(item.id) || [] : [];
 }
@@ -121,10 +124,18 @@ export async function handleOwnedVod(request: Request, env: unknown): Promise<Re
   if (!base) return fail(503);
   const id = new URL(request.url).searchParams.get("id") || "";
   if (!/^\d{1,12}\.(mp4|mkv|avi)$/.test(id)) return fail(404);
-  const range = boundedVodRange(request.headers.get("range"));
-  if (!range) return fail(416);
   try {
     if (!(await getIndex()).files.has(id)) return fail(404);
+    return await relayOwnedVod(request,base,id);
+  }catch{return fail(502);}
+}
+export async function relayOwnedVod(request:Request,base:URL,id:string):Promise<Response>{
+  const fail=(status:number)=>new Response(null,{status,headers:{"cache-control":"no-store"}});
+  if(request.method!=="GET" && request.method!=="HEAD")return fail(405);
+  if(!/^\d{1,12}\.(mp4|mkv|avi)$/.test(id))return fail(404);
+  const range=boundedVodRange(request.headers.get("range"));
+  if(!range)return fail(416);
+  try {
     let target = new URL(id,base);
     for(let redirects=0;redirects<=2;redirects++){
       const controller = new AbortController();

@@ -7,7 +7,7 @@ import { loadCatalog as loadBaseCatalog, getGenres, searchItems, getStreamsForIt
 import { getTmdbData, getTmdbSeasonEpisodes, getTvRankedTitles, getTvLiteCard, type TmdbEpisodeItem } from "./lib/tmdb";
 import { getAniListMetadata } from "./lib/anilist";
 import { getSushiCatalog, searchSushiAnimes, getSushiAnime, resolveSushiEpisodeStream } from "./lib/sushianimes";
-import { loadCanais, loadRadios } from "./lib/canais";
+import { loadCanais as loadBaseCanais, loadRadios } from "./lib/canais";
 import { getCanalEPG, getGradeAgora } from "./lib/epg";
 import { getJogosHoje, getJogosPlacares } from "./lib/jogos";
 import { getRegionalPitchEstimate } from "./lib/pitch-weather";
@@ -36,13 +36,18 @@ import { rankSearchSuggestions } from "./lib/search-suggestions";
 import { playableVodSources, shortlistVodSources } from "./lib/vod-source-quality";
 import { checkTvProtection, handleTvAccess, isTvProtectedApi } from "./server/tv-access";
 
-import { applyOwnedCatalog, ownedSources, ownedVodBase, handleOwnedVod } from "./server/owned-vod";
+import { applyOwnedCatalog, ownedSources, ownedVodBase, handleOwnedVod, inheritOwnedMovieSources } from "./server/owned-vod";
 
+import {applyOwnedSeriesCatalog,ownedSeasons,ownedEpisodeSources,mergeOwnedSeasons,handleOwnedEpisode,applyOwnedLiveCatalog,handleOwnedLive} from "./server/owned-extra";
+async function loadCanais(force=false,env?:unknown){return applyOwnedLiveCatalog(await loadBaseCanais(force),env);}
 let baseCatalogPending: ReturnType<typeof loadBaseCatalog> | undefined;
 async function loadCatalog(env?: unknown) {
   if (!baseCatalogPending) baseCatalogPending=loadBaseCatalog().finally(()=>{baseCatalogPending=undefined;});
   const base = await baseCatalogPending;
-  return { ...base, items: await applyOwnedCatalog(base.items,env) };
+  const movies=await applyOwnedCatalog(base.items,env);
+  const items=await applyOwnedSeriesCatalog(movies,env);
+  inheritOwnedMovieSources(movies,items);
+  return { ...base, items };
 }
 
 type ServerEntry = {
@@ -418,18 +423,16 @@ async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
 
   // Anime pode aparecer como "series" no acervo Saimo. Usar somente
   // episódios com fontes reais; os números divulgados pelo TMDB não são links.
-  if ((finalItem.type === "s" || finalItem.type === "a") && (!finalItem.seasons || finalItem.seasons.length === 0)) {
-    try {
-      const seasons = await getSeasonsForSeries(finalItem.title, finalItem.type === "a" ? "a" : "s");
-      const saimoSeries = finalItem.type === "a" && seasons.length === 0
-        ? await getSeasonsForSeries(finalItem.title, "s")
-        : [];
-      if (seasons.length || saimoSeries.length) {
-        finalItem = { ...finalItem, seasons: seasons.length ? seasons : saimoSeries };
-      }
-    } catch {
-      // Sem fontes verificáveis não são inventadas temporadas.
+  if(finalItem.type==="s" || finalItem.type==="a"){
+    const primary=await ownedSeasons(items,finalItem);
+    let legacy=finalItem.seasons||[];
+    if(!finalItem.id.startsWith("owned-series-") && !legacy.length){
+      try{
+        legacy=await getSeasonsForSeries(finalItem.title,finalItem.type==="a"?"a":"s");
+        if(finalItem.type==="a"&&!legacy.length)legacy=await getSeasonsForSeries(finalItem.title,"s");
+      }catch{}
     }
+    finalItem={...finalItem,seasons:mergeOwnedSeasons(primary,legacy)};
   }
 
   if (item.tmdbId) {
@@ -619,24 +622,24 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
       ? "a"
       : "s";
 
-  if (url.searchParams.get("primary") === "1") {
-    if (typeKey !== "f" || !ownedVodBase(env)) return jsonResponse({sources:[]});
-    const {items} = await loadCatalog(env);
-    const item = findCatalogItem(items,id,"f");
-    return jsonResponse({item,sources:shortlistVodSources(ownedSources(items,item), 3, true)});
-  }
-
   const temp = parseInt(url.searchParams.get("temp") || url.searchParams.get("s") || "1", 10);
   const ep = parseInt(url.searchParams.get("ep") || url.searchParams.get("e") || "1", 10);
+  if (url.searchParams.get("primary") === "1") {
+    if (!ownedVodBase(env)) return jsonResponse({sources:[]});
+    const {items} = await loadCatalog(env);
+    const item = findCatalogItem(items,id,typeKey);
+    const primary=typeKey==="f"?ownedSources(items,item):await ownedEpisodeSources(items,item,temp,ep);
+    return jsonResponse({item,sources:shortlistVodSources(primary, 3, true)});
+  }
 
   const { items } = await loadCatalog(env);
   const numId = Number(id);
   const isNumeric = Number.isSafeInteger(numId) && numId > 0;
   const item = findCatalogItem(items,id,typeKey);
 
-  const primary = ownedSources(items,item);
+  const primary = typeKey==="f"?ownedSources(items,item):await ownedEpisodeSources(items,item,temp,ep);
   if (item?.id.startsWith("owned-")) return jsonResponse({
-    id:item.id,title:item.title,tipo:"movie",sources:shortlistVodSources(primary,6,true),
+    id:item.id,title:item.title,tipo:typeKey==="f"?"movie":"series",sources:shortlistVodSources(primary,6,true),
   });
 
   const tipo =
@@ -699,7 +702,7 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
   // Resolução em paralelo de redirecionadores legados (dbonline, corruptx, etc.) para URLs finais https
   // Limit parallel redirect resolution to the highest-ranked independent
   // candidates, rather than probing dozens of duplicate/broken mirrors.
-  const candidates = shortlistVodSources(orderedSources, 16, typeKey === "f");
+  const candidates = shortlistVodSources(orderedSources, 16, true);
   const finalSources = await Promise.all(
     candidates.map(async (s) => {
       if (!s?.url) return s;
@@ -724,7 +727,7 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
     if (!s?.url || seen.has(s.url)) return false;
     seen.add(s.url);
     return true;
-  }), 6, typeKey === "f");
+  }), 6, true);
 
   return jsonResponse(
     {
@@ -1354,7 +1357,7 @@ function rewriteMpdXml(mpdText: string, baseUrl: string, referer?: string, ua?: 
  * O cliente não envia hosts, Referer ou User-Agent arbitrários.
  * A entrega de mídia reutiliza o motor HLS/DASH/MPEGTS /api/live-proxy.
  */
-async function handleTvStreamApi(request: Request, url: URL): Promise<Response> {
+async function handleTvStreamApi(request: Request, url: URL,env?:unknown): Promise<Response> {
   const id = url.searchParams.get("canal") || "";
   const source = url.searchParams.get("fonte") || "";
   if (!/^[a-z0-9-]{1,120}$/.test(id) || !/^(0|[1-9]\d{0,3})$/.test(source)) {
@@ -1367,7 +1370,7 @@ async function handleTvStreamApi(request: Request, url: URL): Promise<Response> 
   if (signature !== null && !/^[a-f0-9]{8}$/.test(signature)) {
     return jsonResponse({ error: "Identificador da fonte inválido" }, 400);
   }
-  const data = await loadCanais();
+  const data = await loadCanais(false,env);
   const canal = data.canais.find((item) => item.id === id);
   let fonte = canal?.fontes[Number(source)];
   // A browser may have loaded a newer remote M3U than the backend cache.
@@ -1380,6 +1383,10 @@ async function handleTvStreamApi(request: Request, url: URL): Promise<Response> 
   }
   if (!fonte) {
     return jsonResponse({ error: "Fonte não encontrada ou temporariamente indisponível" }, 404);
+  }
+  if(/^\/api\/owned-live\?id=\d{1,12}\.ts$/.test(fonte.url)){
+    if(request.method==="OPTIONS")return new Response(null,{status:204});
+    return handleOwnedLive(new Request(new URL(fonte.url,url.origin),{method:request.method,headers:request.headers,signal:request.signal}),env);
   }
   const internal = new URL("/api/live-proxy", url.origin);
   internal.searchParams.set("url", fonte.url);
@@ -2176,6 +2183,8 @@ export default {
         if(request.method !== "GET")return jsonResponse({error:"Método inválido"},405);
         return await mediaQualityApi(url);
       }
+      if(url.pathname==="/api/owned-episode")return handleOwnedEpisode(request,env);
+      if(url.pathname==="/api/owned-live")return handleOwnedLive(request,env);
       if (url.pathname === "/api/owned-vod") {
         return await handleOwnedVod(request,env);
       }
@@ -2206,13 +2215,13 @@ export default {
           : jsonResponse({ error: "Método inválido" }, 405);
       }
       if (url.pathname === "/api/tv/stream") {
-        return await handleTvStreamApi(request, url);
+        return await handleTvStreamApi(request, url,env);
       }
       if (url.pathname === "/api/live-proxy") {
         return await handleLiveProxyApi(request, url);
       }
       if (url.pathname === "/api/integrations/status") {
-        const [vod, tv] = await Promise.allSettled([loadCatalog(env), loadCanais()]);
+        const [vod, tv] = await Promise.allSettled([loadCatalog(env), loadCanais(false,env)]);
         const catalogState = getCatalogSourceStatus();
         const catalogCount = vod.status === "fulfilled"
           ? Array.from(vod.value.items.values()).filter((item) => !item.alias).length
@@ -2236,7 +2245,7 @@ export default {
       }
       if (url.pathname === "/api/canais") {
         const forced = url.searchParams.get("refresh") === "1";
-        const data = await loadCanais(forced);
+        const data = await loadCanais(forced,env);
         const withSources = data.canais.filter((ch) => ch.fontes.length > 0).length;
         const summary = {
           total: data.canais.length,
