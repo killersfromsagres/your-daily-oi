@@ -10,7 +10,7 @@ const samples = [
 ] as const;
 const CACHE_MS=120_000;
 type AccountResult=ProbeResult&{server?:{host:"same"|"different"|"unknown";protocol:"http"|"https"|"unknown";port?:number;httpsPort?:number;ts:boolean;m3u8:boolean}};
-type HealthChecks={account:AccountResult;probes:Record<string,ProbeResult>;fresh?:{manifest:ProbeResult;media?:ProbeResult};liveAlternative?:ProbeResult};
+type HealthChecks={account:AccountResult;probes:Record<string,ProbeResult>;fresh?:{manifest:ProbeResult;media?:ProbeResult};liveAlternative?:ProbeResult;httpsTrial?:Record<string,ProbeResult>;hlsTrial?:ProbeResult};
 type SampleKind="movie"|"episode"|"live";
 let cached:{account:string;expires:number;result:Promise<HealthChecks>}|undefined;
 
@@ -160,6 +160,30 @@ async function probeFreshPlaylist(base:URL):Promise<{manifest:ProbeResult;media?
   finally{clearTimeout(timer);}
   return {manifest,...(candidate?{media:await probeMedia(candidate.url,candidate.kind)}:{})};
 }
+/** Probe HLS only when the authenticated provider explicitly advertises it.
+ * Inspect the manifest prefix, not media segments, and never send it to clients. */
+async function probeHls(base:URL):Promise<ProbeResult>{
+  const started=Date.now();
+  const result=(state:string,status?:number,detail?:string):ProbeResult=>({state,...(status!==undefined?{status}:{}),...(detail?{detail}:{}),elapsedMs:Date.now()-started});
+  const root=new URL(base);root.pathname=root.pathname.replace(/^\/movie\//,"/live/");
+  let target=new URL(samples[2].file.replace(/\.ts$/,".m3u8"),root);
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
+  try{
+    for(let i=0;i<=2;i++){
+      const response=await fetch(target,{method:"GET",redirect:"manual",signal:abort.signal,headers:{"Accept-Encoding":"identity"}});
+      if(response.status>=300&&response.status<400){
+        const loc=response.headers.get("location");void response.body?.cancel().catch(()=>{});
+        const next=loc?ownedRedirectTarget(loc,target):null;
+        if(!next)return result("redirect_not_authorized",response.status);target=next;continue;
+      }
+      if(!response.ok)return result("upstream_http_error",response.status,await boundedText(response,1024).then(errorCategory).catch(()=>"unspecified"));
+      const prefix=await boundedText(response,4096);
+      return result(/^\s*#EXTM3U(?:\r?\n|$)/.test(prefix)?"hls_manifest_ok":"hls_manifest_unrecognized",response.status);
+    }
+    return result("redirect_limit");
+  }catch{return result(abort.signal.aborted?"upstream_timeout":"network_error");}
+  finally{clearTimeout(timer);}
+}
 export async function ownedPlaylistHealth(env:unknown){
   const status=ownedPlaylistStatus(env),base=ownedVodBase(env);
   if(!base)return {...status,probes:{}};
@@ -178,7 +202,21 @@ export async function ownedPlaylistHealth(env:unknown){
         // Standard XUI live path, only after an authenticated account and 404
         // from the original route; never retry an explicit refusal.
         const liveAlternative=await probe(base,{...samples[2],prefix:"/live/"});
-        return {account:accountStatus,probes:checks,fresh,liveAlternative};
+        // The same authenticated account advertises its own TLS/HLS
+        // capabilities; do not guess other hosts, ports or credentials.
+        const server=accountStatus.server;
+        const httpsTrial:Record<string,ProbeResult>={};
+        if(server?.host==="same"&&server.httpsPort===443&&base.protocol==="http:"){
+          const tls=new URL(base);tls.protocol="https:";tls.port="";
+          httpsTrial.movie=await probe(tls,samples[0]);
+          // A positive result merits testing the remaining categories.
+          if(httpsTrial.movie.state==="media_headers_ok"){
+            httpsTrial.episode=await probe(tls,samples[1]);
+            httpsTrial.live=await probe(tls,samples[2]);
+          }
+        }
+        const hlsTrial=server?.m3u8?await probeHls(base):undefined;
+        return {account:accountStatus,probes:checks,fresh,liveAlternative,httpsTrial,...(hlsTrial?{hlsTrial}:{})};
       }
       return {account:accountStatus,probes:checks};
     })();
