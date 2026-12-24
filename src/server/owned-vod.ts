@@ -9,20 +9,50 @@ type Overlay = { items: Map<string, CatalogItem>; sources: Map<string, StreamSou
 let indexPromise: Promise<Index> | undefined;
 const overlays = new WeakMap<Map<string, CatalogItem>, Overlay>();
 
-/** The account path is supplied only to the running server via a secret binding.
- * Never read VITE_* variables or fall back to an unencrypted provider URL. */
+/** The original playlist link is a server-only secret. HTTP is intentionally
+ * supported for this one provider: the client always uses a same-origin
+ * HTTPS relay. The upstream HTTP hop itself is not encrypted.
+ * Accept a single original movie, episode or channel URL as well as the
+ * historical movie base, so operators never need to edit the account path. */
 export function ownedVodBase(env: unknown): URL | null {
   const binding = env && typeof env === "object" ? (env as Record<string, unknown>).ZANG_OWNED_VOD_URL : undefined;
   const raw = typeof binding === "string" ? binding : typeof process !== "undefined" ? process.env.ZANG_OWNED_VOD_URL : undefined;
-  if (typeof raw !== "string") return null;
+  if (typeof raw !== "string" || raw.length > 2048) return null;
   try {
     const url = new URL(raw.trim());
-    if (url.protocol !== "https:" || url.hostname !== "teleflixhd.club" || url.username || url.password ||
-        url.search || url.hash || (url.port && url.port !== "443") ||
-        !/^\/movie\/[^/]+\/[^/]+\/?$/.test(url.pathname)) return null;
-    url.pathname = url.pathname.replace(/\/$/, "") + "/";
+    if (!["http:", "https:"].includes(url.protocol) || url.hostname !== "teleflixhd.club" ||
+        url.username || url.password || url.search || url.hash || url.port) return null;
+    const vod = /^\/(?:movie|series)\/([^/]+)\/([^/]+)(?:\/\d{1,12}\.(?:mp4|mkv|avi))?\/?$/.exec(url.pathname);
+    const live = /^\/([^/]+)\/([^/]+)\/\d{1,12}\.ts$/.exec(url.pathname);
+    const account = vod || live;
+    if (!account || account.slice(1).some(part => {
+      const decoded = decodeURIComponent(part);
+      return !decoded || decoded.length > 200 || decoded === "." || decoded === ".." ||
+        /[\u0000-\u0020\u007f/\\?#]/.test(decoded);
+    })) return null;
+    url.pathname = "/movie/" + account[1] + "/" + account[2] + "/";
     return url;
   } catch { return null; }
+}
+
+/** The upstream origin is fixed; redirects may stay on it or upgrade to HTTPS
+ * on the same host. Never downgrade HTTPS, contact arbitrary servers, or
+ * disclose a redirect URL to the client. */
+export function ownedRedirectTarget(location: string, current: URL): URL | null {
+  try {
+    const next = new URL(location, current);
+    if (next.hostname !== "teleflixhd.club" || next.port || next.username || next.password || next.hash ||
+        !["http:", "https:"].includes(next.protocol) ||
+        (current.protocol === "https:" && next.protocol !== "https:")) return null;
+    return next;
+  } catch { return null; }
+}
+
+/** Exposes only the activation state, not provider hostname, account or URL.
+ * Configuration is not proof that playback works. */
+export function ownedPlaylistStatus(env: unknown) {
+  const base = ownedVodBase(env);
+  return { configured: Boolean(base), transport: base ? (base.protocol === "http:" ? "http-relay" : "https-relay") : "disabled", revision: "http-relay-v1" };
 }
 
 async function readIndex(): Promise<Index> {
@@ -115,7 +145,7 @@ export function ownedSources(items: Map<string, CatalogItem>, item?: CatalogItem
   return item?.type === "f" ? overlays.get(items)?.sources.get(item.id) || [] : [];
 }
 
-/** Public same-origin gateway. Only known IDs, only encrypted upstream transport,
+/** Public same-origin gateway. Only known IDs, fixed upstream host (HTTP or HTTPS),
  * no arbitrary URL parameter, credentials, redirect or upstream error exposed. */
 export async function handleOwnedVod(request: Request, env: unknown): Promise<Response> {
   const fail = (status: number) => new Response(null,{status,headers:{"cache-control":"no-store"}});
@@ -148,8 +178,8 @@ export async function relayOwnedVod(request:Request,base:URL,id:string):Promise<
         const location = upstream.headers.get("location");
         void upstream.body?.cancel().catch(()=>{});
         if (!location) return fail(502);
-        const next = new URL(location,target);
-        if (next.origin!==base.origin || next.username || next.password) return fail(502);
+        const next = ownedRedirectTarget(location,target);
+        if (!next) return fail(502);
         target=next; continue;
       }
       const mime=upstream.headers.get("content-type")||"";

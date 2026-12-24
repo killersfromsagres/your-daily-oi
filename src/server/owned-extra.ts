@@ -2,7 +2,7 @@ import type { CatalogItem, SeasonItem, StreamSource } from "../lib/types";
 import type { CanalTV, FonteTV } from "../lib/canais";
 import { movieTitleKey, movieTitleYear } from "../lib/movie-source-identity";
 import { finiteLiveBody } from "../lib/live-proxy-transport";
-import { ownedVodBase, relayOwnedVod } from "./owned-vod";
+import { ownedVodBase, relayOwnedVod, ownedRedirectTarget } from "./owned-vod";
 import { seriesMetadata, liveMetadata, episodeShard } from "./owned-extra-data";
 
 type SeriesRow=[string,string,string,string[],number];
@@ -158,8 +158,8 @@ export async function handleOwnedLive(request:Request,env:unknown):Promise<Respo
       try{res=await fetch(target,{method:request.method,redirect:"manual",headers:{"Accept-Encoding":"identity"},signal:controller.signal});}finally{clearTimeout(timer);}
       if(res.status>=300&&res.status<400){
         const location=res.headers.get("location");void res.body?.cancel().catch(()=>{});
-        if(!location)return fail(502);const next=new URL(location,target);
-        if(next.origin!==base.origin||next.username||next.password)return fail(502);target=next;continue;
+        if(!location)return fail(502);const next=ownedRedirectTarget(location,target);
+        if(!next)return fail(502);target=next;continue;
       }
       const mime=(res.headers.get("content-type")||"").toLowerCase().split(";")[0];
       if(!res.ok||!mime||!/^(?:video\/(?:mp2t|mpegts)|application\/(?:octet-stream|x-mpegts))$/.test(mime)||res.headers.has("content-encoding")){

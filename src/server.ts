@@ -36,7 +36,7 @@ import { rankSearchSuggestions } from "./lib/search-suggestions";
 import { playableVodSources, shortlistVodSources } from "./lib/vod-source-quality";
 import { checkTvProtection, handleTvAccess, isTvProtectedApi } from "./server/tv-access";
 
-import { applyOwnedCatalog, ownedSources, ownedVodBase, handleOwnedVod, inheritOwnedMovieSources } from "./server/owned-vod";
+import { applyOwnedCatalog, ownedSources, ownedVodBase, handleOwnedVod, inheritOwnedMovieSources, ownedPlaylistStatus } from "./server/owned-vod";
 
 import {applyOwnedSeriesCatalog,ownedSeasons,ownedEpisodeSources,mergeOwnedSeasons,handleOwnedEpisode,applyOwnedLiveCatalog,handleOwnedLive} from "./server/owned-extra";
 async function loadCanais(force=false,env?:unknown){return applyOwnedLiveCatalog(await loadBaseCanais(force),env);}
@@ -2182,6 +2182,10 @@ export default {
       if (url.pathname === "/api/qualidade") {
         if(request.method !== "GET")return jsonResponse({error:"Método inválido"},405);
         return await mediaQualityApi(url);
+      }
+      if (url.pathname === "/api/owned-status") {
+        if (request.method !== "GET") return jsonResponse({error:"Método inválido"},405);
+        return jsonResponse(ownedPlaylistStatus(env), 200, "no-store");
       }
       if(url.pathname==="/api/owned-episode")return handleOwnedEpisode(request,env);
       if(url.pathname==="/api/owned-live")return handleOwnedLive(request,env);

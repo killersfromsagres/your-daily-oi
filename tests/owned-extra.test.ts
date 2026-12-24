@@ -3,7 +3,7 @@ import { mergeOwnedSeries,mergeOwnedSeasons,applyOwnedSeriesCatalog,ownedSeasons
 import { preferOwnedLiveSources, looksOffline, buildLiveProxyPath, nextLiveMode } from "../src/lib/live-source";
 import { shortlistVodSources,nextVodSourceIndex } from "../src/lib/vod-source-quality";
 import type { CatalogItem, StreamSource } from "../src/lib/types";
-const config={ZANG_OWNED_VOD_URL:"https://teleflixhd.club/movie/test-user/test-password/"};
+const config={ZANG_OWNED_VOD_URL:"http://teleflixhd.club:80/test-user/test-password/123.ts"};
 test("series edition and exact episode retain legacy metadata and alternatives",()=>{
  const item:CatalogItem={id:"example 2000",title:"Example",type:"s",genres:[],streams:[],tmdbId:1};
  const overlay=mergeOwnedSeries(new Map([[item.id,item]]),[
@@ -34,7 +34,9 @@ test("complete series metadata loads while only requested episode shard is resol
  expect(JSON.stringify(sources)).not.toContain("test-password");
  const oldFetch=globalThis.fetch;
  try{
-  globalThis.fetch=(async(_url:URL,init:RequestInit)=>{
+  globalThis.fetch=(async(url:URL,init:RequestInit)=>{
+   expect(url.protocol).toBe("http:");
+   expect(url.pathname.startsWith("/series/test-user/test-password/")).toBe(true);
    expect(init.redirect).toBe("manual");
    return new Response(new Uint8Array([1,2]),{status:206,headers:{"content-type":"video/mp4","content-range":"bytes 0-1/20"}});
   }) as typeof fetch;
@@ -61,7 +63,7 @@ test("all live variants imported and gateway rejects unknown IDs without exposin
  const source=data.canais[0]!.fontes[0]!;
  const original=globalThis.fetch;
  try{
-   globalThis.fetch=(async(_url:URL,init:RequestInit)=>{expect(init.redirect).toBe("manual");return new Response(new Uint8Array([0x47,0x00]),{status:200,headers:{"content-type":"video/mp2t"}});}) as typeof fetch;
+   globalThis.fetch=(async(url:URL,init:RequestInit)=>{expect(url.protocol).toBe("http:");expect(url.pathname.startsWith("/test-user/test-password/")).toBe(true);expect(init.redirect).toBe("manual");return new Response(new Uint8Array([0x47,0x00]),{status:200,headers:{"content-type":"video/mp2t"}});}) as typeof fetch;
    const res=await handleOwnedLive(new Request("https://site.example"+source.url),config);
    expect(res.status).toBe(200);expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([0x47,0]);
    expect((await handleOwnedLive(new Request("https://site.example/api/owned-live?id=999999999999.ts"),config)).status).toBe(404);
