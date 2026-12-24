@@ -9,8 +9,8 @@ const samples = [
   {kind:"live", file:"103532.ts", prefix:"/"},
 ] as const;
 const CACHE_MS=120_000;
-type AccountResult=ProbeResult&{server?:{host:"same"|"different"|"unknown";protocol:"http"|"https"|"unknown";port?:number;httpsPort?:number;ts:boolean;m3u8:boolean}};
-type HealthChecks={account:AccountResult;probes:Record<string,ProbeResult>;fresh?:{manifest:ProbeResult;media?:ProbeResult};liveAlternative?:ProbeResult;httpsTrial?:Record<string,ProbeResult>;hlsTrial?:ProbeResult};
+type AccountResult=ProbeResult&{server?:{host:"same"|"different"|"unknown";advertisedHost?:string;trustedDomain?:boolean;protocol:"http"|"https"|"unknown";port?:number;httpsPort?:number;ts:boolean;m3u8:boolean}};
+type HealthChecks={account:AccountResult;probes:Record<string,ProbeResult>;fresh?:{manifest:ProbeResult;media?:ProbeResult};liveAlternative?:ProbeResult;httpsTrial?:Record<string,ProbeResult>;hlsTrial?:ProbeResult;canonicalTrial?:Record<string,ProbeResult>};
 type SampleKind="movie"|"episode"|"live";
 let cached:{account:string;expires:number;result:Promise<HealthChecks>}|undefined;
 
@@ -70,10 +70,20 @@ async function probeAccount(base:URL):Promise<AccountResult>{
       const protocols=Array.isArray(allowed)?allowed:[];
       const host=typeof meta.url==="string"?meta.url.trim():"";
       let hostMatch:"same"|"different"|"unknown"="unknown";
-      try{if(host)hostMatch=new URL(host.includes("://")?host:"http://"+host).hostname===base.hostname?"same":"different";}catch{}
+      let advertisedHost:string|undefined;
+      try{
+        if(host){
+          const parsed=new URL(host.includes("://")?host:"http://"+host);
+          hostMatch=parsed.hostname===base.hostname?"same":"different";
+          // Expose only the provider-advertised DNS name, not its URL,
+          // path, account credentials, IP or query string.
+          if(!parsed.username&&!parsed.password&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(parsed.hostname))
+            advertisedHost=parsed.hostname;
+        }
+      }catch{}
       const port=(value:unknown)=>{const number=Number(value);return Number.isInteger(number)&&number>0&&number<=65535?number:undefined;};
       const protocol=meta.server_protocol==="http"||meta.server_protocol==="https"?meta.server_protocol:"unknown";
-      return {...result("account_active",response.status),server:{host:hostMatch,protocol,port:port(meta.port),httpsPort:port(meta.https_port),ts:protocols.includes("ts"),m3u8:protocols.includes("m3u8")}};
+      return {...result("account_active",response.status),server:{host:hostMatch,...(advertisedHost?{advertisedHost,trustedDomain:advertisedHost==="teleflixhd.club"||advertisedHost.endsWith(".teleflixhd.club")} : {}),protocol,port:port(meta.port),httpsPort:port(meta.https_port),ts:protocols.includes("ts"),m3u8:protocols.includes("m3u8")}};
     }
     return result("account_response_unrecognized",response.status);
   }catch{return result(abort.signal.aborted?"account_timeout":"account_network_error");}
@@ -216,7 +226,20 @@ export async function ownedPlaylistHealth(env:unknown){
           }
         }
         const hlsTrial=server?.m3u8?await probeHls(base):undefined;
-        return {account:accountStatus,probes:checks,fresh,liveAlternative,httpsTrial,...(hlsTrial?{hlsTrial}:{})};
+        const canonicalTrial:Record<string,ProbeResult>={};
+        // Provider-supplied media subdomain only, with a standard port.
+        // A different registered domain/other port needs operator confirmation;
+        // do not send account credentials to an unrelated host.
+        if(server?.host==="different"&&server.trustedDomain&&server.advertisedHost&&
+          ((server.protocol==="http"&&server.port===80)||(server.protocol==="https"&&server.httpsPort===443))){
+          const canonical=new URL(base);
+          canonical.hostname=server.advertisedHost;canonical.protocol=server.protocol+":";canonical.port="";
+          canonicalTrial.movie=await probe(canonical,samples[0]);
+          if(canonicalTrial.movie.state==="media_headers_ok"){
+            canonicalTrial.episode=await probe(canonical,samples[1]);canonicalTrial.live=await probe(canonical,samples[2]);
+          }
+        }
+        return {account:accountStatus,probes:checks,fresh,liveAlternative,httpsTrial,...(hlsTrial?{hlsTrial}:{}),canonicalTrial};
       }
       return {account:accountStatus,probes:checks};
     })();

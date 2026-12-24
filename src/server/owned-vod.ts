@@ -52,7 +52,7 @@ export function ownedRedirectTarget(location: string, current: URL): URL | null 
  * Configuration is not proof that playback works. */
 export function ownedPlaylistStatus(env: unknown) {
   const base = ownedVodBase(env);
-  return { configured: Boolean(base), transport: base ? (base.protocol === "http:" ? "http-relay" : "https-relay") : "disabled", revision: "http-relay-v3" };
+  return { configured: Boolean(base), transport: base ? (base.protocol === "http:" ? "http-relay" : "https-relay") : "disabled", revision: "http-relay-v4" };
 }
 
 async function readIndex(): Promise<Index> {

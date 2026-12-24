@@ -68,3 +68,23 @@ test("account active with stale paths probes fresh official playlist and explici
     expect(calls).toBe(9);
   }finally{globalThis.fetch=old;}
 });
+
+test("an unrelated advertised server never receives account credentials",async()=>{
+  const old=globalThis.fetch;
+  let calls=0;
+  try{
+    globalThis.fetch=(async(url:URL)=>{
+      calls++;
+      expect(url.hostname).toBe("teleflixhd.club");
+      if(url.pathname==="/player_api.php")return new Response(JSON.stringify({user_info:{auth:1,status:"Active"},server_info:{url:"other-stream.example",server_protocol:"http",port:80}}),{status:200});
+      return new Response("404 Not Found",{status:404});
+    }) as typeof fetch;
+    const health=await ownedPlaylistHealth({ZANG_OWNED_VOD_URL:"http://teleflixhd.club/movie/other-user/other-password/"});
+    const out=health as {account?:{server?:{advertisedHost:string;trustedDomain:boolean}};canonicalTrial?:Record<string,unknown>};
+    expect(out.account?.server?.advertisedHost).toBe("other-stream.example");
+    expect(out.account?.server?.trustedDomain).toBe(false);
+    expect(out.canonicalTrial).toEqual({});
+    expect(JSON.stringify(health)).not.toContain("other-password");
+    expect(calls).toBe(6);
+  }finally{globalThis.fetch=old;}
+});
