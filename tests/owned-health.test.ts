@@ -42,3 +42,25 @@ test("inactive account stops media probes and retains only a sanitized result",a
     expect(JSON.stringify(health)).not.toContain("expired-secret");
   }finally{globalThis.fetch=old;}
 });
+
+test("account active with stale paths probes fresh official playlist and explicit live route",async()=>{
+  const old=globalThis.fetch;
+  let calls=0;
+  try{
+    globalThis.fetch=(async(url:URL)=>{
+      calls++;
+      if(url.pathname==="/player_api.php")return new Response(JSON.stringify({user_info:{auth:1,status:"Active",allowed_output_formats:["ts","m3u8"]},server_info:{url:"teleflixhd.club",port:"80",server_protocol:"http"}}),{status:200});
+      if(url.pathname==="/get.php")return new Response("#EXTM3U\n#EXTINF:-1,Fresh\nhttp://teleflixhd.club/live/fresh-user/fresh-password/456.ts\n",{status:200});
+      if(url.pathname.startsWith("/live/"))return new Response(null,{status:200,headers:{"content-type":"video/mp2t"}});
+      return new Response("404 Not Found",{status:404});
+    }) as typeof fetch;
+    const health=await ownedPlaylistHealth({ZANG_OWNED_VOD_URL:"http://teleflixhd.club/movie/fresh-user/fresh-password/"});
+    const out=health as {fresh?:{manifest:{state:string};media?:{state:string}};liveAlternative?:{state:string};account?:{server?:{host:string}}};
+    expect(out.fresh?.manifest.state).toBe("fresh_playlist_sample_found");
+    expect(out.fresh?.media?.state).toBe("media_headers_ok");
+    expect(out.liveAlternative?.state).toBe("media_headers_ok");
+    expect(out.account?.server?.host).toBe("same");
+    expect(JSON.stringify(health)).not.toContain("fresh-password");
+    expect(calls).toBe(7);
+  }finally{globalThis.fetch=old;}
+});

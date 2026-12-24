@@ -152,7 +152,8 @@ export async function handleOwnedLive(request:Request,env:unknown):Promise<Respo
     if(!(await getLive()).files.has(id))return fail(404);
     base.pathname=base.pathname.replace(/^\/movie\//,"/");
     let target=new URL(id,base);
-    for(let i=0;i<=2;i++){
+    let triedLivePath=false;
+    for(let i=0;i<=3;i++){
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
       let res:Response;
       try{res=await fetch(target,{method:request.method,redirect:"manual",headers:{"Accept-Encoding":"identity"},signal:controller.signal});}finally{clearTimeout(timer);}
@@ -160,6 +161,15 @@ export async function handleOwnedLive(request:Request,env:unknown):Promise<Respo
         const location=res.headers.get("location");void res.body?.cancel().catch(()=>{});
         if(!location)return fail(502);const next=ownedRedirectTarget(location,target);
         if(!next)return fail(502);target=next;continue;
+      }
+      // XUI supports the explicit /live/ route as well as the short route
+      // in older exported playlists. Retry only a missing short-route stream,
+      // never an authorization failure. Keep the host and account fixed.
+      if(res.status===404&&!triedLivePath&&target.origin===base.origin&&target.pathname===new URL(id,base).pathname){
+        triedLivePath=true;
+        void res.body?.cancel().catch(()=>{});
+        const alternate=new URL(base);alternate.pathname="/live"+alternate.pathname;
+        target=new URL(id,alternate);continue;
       }
       const mime=(res.headers.get("content-type")||"").toLowerCase().split(";")[0];
       if(!res.ok||!mime||!/^(?:video\/(?:mp2t|mpegts)|application\/(?:octet-stream|x-mpegts))$/.test(mime)||res.headers.has("content-encoding")){

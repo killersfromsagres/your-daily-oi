@@ -9,7 +9,9 @@ const samples = [
   {kind:"live", file:"103532.ts", prefix:"/"},
 ] as const;
 const CACHE_MS=120_000;
-type HealthChecks={account:ProbeResult;probes:Record<string,ProbeResult>};
+type AccountResult=ProbeResult&{server?:{host:"same"|"different"|"unknown";protocol:"http"|"https"|"unknown";port?:number;httpsPort?:number;ts:boolean;m3u8:boolean}};
+type HealthChecks={account:AccountResult;probes:Record<string,ProbeResult>;fresh?:{manifest:ProbeResult;media?:ProbeResult};liveAlternative?:ProbeResult};
+type SampleKind="movie"|"episode"|"live";
 let cached:{account:string;expires:number;result:Promise<HealthChecks>}|undefined;
 
 // XUI playlists identify this account API in their protocol convention.
@@ -38,7 +40,7 @@ function errorCategory(body:string):string {
   if(/not found|404/.test(value))return "not_found";
   return /^\s*(?:<!doctype html|<html)/i.test(body)?"html_error":"unspecified";
 }
-async function probeAccount(base:URL):Promise<ProbeResult>{
+async function probeAccount(base:URL):Promise<AccountResult>{
   const started=Date.now();
   const result=(state:string,status?:number,detail?:string):ProbeResult=>({state,...(status!==undefined?{status}:{}),...(detail?{detail}:{}),elapsedMs:Date.now()-started});
   const parts=base.pathname.split("/");
@@ -61,24 +63,38 @@ async function probeAccount(base:URL):Promise<ProbeResult>{
     const state=String(status||"").toLowerCase();
     if(auth===0||auth==="0"||auth===false)return result("account_authentication_failed",response.status);
     if(["expired","disabled","banned","suspended","inactive"].includes(state))return result("account_not_active",response.status);
-    if((auth===1||auth==="1"||auth===true)&&state==="active")return result("account_active",response.status);
+    if((auth===1||auth==="1"||auth===true)&&state==="active"){
+      const server=(info as {server_info?:unknown}).server_info;
+      const meta=server&&typeof server==="object"?server as Record<string,unknown>:{};
+      const allowed=(user as {allowed_output_formats?:unknown}).allowed_output_formats;
+      const protocols=Array.isArray(allowed)?allowed:[];
+      const host=typeof meta.url==="string"?meta.url.trim():"";
+      let hostMatch:"same"|"different"|"unknown"="unknown";
+      try{if(host)hostMatch=new URL(host.includes("://")?host:"http://"+host).hostname===base.hostname?"same":"different";}catch{}
+      const port=(value:unknown)=>{const number=Number(value);return Number.isInteger(number)&&number>0&&number<=65535?number:undefined;};
+      const protocol=meta.server_protocol==="http"||meta.server_protocol==="https"?meta.server_protocol:"unknown";
+      return {...result("account_active",response.status),server:{host:hostMatch,protocol,port:port(meta.port),httpsPort:port(meta.https_port),ts:protocols.includes("ts"),m3u8:protocols.includes("m3u8")}};
+    }
     return result("account_response_unrecognized",response.status);
   }catch{return result(abort.signal.aborted?"account_timeout":"account_network_error");}
   finally{clearTimeout(timer);}
 }
-async function probe(base:URL,sample:typeof samples[number]):Promise<ProbeResult>{
-  const started=Date.now();
-  const result=(state:string,status?:number,detail?:string):ProbeResult=>({state,...(status!==undefined?{status}:{}),...(detail?{detail}:{}),elapsedMs:Date.now()-started});
+async function probe(base:URL,sample:{kind:SampleKind;file:string;prefix:string}):Promise<ProbeResult>{
   const url=new URL(base);
   url.pathname=url.pathname.replace(/^\/movie\//,sample.prefix);
-  let current=new URL(sample.file,url);
+  return probeMedia(new URL(sample.file,url),sample.kind);
+}
+async function probeMedia(target:URL,kind:SampleKind):Promise<ProbeResult>{
+  const started=Date.now();
+  const result=(state:string,status?:number,detail?:string):ProbeResult=>({state,...(status!==undefined?{status}:{}),...(detail?{detail}:{}),elapsedMs:Date.now()-started});
+  let current=target;
   const abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(),7000);
   try{
     for(let i=0;i<=2;i++){
       const range="bytes=0-1";
       const response=await fetch(current,{method:"GET",redirect:"manual",signal:abort.signal,
-        headers:{"Accept-Encoding":"identity",...(sample.kind==="live"?{}:{Range:range})}});
+        headers:{"Accept-Encoding":"identity",...(kind==="live"?{}:{Range:range})}});
       // Inspect HTTP metadata; read at most a small error prefix solely to
       // classify the failure. Successful media bodies are never read.
       const status=response.status;
@@ -95,17 +111,54 @@ async function probe(base:URL,sample:typeof samples[number]):Promise<ProbeResult
       }
       void response.body?.cancel().catch(()=>{});
       const mime=response.headers.get("content-type")||"";
-      const media=sample.kind==="live"
+      const media=kind==="live"
         ? /^(?:video\/(?:mp2t|mpegts)|application\/(?:octet-stream|x-mpegts))(?:;|$)/i.test(mime)
         : /^(?:video\/[^;]+|application\/(?:octet-stream|mp4|x-matroska))(?:;|$)/i.test(mime);
       if(!media)return result("unexpected_content_type",status);
       if(response.headers.has("content-encoding"))return result("unexpected_encoding",status);
-      if(sample.kind!=="live"&&!isBoundedVodReply(response,range))return result("range_not_supported",status);
+      if(kind!=="live"&&!isBoundedVodReply(response,range))return result("range_not_supported",status);
       return result("media_headers_ok",status);
     }
     return result("redirect_limit");
   }catch{return result(abort.signal.aborted?"upstream_timeout":"network_error");}
   finally{clearTimeout(timer);}
+}
+/** Compare with the provider's freshly issued M3U, without downloading the
+ * entire 82 MB catalogue and without exposing any account-bearing links. */
+async function probeFreshPlaylist(base:URL):Promise<{manifest:ProbeResult;media?:ProbeResult}>{
+  const started=Date.now();
+  const result=(state:string,status?:number,detail?:string):ProbeResult=>({state,...(status!==undefined?{status}:{}),...(detail?{detail}:{}),elapsedMs:Date.now()-started});
+  const parts=base.pathname.split("/");
+  const target=new URL("/get.php",base);
+  target.searchParams.set("username",decodeURIComponent(parts[2]!));
+  target.searchParams.set("password",decodeURIComponent(parts[3]!));
+  target.searchParams.set("type","m3u_plus");
+  target.searchParams.set("output","ts");
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
+  let candidate:{url:URL;kind:SampleKind}|undefined;
+  let manifest:ProbeResult;
+  try{
+    const response=await fetch(target,{method:"GET",redirect:"manual",headers:{"Accept-Encoding":"identity"},signal:abort.signal});
+    if(!response.ok)return {manifest:result("fresh_playlist_unavailable",response.status,await boundedText(response,1024).then(errorCategory).catch(()=>"unspecified"))};
+    const prefix=await boundedText(response,32768);
+    if(!prefix.startsWith("#EXTM3U"))return {manifest:result("fresh_playlist_unrecognized",response.status)};
+    for(const line of prefix.split(/\r?\n/).slice(0,-1)){
+      if(!/^https?:\/\//.test(line))continue;
+      try{
+        const url=new URL(line.trim());
+        // Reject another account, arbitrary host, nonstandard port or
+        // downgrade of an HTTPS account. No third-party follow-through.
+        const normal=ownedVodBase({ZANG_OWNED_VOD_URL:url.href});
+        if(!normal||normal.pathname!==base.pathname||url.hostname!==base.hostname||
+          (base.protocol==="https:"&&url.protocol!=="https:"))continue;
+        const kind=url.pathname.startsWith("/movie/")?"movie":url.pathname.startsWith("/series/")?"episode":"live";
+        candidate={url,kind};break;
+      }catch{}
+    }
+    manifest=result(candidate?"fresh_playlist_sample_found":"fresh_playlist_no_trusted_sample",response.status);
+  }catch{return {manifest:result(abort.signal.aborted?"fresh_playlist_timeout":"fresh_playlist_network_error")};}
+  finally{clearTimeout(timer);}
+  return {manifest,...(candidate?{media:await probeMedia(candidate.url,candidate.kind)}:{})};
 }
 export async function ownedPlaylistHealth(env:unknown){
   const status=ownedPlaylistStatus(env),base=ownedVodBase(env);
@@ -119,6 +172,14 @@ export async function ownedPlaylistHealth(env:unknown){
       // Do not repeatedly attempt playback when account access is explicitly denied.
       if(!["account_authentication_failed","account_not_active","account_access_denied"].includes(accountStatus.state))
         for(const sample of samples)checks[sample.kind]=await probe(base,sample);
+      const widespread404=accountStatus.state==="account_active"&&Object.keys(checks).length===3&&Object.values(checks).every(r=>r.status===404);
+      if(widespread404){
+        const fresh=await probeFreshPlaylist(base);
+        // Standard XUI live path, only after an authenticated account and 404
+        // from the original route; never retry an explicit refusal.
+        const liveAlternative=await probe(base,{...samples[2],prefix:"/live/"});
+        return {account:accountStatus,probes:checks,fresh,liveAlternative};
+      }
       return {account:accountStatus,probes:checks};
     })();
     cached={account,expires:Date.now()+CACHE_MS,result};

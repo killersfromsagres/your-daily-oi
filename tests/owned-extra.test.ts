@@ -69,3 +69,23 @@ test("all live variants imported and gateway rejects unknown IDs without exposin
    expect((await handleOwnedLive(new Request("https://site.example/api/owned-live?id=999999999999.ts"),config)).status).toBe(404);
  }finally{globalThis.fetch=original;}
 });
+
+test("older live path 404 retries only the official XUI live route",async()=>{
+  const original=globalThis.fetch;
+  let calls=0;
+  try{
+    const catalog=await applyOwnedLiveCatalog({atualizadoEm:"now",categorias:[],canais:[]},config);
+    const stream=catalog.canais[0]!.fontes[0]!;
+    globalThis.fetch=(async(url:URL)=>{
+      calls++;
+      if(calls===1){expect(url.pathname.startsWith("/test-user/test-password/")).toBe(true);return new Response(null,{status:404});}
+      expect(url.pathname.startsWith("/live/test-user/test-password/")).toBe(true);
+      return new Response(new Uint8Array([0x47,0]),{status:200,headers:{"content-type":"video/mp2t"}});
+    }) as typeof fetch;
+    const res=await handleOwnedLive(new Request("https://site.example"+stream.url),config);
+    expect(res.status).toBe(200);expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([0x47,0]);expect(calls).toBe(2);
+    calls=0;globalThis.fetch=(async()=>{calls++;return new Response(null,{status:403});}) as typeof fetch;
+    expect((await handleOwnedLive(new Request("https://site.example"+stream.url),config)).status).toBe(403);
+    expect(calls).toBe(1);
+  }finally{globalThis.fetch=original;}
+});

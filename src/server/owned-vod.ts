@@ -23,7 +23,7 @@ export function ownedVodBase(env: unknown): URL | null {
     if (!["http:", "https:"].includes(url.protocol) || url.hostname !== "teleflixhd.club" ||
         url.username || url.password || url.search || url.hash || url.port) return null;
     const vod = /^\/(?:movie|series)\/([^/]+)\/([^/]+)(?:\/\d{1,12}\.(?:mp4|mkv|avi))?\/?$/.exec(url.pathname);
-    const live = /^\/([^/]+)\/([^/]+)\/\d{1,12}\.ts$/.exec(url.pathname);
+    const live = /^\/(?:live\/)?([^/]+)\/([^/]+)\/\d{1,12}\.ts$/.exec(url.pathname);
     const account = vod || live;
     if (!account || account.slice(1).some(part => {
       const decoded = decodeURIComponent(part);
@@ -52,7 +52,7 @@ export function ownedRedirectTarget(location: string, current: URL): URL | null 
  * Configuration is not proof that playback works. */
 export function ownedPlaylistStatus(env: unknown) {
   const base = ownedVodBase(env);
-  return { configured: Boolean(base), transport: base ? (base.protocol === "http:" ? "http-relay" : "https-relay") : "disabled", revision: "http-relay-v1" };
+  return { configured: Boolean(base), transport: base ? (base.protocol === "http:" ? "http-relay" : "https-relay") : "disabled", revision: "http-relay-v2" };
 }
 
 async function readIndex(): Promise<Index> {
