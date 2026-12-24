@@ -45,10 +45,7 @@ export function classifyLiveSource(source: LiveSourceLike): LiveStreamFormat {
   return "auto";
 }
 
-export const isOwnedLiveSource=(source:Pick<LiveSourceLike,"url">):boolean=>
-  /^\/api\/owned-live\?id=\d{1,12}\.ts$/.test(source.url);
 export function looksOffline(source: LiveSourceLike): boolean {
-  if(isOwnedLiveSource(source))return false;
   const url = effectiveStreamUrl(source.url);
   return !url ||
     !["http:", "https:"].includes(url.protocol) ||
@@ -56,7 +53,7 @@ export function looksOffline(source: LiveSourceLike): boolean {
 }
 
 export function initialLiveMode(source: LiveSourceLike | undefined): LiveAccessMode {
-  if (!source || isOwnedLiveSource(source)) return "proxy";
+  if (!source) return "proxy";
   const url = effectiveStreamUrl(source.url);
   if (!url) return "proxy";
   if (url.protocol !== "https:") return "proxy"; // mixed-content on an HTTPS page
@@ -74,7 +71,6 @@ export function initialLiveMode(source: LiveSourceLike | undefined): LiveAccessM
 }
 
 export function nextLiveMode(source: LiveSourceLike, current: LiveAccessMode, alreadyTried: ReadonlySet<LiveAccessMode>): LiveAccessMode | null {
-  if(isOwnedLiveSource(source))return null; // same-origin, never reveal account URL
   const alternate = current === "direct" ? "proxy" : "direct";
   if (alreadyTried.has(alternate)) return null;
   // Never load plain HTTP as a top-level media URL in an HTTPS app.
@@ -104,7 +100,6 @@ export function buildLiveProxyPath(
   source: LiveSourceLike,
   catalogEndpointAvailable: boolean,
 ): string {
-  if(isOwnedLiveSource(source))return source.url;
   if (catalogEndpointAvailable && sourceIndex >= 0 && /^[a-z0-9-]{1,120}$/.test(channelId)) {
     const params = new URLSearchParams({
       canal: channelId,
@@ -127,14 +122,6 @@ export function buildLiveProxyPath(
  * separate origin for the SAME channel and leave the degraded host as fallback.
  * Source URLs, tokens, declared headers, and channel identities are untouched.
  */
-export function preferOwnedLiveSources<T extends LiveSourceLike & {qualidade?:string;nome?:string}>(sources:readonly T[]):T[]{
-  const primary=sources.filter(isOwnedLiveSource);
-  if(!primary.length)return [...sources];
-  // FHD/AVC first for lower-end TVs; retain all UHD/HEVC variants as options.
-  const score=(s:T)=>/FHD|1080/i.test(s.qualidade||"")?40:/HD|720/i.test(s.qualidade||"")?30:/4K|2160/i.test(s.qualidade||"")?20:10;
-  primary.sort((a,b)=>score(b)-score(a)||Number(/H265/i.test(a.nome||""))-Number(/H265/i.test(b.nome||"")));
-  return [primary[0]!,...sources.filter(s=>!isOwnedLiveSource(s)),...primary.slice(1)];
-}
 export function orderLiveSources<T extends LiveSourceLike>(sources: readonly T[]): T[] {
   const highRisk = (source: T): boolean => {
     try {
@@ -182,4 +169,3 @@ export function isLivePlaylistTarget(input: string): boolean {
     return false;
   }
 }
-

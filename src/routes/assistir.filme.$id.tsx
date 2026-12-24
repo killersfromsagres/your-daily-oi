@@ -29,21 +29,14 @@ function WatchMovieContent({id}:{id:string}) {
   const [loading, setLoading] = useState(true);
 
   const [extraStreams, setExtraStreams] = useState<StreamSource[]>([]);
-  const [primaryStreams,setPrimaryStreams] = useState<StreamSource[]>([]);
 
   useEffect(() => {
     let active = true;
     const abort = new AbortController();
-    let requestsRemaining = 3;
-    let primaryDone = false, usefulSource = false;
-    function markUseful(sources: StreamSource[]) {
-      if (shortlistVodSources(sources,6,true).length) usefulSource = true;
-      if (active && primaryDone && usefulSource) setLoading(false);
-    }
+    let requestsRemaining = 2;
     const timer=window.setTimeout(()=>{abort.abort();if(active)setLoading(false);},14000);
     setMovie(peekMovieDetails(id));
     setExtraStreams([]);
-    setPrimaryStreams([]);
     setLoading(true);
 
     const requestDone = () => {
@@ -57,7 +50,7 @@ function WatchMovieContent({id}:{id:string}) {
       .then((item) => {
         if (!active || !item?.id) return;
         setMovie(item);
-        markUseful(item.streams||[]);
+        if (shortlistVodSources(item.streams||[]).length) setLoading(false);
       })
       .catch((err: unknown) => {
         if (active) console.warn("[WatchMovie] Falha ao obter ficha:", err);
@@ -74,29 +67,12 @@ function WatchMovieContent({id}:{id:string}) {
       .then((result) => {
         if (!active || !Array.isArray(result.sources)) return;
         setExtraStreams(result.sources);
-        markUseful(result.sources);
+        if (shortlistVodSources(result.sources).length) setLoading(false);
       })
       .catch((err: unknown) => {
         if (active) console.warn("[WatchMovie] Falha nas fontes complementares:", err);
       })
       .finally(requestDone);
-
-    fetch(`/api/resolve-vod?id=${encodeURIComponent(id)}&tipo=movie&primary=1`,{
-      cache:"no-store",signal:abort.signal,
-    }).then(async response=>{
-      if(!response.ok)return;
-      const result = await response.json() as {item?:CatalogItem;sources?:StreamSource[]};
-      if(!active)return;
-      if(result.item) setMovie(previous=>previous || result.item || null);
-      if(Array.isArray(result.sources)){
-        setPrimaryStreams(result.sources);
-        markUseful(result.sources);
-      }
-    }).catch(()=>{}).finally(()=>{
-      primaryDone=true;
-      if(active && usefulSource)setLoading(false);
-      requestDone();
-    });
 
     return () => {
       active = false;
@@ -108,9 +84,9 @@ function WatchMovieContent({id}:{id:string}) {
   // are tried first. Do not create four unconditional pseudo-servers that
   // fail before the working "Catálogo" source can start.
   const streams = useMemo<StreamSource[]>(() => {
-    const candidates = [...primaryStreams, ...(movie?.streams || []), ...extraStreams];
-    return shortlistVodSources(candidates, 6, true);
-  }, [movie?.streams, movie?.tmdbId, extraStreams, primaryStreams]);
+    const candidates = [...(movie?.streams || []), ...extraStreams];
+    return shortlistVodSources(candidates, 6);
+  }, [movie?.streams, movie?.tmdbId, extraStreams]);
 
   if (loading) {
     return (
@@ -125,8 +101,8 @@ function WatchMovieContent({id}:{id:string}) {
     return (
       <main style={{ width: "100vw", height: "100vh", backgroundColor: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", color: "#fff", textAlign: "center", padding: "20px" }}>
         <Film size={48} style={{ color: "#e8b44a" }} />
-        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>Filme indisponível</h1>
-        <p style={{ color: "rgba(255,255,255,0.6)" }}>Não encontramos uma fonte disponível para este filme.</p>
+        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>Filme dublado indisponível</h1>
+        <p style={{ color: "rgba(255,255,255,0.6)" }}>Não encontramos uma fonte dublada disponível para este filme.</p>
         <Link to="/" className="ydo-btn-secondary" style={{ marginTop: "8px" }}>
           <ArrowLeft size={16} /> Voltar ao Início
         </Link>
@@ -196,4 +172,3 @@ function WatchMovieContent({id}:{id:string}) {
     </main>
   );
 }
-

@@ -32,7 +32,6 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
   const [loading, setLoading] = useState(true);
 
   const [extraStreams, setExtraStreams] = useState<StreamSource[]>([]);
-  const [primaryStreams,setPrimaryStreams]=useState<StreamSource[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -40,14 +39,9 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
     // Bound external provider waits. The first playable response renders the
     // player immediately; late alternatives are merged without restarting it.
     const timer = window.setTimeout(() => controller.abort(), 14_000);
-    let pending = 3,primaryDone=false,hasPlayable=false;
-    const useful=(sources:StreamSource[])=>{
-      if(shortlistVodSources(sources,6,true).length)hasPlayable=true;
-      if(active&&primaryDone&&hasPlayable)setLoading(false);
-    };
+    let pending = 2;
     setSerie(null);
     setExtraStreams([]);
-    setPrimaryStreams([]);
     setLoading(true);
 
     const finished = () => {
@@ -68,7 +62,7 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
       setSerie(item);
       const exact = item.seasons?.find(s => s.seasonNumber === Number(temp))
         ?.episodes.find(e => e.episodeNumber === Number(ep));
-      useful(exact?.streams||[]);
+      if (shortlistVodSources(exact?.streams||[]).length) setLoading(false);
     }).catch(error => {
       if (active && !controller.signal.aborted) console.warn("[WatchSerie] Ficha:", error);
     }).finally(finished);
@@ -81,22 +75,10 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
     }).then(data => {
       if (!active || !Array.isArray(data.sources)) return;
       setExtraStreams(data.sources);
-      useful(data.sources);
+      if (shortlistVodSources(data.sources).length) setLoading(false);
     }).catch(error => {
       if (active && !controller.signal.aborted) console.warn("[WatchSerie] Fontes:", error);
     }).finally(finished);
-
-    fetch(`/api/resolve-vod?id=${encodeURIComponent(id)}&tipo=series&temp=${encodeURIComponent(temp)}&ep=${encodeURIComponent(ep)}&primary=1`,{
-      cache:"no-store",signal:controller.signal,
-    }).then(async response=>{
-      if(!response.ok)return;
-      const data=await response.json() as {item?:CatalogItem;sources?:StreamSource[]};
-      if(!active)return;
-      if(data.item)setSerie(previous=>previous||data.item||null);
-      if(Array.isArray(data.sources)){setPrimaryStreams(data.sources);useful(data.sources);}
-    }).catch(()=>{}).finally(()=>{
-      primaryDone=true;if(active&&hasPlayable)setLoading(false);finished();
-    });
 
     return () => {
       active = false;
@@ -122,7 +104,6 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
   // no navegador, então o arquivo correto do episódio precisa ser tentado primeiro.
   const seenUrls = new Set<string>();
   const streams: StreamSource[] = shortlistVodSources([
-    ...primaryStreams,
     ...(foundEp?.streams || []).map(source => ({
       ...source, priority: -250,
       name: source.name || `Temporada ${temp} · Episódio ${ep}`,
@@ -132,15 +113,15 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
     if (!s?.url || seenUrls.has(s.url)) return false;
     seenUrls.add(s.url);
     return true;
-  }), 6, true);
+  }), 6);
 
   if (streams.length === 0) {
     return (
       <main style={{ width: "100vw", height: "100vh", backgroundColor: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", color: "#fff", textAlign: "center", padding: "20px" }}>
         <SeriesIcon size={48} style={{ color: "#e8b44a" }} />
-        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>Episódio indisponível</h1>
+        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>Episódio dublado indisponível</h1>
         <p style={{ color: "rgba(255,255,255,0.6)" }}>
-          Não encontramos fontes disponíveis para a Temporada {temp}, Episódio {ep}.
+          Não encontramos fontes dubladas para a Temporada {temp}, Episódio {ep}.
         </p>
         {tvSessionActive()?<button type="button" className="ydo-btn-secondary" style={{ marginTop: "8px" }} onClick={()=>{if(tvSessionActive())void navigate({to:"/tv-title",search:{id,type:"s"}});else void navigate({to:"/serie/$id",params:{id}});}}>
           <ArrowLeft size={16} /> Voltar para a Série
@@ -244,4 +225,3 @@ function WatchSeriesPageContent({id,temp,ep}:{id:string;temp:string;ep:string}) 
     </main>
   );
 }
-

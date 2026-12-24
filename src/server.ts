@@ -3,11 +3,11 @@ import { findCatalogItem } from "./lib/movie-source-identity";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { loadCatalog as loadBaseCatalog, getGenres, searchItems, getStreamsForItem, getSeasonsForSeries, cleanDisplayTitle, normalizeTitle, getCatalogSourceStatus } from "./lib/catalog";
+import { loadCatalog, getGenres, searchItems, getStreamsForItem, getSeasonsForSeries, cleanDisplayTitle, normalizeTitle, getCatalogSourceStatus } from "./lib/catalog";
 import { getTmdbData, getTmdbSeasonEpisodes, getTvRankedTitles, getTvLiteCard, type TmdbEpisodeItem } from "./lib/tmdb";
 import { getAniListMetadata } from "./lib/anilist";
 import { getSushiCatalog, searchSushiAnimes, getSushiAnime, resolveSushiEpisodeStream } from "./lib/sushianimes";
-import { loadCanais as loadBaseCanais, loadRadios } from "./lib/canais";
+import { loadCanais, loadRadios } from "./lib/canais";
 import { getCanalEPG, getGradeAgora } from "./lib/epg";
 import { getJogosHoje, getJogosPlacares } from "./lib/jogos";
 import { getRegionalPitchEstimate } from "./lib/pitch-weather";
@@ -35,21 +35,6 @@ import {mediaQualityApi} from "./server/vod-quality";
 import { rankSearchSuggestions } from "./lib/search-suggestions";
 import { playableVodSources, shortlistVodSources } from "./lib/vod-source-quality";
 import { checkTvProtection, handleTvAccess, isTvProtectedApi } from "./server/tv-access";
-
-import { applyOwnedCatalog, ownedSources, ownedVodBase, handleOwnedVod, inheritOwnedMovieSources, ownedPlaylistStatus } from "./server/owned-vod";
-import { ownedPlaylistHealth } from "./server/owned-health";
-
-import {applyOwnedSeriesCatalog,ownedSeasons,ownedEpisodeSources,mergeOwnedSeasons,handleOwnedEpisode,applyOwnedLiveCatalog,handleOwnedLive} from "./server/owned-extra";
-async function loadCanais(force=false,env?:unknown){return applyOwnedLiveCatalog(await loadBaseCanais(force),env);}
-let baseCatalogPending: ReturnType<typeof loadBaseCatalog> | undefined;
-async function loadCatalog(env?: unknown) {
-  if (!baseCatalogPending) baseCatalogPending=loadBaseCatalog().finally(()=>{baseCatalogPending=undefined;});
-  const base = await baseCatalogPending;
-  const movies=await applyOwnedCatalog(base.items,env);
-  const items=await applyOwnedSeriesCatalog(movies,env);
-  inheritOwnedMovieSources(movies,items);
-  return { ...base, items };
-}
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -121,7 +106,7 @@ function uniqueCatalogItems(items: Map<string, CatalogItem>): CatalogItem[] {
   const result: CatalogItem[] = [];
   for (const item of items.values()) {
     if (item.alias) continue;
-    const key = item.type + ":" + (item.tmdbId ?? (item.id.startsWith("owned-") ? item.id : normalizeTitle(item.title)));
+    const key = item.type + ":" + (item.tmdbId ?? normalizeTitle(item.title));
     if (seen.has(key)) continue;
     seen.add(key);
     result.push(item);
@@ -205,10 +190,10 @@ async function getHeroCollections(items: CatalogItem[], highlights: HighlightRow
 
 /** Expensive artwork hydration is a separate nonblocking TV request; the
  * initial TV catalog stays small and quick, even on low-end TCL devices. */
-async function handleTvCardMetadataApi(url:URL, env?: unknown):Promise<Response>{
+async function handleTvCardMetadataApi(url:URL):Promise<Response>{
   const requests=parseTvCardKeys(url.searchParams.get("items"));
   if(!requests.length)return jsonResponse({items:[]},200,"private, max-age=60");
-  const {items}=await loadCatalog(env);
+  const {items}=await loadCatalog();
   const cards=await Promise.all(requests.map(async ({id,type}):Promise<TvCardMetadata|null>=>{
     const item=findCatalogItem(items,id,type);
     if(!item||item.type!==type)return null;
@@ -222,9 +207,9 @@ async function handleTvCardMetadataApi(url:URL, env?: unknown):Promise<Response>
   return jsonResponse({items:cards.filter(Boolean)},200,"private, max-age=900");
 }
 
-async function handleTvFeaturedApi(env?: unknown):Promise<Response> {
+async function handleTvFeaturedApi():Promise<Response> {
   try {
-    const {items,highlights}=await loadCatalog(env);
+    const {items,highlights}=await loadCatalog();
     const all=uniqueCatalogItems(items).filter(item=>Boolean(item.posterUrl));
     const [filmRanks,seriesRanks]=await Promise.all([getTvRankedTitles("f"),getTvRankedTitles("s")]);
     const realSelection=(type:"f"|"s",ranked:Awaited<ReturnType<typeof getTvRankedTitles>>)=>{
@@ -277,9 +262,9 @@ async function handleTvFeaturedApi(env?: unknown):Promise<Response> {
   }
 }
 
-async function handleDestaquesApi(env?: unknown): Promise<Response> {
+async function handleDestaquesApi(): Promise<Response> {
   try {
-    const { items, highlights } = await loadCatalog(env);
+    const { items, highlights } = await loadCatalog();
     const collections = await getHeroCollections(uniqueCatalogItems(items), highlights);
     return jsonResponse({ ...collections, refreshWindowMs: HERO_ROTATION_MS }, 200, "private, max-age=60");
   } catch (error) {
@@ -291,12 +276,12 @@ async function handleDestaquesApi(env?: unknown): Promise<Response> {
 /**
  * Route Handler /api/catalogo enriquecido com backdrops em alta resolução para os destaques
  */
-async function handleCatalogoApi(url: URL, env?: unknown): Promise<Response> {
+async function handleCatalogoApi(url: URL): Promise<Response> {
   try {
     const q = url.searchParams.get("q");
     if (url.searchParams.get("suggest") === "1") {
       if (!q?.trim()) return jsonResponse({ items: [] }, 200, "private, max-age=15");
-      const { items } = await loadCatalog(env);
+      const { items } = await loadCatalog();
       const suggestions = rankSearchSuggestions([...items.values()], q.slice(0, 80), 8);
       return jsonResponse({ items: suggestions }, 200, "private, max-age=15");
     }
@@ -306,7 +291,7 @@ async function handleCatalogoApi(url: URL, env?: unknown): Promise<Response> {
       const input=url.searchParams.get("type")||"";
       if(!["f","s","a"].includes(input))
         return jsonResponse({error:"Tipo inválido"},400);
-      const {items}=await loadCatalog(env);
+      const {items}=await loadCatalog();
       const genre=(url.searchParams.get("genre")||"Todos").slice(0,90);
       const ranked=await getTvRankedTitles(input as TvLibraryType,genre);
       const result=tvLibraryPage(items,input as TvLibraryType,genre,
@@ -316,7 +301,7 @@ async function handleCatalogoApi(url: URL, env?: unknown): Promise<Response> {
     // Fast TV-only feed: fixed-sized metadata payload without streams, full
     // episode trees, TMDB hydrations, or the complete desktop catalog JSON.
     if (url.searchParams.get("tv") === "1") {
-      const { items, highlights } = await loadCatalog(env);
+      const { items, highlights } = await loadCatalog();
       const pool = uniqueCatalogItems(items).filter(item => Boolean(item.posterUrl));
       // The TV app gets real 16:9 movie artwork, not a stretched portrait
       // poster or eight expensive TMDB hydration calls on every app launch.
@@ -346,7 +331,7 @@ async function handleCatalogoApi(url: URL, env?: unknown): Promise<Response> {
         200,"private, max-age=90");
     }
 
-    const { items, highlights } = await loadCatalog(env);
+    const { items, highlights } = await loadCatalog();
 
     if (q) {
       const results = searchItems(items, q).slice(0, 50);
@@ -375,7 +360,7 @@ async function handleCatalogoApi(url: URL, env?: unknown): Promise<Response> {
 /**
  * Route Handler /api/item com hidratação TMDB e cache longo
  */
-async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
+async function handleItemApi(url: URL): Promise<Response> {
   const id = url.searchParams.get("id");
   if (!id) return jsonResponse({ error: "ID ausente" }, 400);
 
@@ -389,13 +374,13 @@ async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
     : null;
 
   const now = Date.now();
-  const cacheKey = (ownedVodBase(env) ? "owned:" : "") + (typeKey ? `${typeKey}-${id}` : id);
+  const cacheKey = typeKey ? `${typeKey}-${id}` : id;
   const cached = itemDetailsCache.get(cacheKey) || (!typeKey ? itemDetailsCache.get(id) : null);
   if (cached && cached.expires > now) {
     return jsonResponse(cached.data);
   }
 
-  const { items } = await loadCatalog(env);
+  const { items } = await loadCatalog();
   const item = findCatalogItem(items,id,typeKey);
 
   if (!item) {
@@ -411,9 +396,9 @@ async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
     return jsonResponse({ error: "Item não encontrado" }, 404);
   }
 
-  let finalItem = { ...item, streams: [...ownedSources(items,item), ...item.streams] };
+  let finalItem = item;
   // Se ainda não carregou os streams deste item, busca instantaneamente pela letra correspondente
-  if (!finalItem.id.startsWith("owned-") && (!finalItem.streams || finalItem.streams.length === 0)) {
+  if (!finalItem.streams || finalItem.streams.length === 0) {
     try {
       const streams = await getStreamsForItem(finalItem.type, finalItem.title, finalItem);
       finalItem = { ...finalItem, streams };
@@ -424,16 +409,18 @@ async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
 
   // Anime pode aparecer como "series" no acervo Saimo. Usar somente
   // episódios com fontes reais; os números divulgados pelo TMDB não são links.
-  if(finalItem.type==="s" || finalItem.type==="a"){
-    const primary=await ownedSeasons(items,finalItem);
-    let legacy=finalItem.seasons||[];
-    if(!finalItem.id.startsWith("owned-series-") && !legacy.length){
-      try{
-        legacy=await getSeasonsForSeries(finalItem.title,finalItem.type==="a"?"a":"s");
-        if(finalItem.type==="a"&&!legacy.length)legacy=await getSeasonsForSeries(finalItem.title,"s");
-      }catch{}
+  if ((finalItem.type === "s" || finalItem.type === "a") && (!finalItem.seasons || finalItem.seasons.length === 0)) {
+    try {
+      const seasons = await getSeasonsForSeries(finalItem.title, finalItem.type === "a" ? "a" : "s");
+      const saimoSeries = finalItem.type === "a" && seasons.length === 0
+        ? await getSeasonsForSeries(finalItem.title, "s")
+        : [];
+      if (seasons.length || saimoSeries.length) {
+        finalItem = { ...finalItem, seasons: seasons.length ? seasons : saimoSeries };
+      }
+    } catch {
+      // Sem fontes verificáveis não são inventadas temporadas.
     }
-    finalItem={...finalItem,seasons:mergeOwnedSeasons(primary,legacy)};
   }
 
   if (item.tmdbId) {
@@ -475,7 +462,7 @@ async function handleItemApi(url: URL, env?: unknown): Promise<Response> {
  * Route Handler /api/stream (Padrão Saimo TV)
  * Redireciona 302 para stream sob demanda ou devolve JSON
  */
-async function handleStreamApi(url: URL, env?: unknown): Promise<Response> {
+async function handleStreamApi(url: URL): Promise<Response> {
   const tipo =
     (url.searchParams.get("tipo") || url.searchParams.get("type") || "movie").toLowerCase() === "series"
       ? "series"
@@ -511,7 +498,7 @@ async function handleStreamApi(url: URL, env?: unknown): Promise<Response> {
     id = partes[0] || id;
   }
 
-  const { items } = await loadCatalog(env);
+  const { items } = await loadCatalog();
   const item = findCatalogItem(items,id,tipo === "movie" ? "f" : "s");
 
   const tmdbId = item?.tmdbId || (/^\d+$/.test(id) ? Number(id) : null);
@@ -596,7 +583,7 @@ async function resolverLegado(url: string): Promise<string | null> {
 /**
  * Route Handler /api/resolve-vod (Play-First: devolve fontes ordenadas e resolve URLs)
  */
-async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
+async function handleResolveVodApi(url: URL): Promise<Response> {
   // 1. Suporte ao Saimo resolve-vod por URL (resolve dbonline / hubby-dmca / workers.dev)
   const inputUrl = url.searchParams.get("url");
   if (inputUrl) {
@@ -625,23 +612,11 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
 
   const temp = parseInt(url.searchParams.get("temp") || url.searchParams.get("s") || "1", 10);
   const ep = parseInt(url.searchParams.get("ep") || url.searchParams.get("e") || "1", 10);
-  if (url.searchParams.get("primary") === "1") {
-    if (!ownedVodBase(env)) return jsonResponse({sources:[]});
-    const {items} = await loadCatalog(env);
-    const item = findCatalogItem(items,id,typeKey);
-    const primary=typeKey==="f"?ownedSources(items,item):await ownedEpisodeSources(items,item,temp,ep);
-    return jsonResponse({item,sources:shortlistVodSources(primary, 3, true)});
-  }
 
-  const { items } = await loadCatalog(env);
+  const { items } = await loadCatalog();
   const numId = Number(id);
   const isNumeric = Number.isSafeInteger(numId) && numId > 0;
   const item = findCatalogItem(items,id,typeKey);
-
-  const primary = typeKey==="f"?ownedSources(items,item):await ownedEpisodeSources(items,item,temp,ep);
-  if (item?.id.startsWith("owned-")) return jsonResponse({
-    id:item.id,title:item.title,tipo:typeKey==="f"?"movie":"series",sources:shortlistVodSources(primary,6,true),
-  });
 
   const tipo =
     tipoParam === "movie" || tipoParam === "f" || (item && item.type === "f")
@@ -694,7 +669,6 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
     catalogTask, providersTask, sushiTask,
   ]);
   const orderedSources: StreamSource[] = [
-    ...primary,
     ...(catalogResult.status === "fulfilled" ? catalogResult.value : []),
     ...(providerResult.status === "fulfilled" ? providerResult.value : []),
     ...(sushiResult.status === "fulfilled" ? sushiResult.value : []),
@@ -703,7 +677,7 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
   // Resolução em paralelo de redirecionadores legados (dbonline, corruptx, etc.) para URLs finais https
   // Limit parallel redirect resolution to the highest-ranked independent
   // candidates, rather than probing dozens of duplicate/broken mirrors.
-  const candidates = shortlistVodSources(orderedSources, 16, true);
+  const candidates = shortlistVodSources(orderedSources, 16);
   const finalSources = await Promise.all(
     candidates.map(async (s) => {
       if (!s?.url) return s;
@@ -728,7 +702,7 @@ async function handleResolveVodApi(url: URL, env?: unknown): Promise<Response> {
     if (!s?.url || seen.has(s.url)) return false;
     seen.add(s.url);
     return true;
-  }), 6, true);
+  }), 6);
 
   return jsonResponse(
     {
@@ -748,7 +722,7 @@ const episodiosCache = new Map<string, { data: TmdbEpisodeItem[]; expira: number
 /**
  * Route Handler /api/episodios (Metadados detalhados da temporada para cards estilo Saimo)
  */
-async function handleEpisodiosApi(url: URL, env?: unknown): Promise<Response> {
+async function handleEpisodiosApi(url: URL): Promise<Response> {
   const serieParam = url.searchParams.get("serie") || url.searchParams.get("id");
   const tempParam =
     url.searchParams.get("temporada") ||
@@ -761,7 +735,7 @@ async function handleEpisodiosApi(url: URL, env?: unknown): Promise<Response> {
 
   let tmdbId: number | null = /^\d+$/.test(serieParam) ? Number(serieParam) : null;
   if (!tmdbId) {
-    const { items } = await loadCatalog(env);
+    const { items } = await loadCatalog();
     const norm = normalizeTitle(serieParam);
     const item =
       items.get(`s-${norm}`) ||
@@ -1358,7 +1332,7 @@ function rewriteMpdXml(mpdText: string, baseUrl: string, referer?: string, ua?: 
  * O cliente não envia hosts, Referer ou User-Agent arbitrários.
  * A entrega de mídia reutiliza o motor HLS/DASH/MPEGTS /api/live-proxy.
  */
-async function handleTvStreamApi(request: Request, url: URL,env?:unknown): Promise<Response> {
+async function handleTvStreamApi(request: Request, url: URL): Promise<Response> {
   const id = url.searchParams.get("canal") || "";
   const source = url.searchParams.get("fonte") || "";
   if (!/^[a-z0-9-]{1,120}$/.test(id) || !/^(0|[1-9]\d{0,3})$/.test(source)) {
@@ -1371,7 +1345,7 @@ async function handleTvStreamApi(request: Request, url: URL,env?:unknown): Promi
   if (signature !== null && !/^[a-f0-9]{8}$/.test(signature)) {
     return jsonResponse({ error: "Identificador da fonte inválido" }, 400);
   }
-  const data = await loadCanais(false,env);
+  const data = await loadCanais();
   const canal = data.canais.find((item) => item.id === id);
   let fonte = canal?.fontes[Number(source)];
   // A browser may have loaded a newer remote M3U than the backend cache.
@@ -1384,10 +1358,6 @@ async function handleTvStreamApi(request: Request, url: URL,env?:unknown): Promi
   }
   if (!fonte) {
     return jsonResponse({ error: "Fonte não encontrada ou temporariamente indisponível" }, 404);
-  }
-  if(/^\/api\/owned-live\?id=\d{1,12}\.ts$/.test(fonte.url)){
-    if(request.method==="OPTIONS")return new Response(null,{status:204});
-    return handleOwnedLive(new Request(new URL(fonte.url,url.origin),{method:request.method,headers:request.headers,signal:request.signal}),env);
   }
   const internal = new URL("/api/live-proxy", url.origin);
   internal.searchParams.set("url", fonte.url);
@@ -2158,7 +2128,7 @@ export default {
       }
       const dispatch = async (): Promise<Response> => {
       if (url.pathname === "/api/catalogo") {
-        return await handleCatalogoApi(url, env);
+        return await handleCatalogoApi(url);
       }
       if (url.pathname === "/api/tv/build") {
         return jsonResponse({version:TV_APP_BUILD,protocol:TV_APP_PROTOCOL,deployment:TV_DEPLOYMENT_ID,
@@ -2166,44 +2136,35 @@ export default {
           200,"no-cache, no-store, must-revalidate");
       }
       if (url.pathname === "/api/tv/cards") {
-        return await handleTvCardMetadataApi(url, env);
+        return await handleTvCardMetadataApi(url);
       }
       if (url.pathname === "/api/tv/featured") {
-        return await handleTvFeaturedApi(env);
+        return await handleTvFeaturedApi();
       }
       if (url.pathname === "/api/destaques") {
-        return await handleDestaquesApi(env);
+        return await handleDestaquesApi();
       }
       if (url.pathname === "/api/version") {
         return jsonResponse(APP_VERSION);
       }
       if (url.pathname === "/api/item") {
-        return await handleItemApi(url, env);
+        return await handleItemApi(url);
       }
       if (url.pathname === "/api/qualidade") {
         if(request.method !== "GET")return jsonResponse({error:"Método inválido"},405);
         return await mediaQualityApi(url);
       }
-      if (url.pathname === "/api/owned-status") {
-        if (request.method !== "GET") return jsonResponse({error:"Método inválido"},405);
-        return jsonResponse(url.searchParams.get("probe")==="1" ? await ownedPlaylistHealth(env) : ownedPlaylistStatus(env), 200, "no-store");
-      }
-      if(url.pathname==="/api/owned-episode")return handleOwnedEpisode(request,env);
-      if(url.pathname==="/api/owned-live")return handleOwnedLive(request,env);
-      if (url.pathname === "/api/owned-vod") {
-        return await handleOwnedVod(request,env);
-      }
       if (url.pathname === "/api/saimo-vod") {
         return await handleSaimoVodProxy(request, url);
       }
       if (url.pathname === "/api/stream") {
-        return await handleStreamApi(url, env);
+        return await handleStreamApi(url);
       }
       if (url.pathname === "/api/resolve-vod") {
-        return await handleResolveVodApi(url, env);
+        return await handleResolveVodApi(url);
       }
       if (url.pathname === "/api/episodios") {
-        return await handleEpisodiosApi(url, env);
+        return await handleEpisodiosApi(url);
       }
       if (url.pathname === "/api/relay-resolve") {
         return await handleRelayResolveApi(url);
@@ -2220,13 +2181,13 @@ export default {
           : jsonResponse({ error: "Método inválido" }, 405);
       }
       if (url.pathname === "/api/tv/stream") {
-        return await handleTvStreamApi(request, url,env);
+        return await handleTvStreamApi(request, url);
       }
       if (url.pathname === "/api/live-proxy") {
         return await handleLiveProxyApi(request, url);
       }
       if (url.pathname === "/api/integrations/status") {
-        const [vod, tv] = await Promise.allSettled([loadCatalog(env), loadCanais(false,env)]);
+        const [vod, tv] = await Promise.allSettled([loadCatalog(), loadCanais()]);
         const catalogState = getCatalogSourceStatus();
         const catalogCount = vod.status === "fulfilled"
           ? Array.from(vod.value.items.values()).filter((item) => !item.alias).length
@@ -2250,7 +2211,7 @@ export default {
       }
       if (url.pathname === "/api/canais") {
         const forced = url.searchParams.get("refresh") === "1";
-        const data = await loadCanais(forced,env);
+        const data = await loadCanais(forced);
         const withSources = data.canais.filter((ch) => ch.fontes.length > 0).length;
         const summary = {
           total: data.canais.length,
@@ -2406,4 +2367,3 @@ export default {
     }
   },
 };
-
