@@ -9,6 +9,7 @@ import type { CatalogItem, StreamSource } from "@/lib/types";
 import { shortlistVodSources } from "@/lib/vod-source-quality";
 import { catalogDisplayTitle } from "@/lib/catalog";
 import { getMovieDetails, peekMovieDetails } from "@/lib/movie-details-client";
+import { forgetMovieSources, getMovieSources, peekMovieSources } from "@/lib/movie-sources-client";
 import { saveProgress, getProgressById } from "@/lib/storage";
 
 export const Route = createFileRoute("/assistir/filme/$id")({
@@ -26,59 +27,54 @@ function WatchMoviePage() {
 function WatchMovieContent({id}:{id:string}) {
   const navigate = useNavigate();
   const [movie, setMovie] = useState<CatalogItem | null>(()=>peekMovieDetails(id));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(()=>!shortlistVodSources([
+    ...(peekMovieDetails(id)?.streams || []), ...(peekMovieSources(id) || []),
+  ]).length);
+  const [retry, setRetry] = useState(0);
+  const [discoveryFailed, setDiscoveryFailed] = useState(false);
 
-  const [extraStreams, setExtraStreams] = useState<StreamSource[]>([]);
+  const [extraStreams, setExtraStreams] = useState<StreamSource[]>(()=>peekMovieSources(id) || []);
 
   useEffect(() => {
     let active = true;
-    const abort = new AbortController();
     let requestsRemaining = 2;
-    const timer=window.setTimeout(()=>{abort.abort();if(active)setLoading(false);},14000);
-    setMovie(peekMovieDetails(id));
-    setExtraStreams([]);
-    setLoading(true);
+    let failed = false;
+    const cachedMovie = peekMovieDetails(id);
+    const cachedSources = peekMovieSources(id) || [];
+    setMovie(cachedMovie);
+    setExtraStreams(cachedSources);
+    setDiscoveryFailed(false);
+    setLoading(!shortlistVodSources([...(cachedMovie?.streams || []), ...cachedSources]).length);
 
     const requestDone = () => {
-      requestsRemaining--;
-      if (requestsRemaining === 0){window.clearTimeout(timer);if(active)setLoading(false);}
+      if (--requestsRemaining === 0 && active) {
+        setDiscoveryFailed(failed);
+        setLoading(false);
+      }
     };
 
-    // Prioriza o primeiro resultado útil: não espera o agregador de fontes externas
-    // para iniciar o MP4 do Saimo por proxy.
+    // The metadata and provider requests are independent. Use cached or
+    // newly available dubbed streams immediately, then append later options.
     getMovieDetails(id)
-      .then((item) => {
+      .then(item => {
         if (!active || !item?.id) return;
         setMovie(item);
-        if (shortlistVodSources(item.streams||[]).length) setLoading(false);
+        if (shortlistVodSources(item.streams || []).length) setLoading(false);
       })
-      .catch((err: unknown) => {
-        if (active) console.warn("[WatchMovie] Falha ao obter ficha:", err);
-      })
+      .catch(() => { failed = true; })
       .finally(requestDone);
 
-    fetch(`/api/resolve-vod?id=${encodeURIComponent(id)}&tipo=movie`, {
-      cache: "no-store", signal: abort.signal,
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Resolve HTTP ${res.status}`);
-        return res.json() as Promise<{ sources?: StreamSource[] }>;
+    getMovieSources(id)
+      .then(sources => {
+        if (!active) return;
+        setExtraStreams(sources);
+        if (shortlistVodSources(sources).length) setLoading(false);
       })
-      .then((result) => {
-        if (!active || !Array.isArray(result.sources)) return;
-        setExtraStreams(result.sources);
-        if (shortlistVodSources(result.sources).length) setLoading(false);
-      })
-      .catch((err: unknown) => {
-        if (active) console.warn("[WatchMovie] Falha nas fontes complementares:", err);
-      })
+      .catch(() => { failed = true; })
       .finally(requestDone);
 
-    return () => {
-      active = false;
-      abort.abort();window.clearTimeout(timer);
-    };
-  }, [id]);
+    return () => { active = false; };
+  }, [id, retry]);
 
   // Resolved catalogue sources (especially verified episode/movie links)
   // are tried first. Do not create four unconditional pseudo-servers that
@@ -91,7 +87,10 @@ function WatchMovieContent({id}:{id:string}) {
   if (loading) {
     return (
       <main style={{ width: "100vw", height: "100vh", backgroundColor: "#000", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div className="skeleton" style={{ width: "80px", height: "80px", borderRadius: "50%" }} />
+        <div role="status" style={{display:"grid",justifyItems:"center",gap:"16px",color:"#fff"}}>
+          <div className="skeleton" style={{ width: "48px", height: "48px", borderRadius: "50%" }} />
+          <span style={{fontSize:"0.95rem",color:"rgba(255,255,255,.8)"}}>Conectando ao filme…</span>
+        </div>
       </main>
     );
   }
@@ -101,8 +100,9 @@ function WatchMovieContent({id}:{id:string}) {
     return (
       <main style={{ width: "100vw", height: "100vh", backgroundColor: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", color: "#fff", textAlign: "center", padding: "20px" }}>
         <Film size={48} style={{ color: "#e8b44a" }} />
-        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>Filme dublado indisponível</h1>
-        <p style={{ color: "rgba(255,255,255,0.6)" }}>Não encontramos uma fonte dublada disponível para este filme.</p>
+        <h1 style={{ fontSize: "1.75rem", fontWeight: "800" }}>{discoveryFailed ? "Não foi possível conectar" : "Filme dublado indisponível"}</h1>
+        <p style={{ color: "rgba(255,255,255,0.6)" }}>{discoveryFailed ? "A busca de servidores falhou. Tente novamente." : "Não encontramos uma fonte dublada disponível para este filme."}</p>
+        <button className="ydo-btn-primary" onClick={() => { forgetMovieSources(id); setRetry(value => value + 1); }}>Tentar novamente</button>
         <Link to="/" className="ydo-btn-secondary" style={{ marginTop: "8px" }}>
           <ArrowLeft size={16} /> Voltar ao Início
         </Link>
@@ -172,3 +172,4 @@ function WatchMovieContent({id}:{id:string}) {
     </main>
   );
 }
+

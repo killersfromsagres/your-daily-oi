@@ -397,6 +397,11 @@ async function handleItemApi(url: URL): Promise<Response> {
   }
 
   let finalItem = item;
+  // Film metadata and catalog streams address independent services. Start
+  // TMDB immediately rather than waiting for a potentially slow media host.
+  const movieMetadata = item.type === "f" && item.tmdbId
+    ? getTmdbData(item.tmdbId, "f", { highResolutionBackdrop: true }).catch(() => null)
+    : null;
   // Se ainda não carregou os streams deste item, busca instantaneamente pela letra correspondente
   if (!finalItem.streams || finalItem.streams.length === 0) {
     try {
@@ -426,7 +431,7 @@ async function handleItemApi(url: URL): Promise<Response> {
   if (item.tmdbId) {
     try {
       const tmdbType = item.type === "a" ? "s" : item.type;
-      const tmdb = await getTmdbData(item.tmdbId, tmdbType);
+      const tmdb = movieMetadata ? await movieMetadata : await getTmdbData(item.tmdbId, tmdbType);
       if (tmdb) {
         finalItem = { ...finalItem, title: tmdb.title || finalItem.title, tmdb };
       }
@@ -454,7 +459,10 @@ async function handleItemApi(url: URL): Promise<Response> {
     }
   }
 
-  itemDetailsCache.set(cacheKey, { data: finalItem, expires: now + 3600000 });
+  // A temporary film metadata/stream outage must not poison the long cache.
+  const detailsTtl = finalItem.type === "f" && (!finalItem.streams?.length || (finalItem.tmdbId && !finalItem.tmdb))
+    ? 30_000 : 3_600_000;
+  itemDetailsCache.set(cacheKey, { data: finalItem, expires: Date.now() + detailsTtl });
   return jsonResponse(finalItem);
 }
 
@@ -564,13 +572,17 @@ async function resolverLegado(url: string): Promise<string | null> {
       signal: ctrl.signal,
     });
     clearTimeout(timer);
+    const validMediaResponse = probe.ok && !/text\/html/i.test(probe.headers.get("content-type") || "");
+    // Only the Range response status is needed; do not download the movie.
+    void probe.body?.cancel().catch(() => {});
+    if (!validMediaResponse) return null;
     let final = probe.url;
     if (final && final !== url) {
       if (final.startsWith("http://")) {
         final = final.replace(/^http:\/\//i, "https://");
       }
       if (final.startsWith("https://")) {
-        RESOLVIDOS_302.set(url, { final, expira: Date.now() + 10 * 60 * 1000 });
+        RESOLVIDOS_302.set(url, { final, expira: Date.now() + 60_000 });
         return final;
       }
     }
@@ -2367,3 +2379,4 @@ export default {
     }
   },
 };
+

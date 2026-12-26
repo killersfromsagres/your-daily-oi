@@ -445,7 +445,7 @@ export function OwnPlayer({
     if (!routed.startsWith("/api/saimo-vod")) return false;
     // On TV a completely unstarted source should not repeat the identical
     // transport before a genuinely different dubbed alternative gets a chance.
-    if (tvPlayback && !attemptHadVideoRef.current && orderedStreams.some(s=>
+    if ((tvPlayback || contentType === "movie") && !attemptHadVideoRef.current && orderedStreams.some(s=>
       s.url!==rawStream.url && !rejectedDuringPlaybackRef.current.has(s.url) && !getFailedUrls().has(s.url))) return false;
     const key = rawStream.url + "|" + attemptStage;
     if (retriedCurrentSourceRef.current.has(key)) return false;
@@ -456,7 +456,7 @@ export function OwnPlayer({
     setAutoSwitchMsg("Reconectando ao vídeo no ponto em que parou…");
     setRecoveryNonce(value => value + 1);
     return true;
-  }, [rawStream, attemptStage, tvPlayback, orderedStreams]);
+  }, [rawStream, attemptStage, tvPlayback, orderedStreams, contentType]);
 
   useEffect(()=>{
     setWebglFailed(false);
@@ -649,7 +649,7 @@ export function OwnPlayer({
         const timer = setTimeout(() => {
           chooseNextApprovedSource();
 
-        }, tvPlayback ? 120 : 800);
+        }, tvPlayback ? 120 : contentType === "movie" ? 180 : 800);
         return () => clearTimeout(timer);
       }
 
@@ -673,7 +673,7 @@ export function OwnPlayer({
           const timer = setTimeout(() => {
             chooseNextApprovedSource();
 
-          }, tvPlayback ? 120 : 800);
+          }, tvPlayback ? 120 : contentType === "movie" ? 180 : 800);
           return () => clearTimeout(timer);
         }
 
@@ -703,11 +703,11 @@ export function OwnPlayer({
       const timer = setTimeout(() => {
         chooseNextApprovedSource();
 
-      }, tvPlayback ? 120 : 800);
+      }, tvPlayback ? 120 : contentType === "movie" ? 180 : 800);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [engine.state, rawStream, attemptStage, orderedStreams.length, chooseNextApprovedSource, retryCurrentSource, tvPlayback]);
+  }, [engine.state, rawStream, attemptStage, orderedStreams.length, chooseNextApprovedSource, retryCurrentSource, tvPlayback, contentType]);
 
   // O selo de troca automática some assim que qualquer fonte entra em reprodução
   useEffect(() => {
@@ -742,7 +742,15 @@ export function OwnPlayer({
         const elapsed = Date.now() - attempt.startedAt;
         const playing = engine.state === "playing" && !videoRef.current?.paused &&
           (!tvPlayback || tvVideoReady(videoRef.current));
-        const deadline = tvPlayback ? tvVodStartupDeadline(orderedStreams.length, (videoRef.current?.readyState ?? 0) >= 1) : 11_000;
+        const metadataReady = (videoRef.current?.readyState ?? 0) >= 1;
+        const hasAlternative = orderedStreams.some(source => source.url !== rawStream.url &&
+          !rejectedDuringPlaybackRef.current.has(source.url) && !getFailedUrls().has(source.url));
+        // A movie source that has returned no metadata gets a shorter
+        // deadline only when there is another untried server. Keep the
+        // existing allowance for buffering, TV and the last usable source.
+        const deadline = tvPlayback ? tvVodStartupDeadline(orderedStreams.length, metadataReady)
+          : contentType === "movie" && !metadataReady && hasAlternative && !hasEverPlayedRef.current
+          ? 7_000 : 11_000;
         if (attempt.url === rawStream.url && attempt.stage === attemptStage &&
             shouldChangeServerOnStartup(elapsed, playing, engine.needsUserGesture, pausedByUserRef.current, deadline)) {
           // Avoid duplicate recovery from a running interval before React
@@ -834,7 +842,7 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [engine.state, engine.needsUserGesture, rawStream, orderedStreams.length, attemptStage, chooseNextApprovedSource, exhaustedSources, recoverUnstartedSource, retryCurrentSource, tvPlayback]);
+  }, [engine.state, engine.needsUserGesture, rawStream, orderedStreams.length, attemptStage, chooseNextApprovedSource, exhaustedSources, recoverUnstartedSource, retryCurrentSource, tvPlayback, contentType]);
 
   const handleVideoClick = () => {
     if (engine.muted) {
@@ -1431,3 +1439,4 @@ setTimeout(() => setAutoSwitchMsg(null), 1200);
     </div>
   );
 }
+

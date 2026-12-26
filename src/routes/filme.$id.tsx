@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Play, Heart, Star, X, Film, Check, Users, Clock, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import type { CatalogItem, StreamSource } from "@/lib/types";
+import type { CatalogItem } from "@/lib/types";
 import { catalogDisplayTitle } from "@/lib/catalog";
 import { VerifiedQualityBadge } from "@/components/catalog/VerifiedQualityBadge";
 import { getMovieDetails, peekMovieDetails } from "@/lib/movie-details-client";
+import { getMovieSources } from "@/lib/movie-sources-client";
 import { getSavedList, toggleSaved as toggleSavedStorage } from "@/lib/storage";
 
 export const Route = createFileRoute("/filme/$id")({
@@ -26,14 +27,13 @@ function MovieDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [movie, setMovie] = useState<CatalogItem | null>(()=>peekMovieDetails(id));
-  const [extraStreams, setExtraStreams] = useState<StreamSource[]>([]);
   const [loading, setLoading] = useState(()=>!peekMovieDetails(id));
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
     const cached=peekMovieDetails(id);
-    setMovie(cached);setExtraStreams([]);setLoading(!cached);
+    setMovie(cached);setLoading(!cached);
     if(cached)setSaved(getSavedList().includes(cached.id));
     // Render the card as soon as its metadata arrives. Source discovery is
     // independent and may finish after this route has already been closed.
@@ -41,13 +41,10 @@ function MovieDetailPage() {
       if(!active)return;
       setMovie(item);setSaved(getSavedList().includes(item.id));
     }).catch(()=>{}).finally(()=>{if(active)setLoading(false);});
-    const abort=new AbortController();
-    fetch(`/api/resolve-vod?id=${encodeURIComponent(id)}&tipo=movie`,{cache:"no-store",signal:abort.signal})
-      .then(response=>response.ok?response.json():null)
-      .then((result:{sources?:StreamSource[]}|null)=>{
-        if(active&&result?.sources)setExtraStreams(result.sources);
-      }).catch(()=>{});
-    return()=>{active=false;abort.abort();};
+    // Keep the bounded discovery alive during navigation to Assistir.
+    // The player can reuse the same request instead of restarting the resolver.
+    void getMovieSources(id).catch(()=>{});
+    return()=>{active=false;};
   }, [id]);
 
   const toggleSave = () => {
@@ -112,7 +109,12 @@ function MovieDetailPage() {
 
   const cast = movie.tmdb?.cast || [];
   // Banner de altíssima definição (original do TMDB ou poster original widescreen)
-  const backdrop = movie.tmdb?.backdropUrl || movie.posterUrl?.replace("/w342", "/original") || "";
+  const backdrop = movie.tmdb?.backdropUrl ||
+    (movie.tmdb?.backdropPath ? `https://image.tmdb.org/t/p/original${movie.tmdb.backdropPath}` : "") ||
+    movie.posterUrl || "";
+  const wallpaper = backdrop.replace(/(^https:\/\/image\.tmdb\.org\/t\/p\/)(?:w\d+|original)\//, "$1original/");
+  const wallpaperPreview = wallpaper.replace(/(^https:\/\/image\.tmdb\.org\/t\/p\/)original\//, "$1w1280/");
+  const posterFallback = movie.posterUrl || "";
   const poster = movie.posterUrl?.replace("/w342", "/w500") || "";
   const titleDisplay = catalogDisplayTitle(movie);
   const runtimeDisplay = formatRuntime(movie.tmdb?.runtime);
@@ -127,9 +129,8 @@ function MovieDetailPage() {
         position: "fixed",
         inset: 0,
         zIndex: 1000,
-        backgroundColor: "rgba(4, 5, 10, 0.88)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
+        backgroundColor: "#080a10",
+        isolation: "isolate",
         overflowY: "auto",
         display: "flex",
         justifyContent: "center",
@@ -140,16 +141,51 @@ function MovieDetailPage() {
         if (e.target === e.currentTarget) closeDialog();
       }}
     >
+      {/* Wallpaper do próprio título, atrás da janela, sem interferir no clique ou na rolagem. */}
+      <div aria-hidden="true" className="zf-movie-wallpaper" style={{
+        position: "fixed", inset: 0, zIndex: 0, overflow: "hidden",
+        pointerEvents: "none", backgroundColor: "#080a10",
+      }}>
+        {wallpaper && (
+          <picture key={wallpaper} style={{display:"block", width:"100%", height:"100%"}}>
+          {wallpaperPreview !== wallpaper && <source media="(min-width: 1440px)" srcSet={wallpaper} />}
+          <img
+            src={wallpaperPreview}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            onError={event => {
+              const img = event.currentTarget;
+              if (posterFallback && !img.dataset.fallback) {
+                img.dataset.fallback = "true";
+                img.parentElement?.querySelector("source")?.setAttribute("srcset", posterFallback);
+                img.src = posterFallback;
+              } else img.style.visibility = "hidden";
+            }}
+            style={{
+              width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 43%",
+              filter: "blur(7px) saturate(1.06) brightness(0.78)",
+              transform: "scale(1.035)", display: "block",
+            }}
+          />
+          </picture>
+        )}
+        <div style={{
+          position: "absolute", inset: 0,
+          background: "radial-gradient(ellipse at 50% 44%, rgba(5,7,12,.11) 0%, rgba(5,7,12,.18) 50%, rgba(5,7,12,.57) 100%), linear-gradient(180deg, rgba(5,7,12,.19), rgba(5,7,12,.07) 42%, rgba(5,7,12,.56))",
+        }} />
+      </div>
       {/* Container Principal do Filme */}
       <div
         className="zf-detail-shell"
         style={{
           position: "relative",
+          zIndex: 1,
           width: "min(96vw, 1080px)",
           backgroundColor: "#0d0e17",
           borderRadius: "28px",
           border: "1px solid rgba(255, 255, 255, 0.12)",
-          boxShadow: "0 30px 100px rgba(0, 0, 0, 0.85)",
+          boxShadow: "0 30px 100px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255,255,255,0.035)",
           color: "#fff",
           overflow: "hidden",
           margin: "auto",
@@ -209,7 +245,7 @@ function MovieDetailPage() {
               style={{
                 position: "absolute",
                 inset: "-20px",
-                backgroundImage: `url(${backdrop})`,
+                backgroundImage: `url(${wallpaperPreview})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center 30%",
                 filter: "blur(14px) brightness(0.55)",
@@ -595,3 +631,4 @@ function MovieDetailPage() {
     </div>
   );
 }
+

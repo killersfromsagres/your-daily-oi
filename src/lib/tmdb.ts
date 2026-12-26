@@ -9,12 +9,13 @@ const DEFAULT_KEY = "d785638ae225ef56bc2e641fb1d4fa30";
 const TOKEN = process.env.TMDB_READ_TOKEN || DEFAULT_TOKEN;
 const API_KEY = process.env.TMDB_API_KEY || DEFAULT_KEY;
 
-async function tmdbFetch(path: string): Promise<unknown> {
+async function tmdbFetch(path: string, bounded = false): Promise<unknown> {
   const separator = path.includes("?") ? "&" : "?";
   try {
     const res = await fetch(`${BASE}${path}${separator}language=pt-BR`, {
       headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
       next: { revalidate: 86400 },
+      ...(bounded ? { signal: AbortSignal.timeout(4000) } : {}),
     } as RequestInit);
     if (res.ok) return await res.json();
   } catch {
@@ -24,6 +25,7 @@ async function tmdbFetch(path: string): Promise<unknown> {
   // Fallback via api_key
   const resFallback = await fetch(`${BASE}${path}${separator}api_key=${API_KEY}&language=pt-BR`, {
     headers: { "Content-Type": "application/json" },
+    ...(bounded ? { signal: AbortSignal.timeout(3000) } : {}),
   });
   if (!resFallback.ok) throw new Error(`TMDB ${resFallback.status}`);
   return await resFallback.json();
@@ -83,9 +85,9 @@ export async function getTmdbData(tmdbId: number, type: "f" | "s", options: {hig
   try {
     const mediaType = type === "f" ? "movie" : "tv";
     const [details, credits, videos] = await Promise.all([
-      tmdbFetch(`/${mediaType}/${tmdbId}?append_to_response=${options.highResolutionBackdrop ? "images&include_image_language=null,en,pt" : ""}&`).catch(() => null),
-      tmdbFetch(`/${mediaType}/${tmdbId}/credits?`).catch(() => null),
-      tmdbFetch(`/${mediaType}/${tmdbId}/videos?`).catch(() => null),
+      tmdbFetch(`/${mediaType}/${tmdbId}?append_to_response=${options.highResolutionBackdrop ? "images&include_image_language=null,en,pt" : ""}&`, type === "f").catch(() => null),
+      tmdbFetch(`/${mediaType}/${tmdbId}/credits?`, type === "f").catch(() => null),
+      tmdbFetch(`/${mediaType}/${tmdbId}/videos?`, type === "f").catch(() => null),
     ]);
 
     const d = details as Record<string, unknown> | null;
@@ -241,3 +243,4 @@ export function getTvLiteCard(tmdbId:number,type:"f"|"s"|"a"):Promise<TvLiteCard
   })();
   tvCardCache.set(key,record);return record.promise;
 }
+
